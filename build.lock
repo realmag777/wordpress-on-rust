@@ -1,0 +1,64 @@
+{
+  "generated": "2026-12-04 17:59:13",
+  "toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "core": {
+    "version": "0.1.0",
+    "sha256": null
+  },
+  "contracts": "0.1",
+  "profile": "debug",
+  "plugins": {
+    "bulk-editor": {
+      "version": "0.1.0",
+      "artifact": "build/plugins/bulk-editor.so",
+      "sha256": "202430a7474c6ed4f2061867249d5a5d2e0ca399e17752661b432bee11410915",
+      "manifest_sha256": "5881bc9bcfccda615c8cf4924f572e7d2d40c9512f2ef4905887ce5fc44b9282",
+      "tree_sha256": "7cd7ca0b05c21a97f66539725286e840c22127adc0867bccb6dcaef30b031d9a"
+    },
+    "currency-switcher": {
+      "version": "0.1.0",
+      "artifact": "build/plugins/currency-switcher.so",
+      "sha256": "48087bf2dfc1ecfb90b884341165a0469c4179fbd2b7670aeef34c631a219e94",
+      "manifest_sha256": "99ecc745b62c2a693b8f12d966d81d29d495e8382710f352338e72a28569271b",
+      "tree_sha256": "e34544ffe8b61c5ee4c4372e13a8b0fd7665e352f5495ce3092333ab559b7f1b"
+    },
+    "my-orders": {
+      "version": "0.2.0",
+      "artifact": "build/plugins/my-orders.so",
+      "sha256": "7f1f1d62697476426315a42d37475aeb4933c25bd344a9a8c2ae3225a22f054f",
+      "manifest_sha256": "cc721265d47160cd38e9689b4105e9bfeab89e28684d48aeeac9e11e29a66008",
+      "tree_sha256": "c5cf4c5413dab07f8b24eb3e944c503bd0943fa7163bfdfc4f92cbf0df971077",
+      "review": "reviews/my-orders@40cca23d51c9f7441e333f81bf19de55dd2c00d1.md"
+    },
+    "page-cache": {
+      "version": "0.1.0",
+      "artifact": "build/plugins/page-cache.so",
+      "sha256": "a8b0b4934e6d2e67b067c9b47af3c15568b27696a0778367f9e839d059c9596a",
+      "manifest_sha256": "2534988b18f8393433312f09d5c76a5231f1cf98a4148862c214a5c68a354481",
+      "tree_sha256": "53085ffff55cb125d0675140a53522492cc3bc4b2b97fb41f2c7b9ffaa581852"
+    },
+    "product-filter": {
+      "version": "0.1.0",
+      "artifact": "build/plugins/product-filter.so",
+      "sha256": "4c11a583dbb52df90e41b64ddd1b5d461bdb97ea96d2bce6d93b72039f966215",
+      "manifest_sha256": "54d7bb3b0f37ea23fc63fe2eb8a89a7174adc417de1d619a6ef05ee9efb3073d",
+      "tree_sha256": "f0604805f22e96107b359e8a25c581e14c57d72561d5ccd3283e488c224d93c7"
+    },
+    "shop": {
+      "version": "0.1.0",
+      "artifact": "build/plugins/shop.so",
+      "sha256": "0c42fa430b64f982561b10eb8ded9f7a511bc894f34c3df9e9ff7b1a4cd61979",
+      "manifest_sha256": "8014160ff97459b41dec898498c33b6e1578805cff3ab02dd9d0b0d58cf83221",
+      "tree_sha256": "0f00ad529b2de9a6daa9d6b099bbe9f9e546fb497052a2c01a7286fc8ff5f821"
+    },
+    "telegram-shop": {
+      "version": "0.1.0",
+      "artifact": "build/plugins/telegram-shop.so",
+      "sha256": "c111054680a08d3f47d4702dd1564785b39a9e910968eb5623534557db4aaeee",
+      "manifest_sha256": "c1f6abe258ee588767db1f6872a645baf18ad997d2199647c8fdfbec2c5c5671",
+      "tree_sha256": "d716d00a8551d9646190f215c8a0d5386a9835fc187282de050df5d051702df1"
+    }
+  },
+  "themes": {},
+  "migrations": []
+}

@@ -1,0 +1,93 @@
+<div class="wrap">
+<h1>{{ __("Dashboard") }}</h1>
+<div id="dashboard-widgets-wrap">
+<div id="dashboard-widgets" class="metabox-holder">
+<div id="postbox-container-1" class="postbox-container">
+<div id="normal-sortables" class="meta-box-sortables ui-sortable">
+{% if can_health %}<div id="dashboard_site_health" class="postbox">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle">{{ __("Site Health Status") }}</h2>
+<div class="handle-actions hide-if-no-js"><button type="button" class="handlediv" aria-expanded="true"><span class="screen-reader-text">{{ __("Toggle panel: Site Health Status") }}</span><span class="toggle-indicator" aria-hidden="true"></span></button></div></div>
+<div class="inside"><div class="health-check-widget">
+<div class="health-check-widget-title-section site-health-progress-wrapper{% if not health %} loading{% elif health.good %} green{% else %} orange{% endif %}"><div class="site-health-progress"><svg aria-hidden="true" focusable="false" width="100%" height="100%" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg"><circle r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0"></circle><circle id="bar" r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="{{ health.offset if health else 0 }}"></circle></svg></div>
+<div class="site-health-progress-label">{% if not health %}{{ __("No information yet&hellip;") | safe }}{% elif health.good %}{{ __("Good") }}{% else %}{{ __("Should be improved") }}{% endif %}</div></div>
+<div class="site-health-details"><p>{% if not health %}{{ __("Site health checks will automatically run periodically to gather information about your site. You can also") }} <a href="site-health">{{ __("visit the Site Health screen") }}</a> {{ __("to gather information about your site now.") }}{% elif health.issues > 0 %}{{ __("Your site has issues that should be addressed as soon as possible to improve its performance and security.") }} <a href="site-health">{{ __("Take a look at the %s items on the Site Health screen.") | replace("%s", health.issues) }}</a>{% else %}{{ __("Great job! Your site currently passes all site health checks.") }}{% endif %}</p></div>
+</div></div></div>
+{% endif %}
+
+<div id="dashboard_right_now" class="postbox">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle">{{ __("At a Glance") }}</h2>
+<div class="handle-actions hide-if-no-js"><button type="button" class="handlediv" aria-expanded="true"><span class="screen-reader-text">{{ __("Toggle panel: At a Glance") }}</span><span class="toggle-indicator" aria-hidden="true"></span></button></div></div>
+<div class="inside">
+<div class="main">
+<ul>
+{% for g in glance %}<li class="{{ g.type }}-count"><a href="{{ g.href }}">{{ g.label }}</a></li>{% endfor %}
+</ul>
+<p id='wp-version-message'><span id="wp-version">WP Rust {{ core }}, {{ __("theme") }} <a href="themes">{{ theme }}</a>.</span></p>
+{% if not blog_public %}<p class="search-engines-info"><a href="options-reading">{{ __("Search engines discouraged") }}</a></p>{% endif %}
+</div>
+<div class="sub"><p>{{ __("Plugins") }}: {% for p in plugins %}{{ p.name }} {{ p.version }}{% if not loop.last %}, {% endif %}{% else %}&mdash;{% endfor %}</p></div>
+</div>
+</div>
+
+<div id="dashboard_activity" class="postbox">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle">{{ __("Activity") }}</h2>
+<div class="handle-actions hide-if-no-js"><button type="button" class="handlediv" aria-expanded="true"><span class="screen-reader-text">{{ __("Toggle panel: Activity") }}</span><span class="toggle-indicator" aria-hidden="true"></span></button></div></div>
+<div class="inside"><div id="activity-widget">
+{% if future %}<div id="future-posts" class="activity-block"><h3>{{ __("Publishing Soon") }}</h3><ul>{% for p in future %}<li><span>{{ p.date }}</span> <a href="{{ p.edit }}">{{ p.title }}</a></li>{% endfor %}</ul></div>{% endif %}
+<div id="published-posts" class="activity-block"><h3>{{ __("Recently Published") }}</h3><ul>{% for p in recent %}<li><span>{{ p.date }}</span> <a href="{{ p.edit }}">{{ p.title }}</a></li>{% else %}<li>&mdash;</li>{% endfor %}</ul></div>
+{% if comments %}<div id="latest-comments" class="activity-block table-view-list"><h3>{{ __("Recent Comments") }}</h3>
+<ul id="the-comment-list" data-wp-lists="list:comment">{% for cm in comments %}<li id="comment-{{ cm.id }}" class="comment depth-1 comment-item {{ 'unapproved' if cm.status == 'hold' else 'approved' }}"><img alt='' src='/bs-assets/wprust/avatar.svg' class='avatar avatar-50 photo' height='50' width='50' loading='lazy' decoding='async'/>
+<div class="dashboard-comment-wrap has-row-actions has-avatar"><p class="comment-meta">{{ __("From") }} <cite class="comment-author">{% if cm.author_url %}<a href="{{ cm.author_url }}" rel="external nofollow ugc" class="url">{{ cm.author }}</a>{% else %}{{ cm.author }}{% endif %}</cite> {{ __("on") }} <a href="{{ cm.post_edit }}">{{ cm.post_title }}</a>{% if cm.status == "hold" %} <span class="approve">{{ __("[Pending]") }}</span>{% endif %}</p>
+<div class="comment-content"><p>{{ cm.excerpt }}</p></div>
+{% if can_moderate %}<p class="row-actions">{% if cm.status == "hold" %}<span class="approve"><a href="{{ cm.approve }}" class="vim-a aria-button-if-js">{{ __("Approve") }}</a></span>{% else %}<span class="unapprove"><a href="{{ cm.unapprove }}" class="vim-u aria-button-if-js">{{ __("Unapprove") }}</a></span>{% endif %}<span class="edit"> | <a href="{{ cm.edit }}">{{ __("Edit") }}</a></span><span class="spam"> | <a href="{{ cm.spam }}" class="vim-s vim-destructive aria-button-if-js">{{ __("Spam") }}</a></span><span class="trash"> | <a href="{{ cm.trash }}" class="delete vim-d vim-destructive aria-button-if-js">{{ __("Trash") }}</a></span>{% if cm.post_link and cm.status != "hold" %}<span class="view"> | <a class="comment-link" href="{{ cm.post_link }}#comment-{{ cm.id }}">{{ __("View") }}</a></span>{% endif %}</p>{% endif %}
+</div></li>{% endfor %}</ul>
+<h3 class="screen-reader-text">{{ __("View more comments") }}</h3><ul class="subsubsub">{% for v in comment_views %}<li class="{{ v.key }}"><a href="{{ v.href }}">{{ v.label }} <span class="count">(<span class="{{ 'pending' if v.key == 'moderated' else v.key }}-count">{{ v.count }}</span>)</span></a>{% if not loop.last %} |{% endif %}</li>{% endfor %}</ul>
+</div>{% endif %}
+{% if security %}<div class="activity-block"><h3>{{ __("Security events") }}</h3><ul>{% for r in security %}<li><span>{{ r.ts }}</span> {{ r.event }} <code>{{ r.ip }}</code></li>{% endfor %}</ul><p><a href="security-log">{{ __("View all") }}</a></p></div>{% endif %}
+{% if jobs %}<div class="activity-block"><h3>{{ __("Scheduler") }}</h3><ul>{% for j in jobs %}<li><span>{{ j.next_run }}</span> {{ j.job_id }} &mdash; {{ j.last_status or "never" }}</li>{% endfor %}</ul><p><a href="scheduler">{{ __("View all") }}</a></p></div>{% endif %}
+</div></div>
+</div>
+
+</div>
+</div>
+<div id="postbox-container-2" class="postbox-container">
+<div id="side-sortables" class="meta-box-sortables ui-sortable">
+
+{% if can_draft %}
+<div id="dashboard_quick_press" class="postbox">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle"><span class="hide-if-no-js">{{ __("Quick Draft") }}</span></h2>
+<div class="handle-actions hide-if-no-js"><button type="button" class="handlediv" aria-expanded="true"><span class="screen-reader-text">{{ __("Toggle panel: Quick Draft") }}</span><span class="toggle-indicator" aria-hidden="true"></span></button></div></div>
+<div class="inside">
+<form name="post" action="index" method="post" id="quick-press" class="initial-form hide-if-no-js">
+<div class="input-text-wrap" id="title-wrap"><label for="title">{{ __("Title") }}</label><input type="text" name="post_title" id="title" autocomplete="off" /></div>
+<div class="textarea-wrap" id="description-wrap"><label for="content">{{ __("Content") }}</label><textarea name="content" id="content" placeholder="{{ __("What&#8217;s on your mind?") | replace("&#8217;", "’") }}" class="mceEditor" rows="3" cols="15" autocomplete="off"></textarea></div>
+<p class="submit"><input type="hidden" name="action" id="quickpost-action" value="post-quickdraft-save" /><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="submit" name="save" id="save-post" class="button button-primary" value="{{ __("Save Draft") }}" /><br class="clear" /></p>
+</form>
+{% if drafts %}<div class="drafts"><p class="view-all"><a href="edit?post_status=draft">{{ __("View all drafts") }}</a></p><h2 class="hide-if-no-js">{{ __("Your Recent Drafts") }}</h2><ul>{% for p in drafts %}<li><div class="draft-title"><a href="{{ p.edit }}">{{ p.title }}</a><time>{{ p.date }}</time></div>{% if p.excerpt %}<p>{{ p.excerpt }}</p>{% endif %}</li>{% endfor %}</ul></div>{% endif %}
+</div>
+</div>
+{% endif %}
+
+<div id="dashboard_wprust" class="postbox">
+<div class="postbox-header"><h2 class="hndle ui-sortable-handle">{{ __("System status") }}</h2></div>
+<div class="inside">
+<table class="widefat striped"><tbody>
+<tr><td>{{ __("Mode") }}</td><td>{{ status.mode }}</td></tr>
+<tr><td>{{ __("Instance roles") }}</td><td>{{ status.instance.roles | join(", ") }}</td></tr>
+<tr><td>{{ __("Data providers") }}</td><td>{{ status.providers | join(", ") }}</td></tr>
+<tr><td>{{ __("Toolchain") }}</td><td>{{ status.toolchain }}</td></tr>
+<tr><td>{{ __("Started") }}</td><td>{{ status.started }}</td></tr>
+</tbody></table>
+{% for w in status.warnings %}<p class="description">&#9888; {{ w }}</p>{% endfor %}
+</div>
+</div>
+
+{% for w in extra %}
+<div class="postbox"><div class="postbox-header"><h2 class="hndle">{{ w.title }}</h2></div><div class="inside">{{ w.html | safe }}</div></div>
+{% endfor %}
+
+</div>
+</div>
+</div>
+</div>
+</div>

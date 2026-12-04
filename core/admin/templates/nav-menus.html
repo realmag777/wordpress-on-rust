@@ -1,0 +1,87 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ __("Menus") }}</h1>
+<hr class="wp-header-end">
+<nav class="nav-tab-wrapper wp-clearfix" aria-label="{{ __("Secondary menu") }}"><a href="nav-menus" class="nav-tab nav-tab-active" aria-current="page">{{ __("Edit Menus") }}</a><a href="nav-menus?action=locations" class="nav-tab">{{ __("Manage Locations") }}</a></nav>
+<div class="manage-menus">
+{% if menus | length > 1 %}<form method="get" action="nav-menus"><input type="hidden" name="action" value="edit" /><label for="select-menu-to-edit" class="selected-menu">{{ __("Select a menu to edit:") }}</label> <select name="menu" id="select-menu-to-edit">{% for m in menus %}<option value="{{ m.id }}"{% if m.id == menu_id %} selected="selected"{% endif %}>{{ m.name }}{% if m.locs %} ({{ m.locs | join(", ") }}){% endif %}</option>{% endfor %}</select> <span class="submit-btn"><input type="submit" class="button" value="{{ __("Select") }}" /></span> <span class="add-new-menu-action">{{ __("or") }} <a href="nav-menus?action=edit&amp;menu=0">{{ __("create a new menu") }}</a>. {{ __("Do not forget to save your changes!") }}</span></form>
+{% elif menu %}<span class="add-edit-menu-action">{{ __("Edit your menu below, or") }} <a href="nav-menus?action=edit&amp;menu=0">{{ __("create a new menu") }}</a>. {{ __("Do not forget to save your changes!") }}</span>
+{% else %}<span class="add-edit-menu-action">{{ __("Create a new menu to add items to it.") }}</span>{% endif %}
+</div>
+<div id="nav-menus-frame" class="wp-clearfix">
+<div id="menu-settings-column" class="metabox-holder{% if not menu %} metabox-holder-disabled{% endif %}">
+<div class="clear"></div>
+<form id="nav-menu-meta" class="nav-menu-meta" method="post">
+<input type="hidden" name="menu" id="nav-menu-meta-object-id" value="{{ menu_id }}" />
+<input type="hidden" name="action" value="add-menu-item" />
+<input type="hidden" id="menu-settings-column-nonce" name="menu-settings-column-nonce" value="{{ column_nonce }}" />
+<h2>{{ __("Add menu items") }}</h2>
+<div id="side-sortables" class="accordion-container"><ul class="outer-border">
+{% for b in boxes %}{% if b.kind == "posttype" %}
+<li class="control-section accordion-section{% if b.open %} open{% endif %} add-post-type-{{ b.id }}" id="add-post-type-{{ b.id }}">
+<h3 class="accordion-section-title hndle"><button type="button" class="accordion-trigger" aria-expanded="{{ 'true' if b.open else 'false' }}" aria-controls="add-post-type-{{ b.id }}-content"><span class="accordion-title">{{ b.label }} <span class="dashicons dashicons-arrow-down" aria-hidden="true"></span></span></button></h3>
+<div class="accordion-section-content" id="add-post-type-{{ b.id }}-content"><div class="inside"><div id="posttype-{{ b.id }}" class="posttypediv">
+<ul id="posttype-{{ b.id }}-tabs" class="posttype-tabs add-menu-item-tabs"><li class="tabs"><a class="nav-tab-link" data-type="tabs-panel-posttype-{{ b.id }}-most-recent" href="#tabs-panel-posttype-{{ b.id }}-most-recent">{{ __("Most Recent") }}</a></li><li><a class="nav-tab-link" data-type="{{ b.id }}-all" href="#{{ b.id }}-all">{{ __("View All") }}</a></li><li><a class="nav-tab-link" data-type="tabs-panel-posttype-{{ b.id }}-search" href="#tabs-panel-posttype-{{ b.id }}-search">{{ __("Search") }}</a></li></ul>
+<div id="tabs-panel-posttype-{{ b.id }}-most-recent" class="tabs-panel tabs-panel-active" role="region" aria-label="{{ __("Most Recent") }}" tabindex="0"><ul id="{{ b.id }}checklist-most-recent" class="categorychecklist form-no-clear">{% with rows = b.recent %}{% include "nav-menu-checklist.html" %}{% endwith %}</ul></div>
+<div id="tabs-panel-posttype-{{ b.id }}-search" class="tabs-panel tabs-panel-inactive" role="region" aria-label="{{ __("Search") }}" tabindex="0"><p class="quick-search-wrap"><label for="quick-search-posttype-{{ b.id }}" class="screen-reader-text">{{ __("Search") }}</label><input type="search" class="quick-search" value="" name="quick-search-posttype-{{ b.id }}" id="quick-search-posttype-{{ b.id }}" /><span class="spinner"></span> <input type="submit" name="submit" id="submit-quick-search-posttype-{{ b.id }}" class="button button-small quick-search-submit hide-if-js" value="{{ __("Search") }}" /></p><ul id="{{ b.id }}-search-checklist" data-wp-lists="list:{{ b.id }}" class="categorychecklist form-no-clear"></ul></div>
+<div id="{{ b.id }}-all" class="tabs-panel tabs-panel-view-all tabs-panel-inactive" role="region" aria-label="{{ __("View All") }}" tabindex="0"><ul id="{{ b.id }}checklist" data-wp-lists="list:{{ b.id }}" class="categorychecklist form-no-clear">{% with rows = b.all %}{% include "nav-menu-checklist.html" %}{% endwith %}</ul></div>
+<p class="button-controls" data-items-type="posttype-{{ b.id }}"><span class="list-controls hide-if-no-js"><input type="checkbox" id="{{ b.id }}-tab" class="select-all" /> <label for="{{ b.id }}-tab">{{ __("Select All") }}</label></span><span class="add-to-menu"><input type="submit"{% if not menu %} disabled="disabled"{% endif %} class="button submit-add-to-menu right" value="{{ __("Add to Menu") }}" name="add-post-type-menu-item" id="submit-posttype-{{ b.id }}" /><span class="spinner"></span></span></p>
+</div></div></div></li>
+{% if loop.index == 2 %}
+<li class="control-section accordion-section add-custom-links" id="add-custom-links">
+<h3 class="accordion-section-title hndle"><button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="add-custom-links-content"><span class="accordion-title">{{ __("Custom Links") }} <span class="dashicons dashicons-arrow-down" aria-hidden="true"></span></span></button></h3>
+<div class="accordion-section-content" id="add-custom-links-content"><div class="inside"><div class="customlinkdiv" id="customlinkdiv">
+<input type="hidden" value="custom" name="menu-item[-9999][menu-item-type]" />
+<p id="menu-item-url-wrap" class="wp-clearfix"><label for="custom-menu-item-url">{{ __("URL") }}</label> <input id="custom-menu-item-url" name="menu-item[-9999][menu-item-url]" type="text" class="code menu-item-textbox form-required" placeholder="https://" /><span id="custom-url-error" class="error-message" style="display: none;">{{ __("Please provide a valid link.") }}</span></p>
+<p id="menu-item-name-wrap" class="wp-clearfix"><label for="custom-menu-item-name">{{ __("Link Text") }}</label> <input id="custom-menu-item-name" name="menu-item[-9999][menu-item-title]" type="text" class="regular-text menu-item-textbox" /></p>
+<p class="button-controls button-controls-customlinkdiv"><span class="add-to-menu"><input id="submit-customlinkdiv" name="add-custom-menu-item" type="submit"{% if not menu %} disabled="disabled"{% endif %} class="button submit-add-to-menu right" value="{{ __("Add to Menu") }}" /><span class="spinner"></span></span></p>
+</div></div></div></li>
+{% endif %}
+{% else %}
+<li class="control-section accordion-section{% if b.hidden %} hide-if-js{% endif %} add-{{ b.id }}" id="add-{{ b.id }}">
+<h3 class="accordion-section-title hndle"><button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="add-{{ b.id }}-content"><span class="accordion-title">{{ b.label }} <span class="dashicons dashicons-arrow-down" aria-hidden="true"></span></span></button></h3>
+<div class="accordion-section-content" id="add-{{ b.id }}-content"><div class="inside">
+{% if b.all %}<div id="taxonomy-{{ b.id }}" class="taxonomydiv">
+<ul id="taxonomy-{{ b.id }}-tabs" class="taxonomy-tabs add-menu-item-tabs"><li class="tabs"><a class="nav-tab-link" data-type="tabs-panel-{{ b.id }}-all" href="#tabs-panel-{{ b.id }}-all">{{ __("View All") }}</a></li><li><a class="nav-tab-link" data-type="tabs-panel-search-taxonomy-{{ b.id }}" href="#tabs-panel-search-taxonomy-{{ b.id }}">{{ __("Search") }}</a></li></ul>
+<div id="tabs-panel-{{ b.id }}-all" class="tabs-panel tabs-panel-view-all tabs-panel-active" role="region" aria-label="{{ __("View All") }}" tabindex="0"><ul id="{{ b.id }}checklist" data-wp-lists="list:{{ b.id }}" class="categorychecklist form-no-clear">{% with rows = b.all %}{% include "nav-menu-checklist.html" %}{% endwith %}</ul></div>
+<div id="tabs-panel-search-taxonomy-{{ b.id }}" class="tabs-panel tabs-panel-inactive" role="region" aria-label="{{ __("Search") }}" tabindex="0"><p class="quick-search-wrap"><label for="quick-search-taxonomy-{{ b.id }}" class="screen-reader-text">{{ __("Search") }}</label><input type="search" class="quick-search" value="" name="quick-search-taxonomy-{{ b.id }}" id="quick-search-taxonomy-{{ b.id }}" /><span class="spinner"></span> <input type="submit" name="submit" class="button button-small quick-search-submit hide-if-js" value="{{ __("Search") }}" /></p><ul id="{{ b.id }}-search-checklist" data-wp-lists="list:{{ b.id }}" class="categorychecklist form-no-clear"></ul></div>
+<p class="button-controls" data-items-type="taxonomy-{{ b.id }}"><span class="list-controls hide-if-no-js"><input type="checkbox" id="{{ b.id }}-tab" class="select-all" /> <label for="{{ b.id }}-tab">{{ __("Select All") }}</label></span><span class="add-to-menu"><input type="submit"{% if not menu %} disabled="disabled"{% endif %} class="button submit-add-to-menu right" value="{{ __("Add to Menu") }}" name="add-taxonomy-menu-item" id="submit-taxonomy-{{ b.id }}" /><span class="spinner"></span></span></p>
+</div>{% else %}<p>{{ __("No items.") }}</p>{% endif %}
+</div></div></li>
+{% endif %}{% endfor %}
+</ul></div>
+</form>
+</div>
+<div id="menu-management-liquid"><div id="menu-management">
+<form id="update-nav-menu" method="post" action="nav-menus?action=edit&amp;menu={{ menu_id }}">
+<h2>{{ __("Menu structure") }}</h2>
+<div class="menu-edit">
+<input type="hidden" name="nav-menu-data">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" />
+<input type="hidden" name="action" value="update" />
+<input type="hidden" name="menu" id="menu" value="{{ menu_id }}" />
+<div id="nav-menu-header"><div class="major-publishing-actions wp-clearfix">
+<label class="menu-name-label" for="menu-name">{{ __("Menu Name") }}</label> <input name="menu-name" id="menu-name" type="text" class="menu-name regular-text menu-item-textbox form-required" required="required" value="{{ menu.name if menu else '' }}" />
+<div class="publishing-action"><input type="submit" name="save_menu" id="save_menu_header" class="button button-primary button-large menu-save" value="{{ __("Save Menu") if menu else __("Create Menu") }}" /></div>
+</div></div>
+<div id="post-body"><div id="post-body-content" class="wp-clearfix">
+{% if menu %}
+<div class="drag-instructions post-body-plain"{% if not items %} style="display: none;"{% endif %}><p>{{ __("Drag the items into the order you prefer. Click the arrow on the right of the item to reveal additional configuration options.") }}</p></div>
+<div id="nav-menu-bulk-actions-top" class="bulk-actions"{% if not items %} style="display: none;"{% endif %}><label class="bulk-select-button" for="bulk-select-switcher-top"><input type="checkbox" id="bulk-select-switcher-top" name="bulk-select-switcher-top" class="bulk-select-switcher"> <span class="bulk-select-button-label">{{ __("Bulk Select") }}</span></label></div>
+<div id="menu-instructions" class="post-body-plain{% if items %} menu-instructions-inactive{% endif %}"><p>{{ __("Add menu items from the column on the left.") }}</p></div>
+<ul class="menu" id="menu-to-edit">{% include "nav-menu-items.html" %}</ul>
+<div id="nav-menu-bulk-actions-bottom" class="bulk-actions"{% if not items %} style="display: none;"{% endif %}><label class="bulk-select-button" for="bulk-select-switcher-bottom"><input type="checkbox" id="bulk-select-switcher-bottom" name="bulk-select-switcher-top" class="bulk-select-switcher"> <span class="bulk-select-button-label">{{ __("Bulk Select") }}</span></label> <input type="button" class="deletion menu-items-delete disabled" value="{{ __("Remove Selected Items") }}"><div id="pending-menu-items-to-delete"><p>{{ __("List of menu items selected for deletion:") }}</p><ul></ul></div></div>
+{% else %}<p class="post-body-plain">{{ __("Give your menu a name, then click Create Menu.") }}</p>{% endif %}
+<div class="menu-settings"{% if not menu %} style="display: none;"{% endif %}>
+<h3>{{ __("Menu Settings") }}</h3>
+<fieldset class="menu-settings-group auto-add-pages"><legend class="menu-settings-group-name howto">{{ __("Auto add pages") }}</legend><div class="menu-settings-input checkbox-input"><input type="checkbox" name="auto-add-pages" id="auto-add-pages" value="1"{% if menu and menu.auto_add %} checked="checked"{% endif %} /> <label for="auto-add-pages">{{ __("Automatically add new top-level pages to this menu") }}</label></div></fieldset>
+{% if locs %}<fieldset class="menu-settings-group menu-theme-locations"><legend class="menu-settings-group-name howto">{{ __("Menu location") }}</legend>{% for l in locs %}<div class="menu-settings-input checkbox-input"><input type="checkbox" name="menu-locations[{{ l.id }}]" id="locations-{{ l.id }}" value="{{ menu_id }}"{% if l.checked %} checked="checked"{% endif %} /> <label for="locations-{{ l.id }}">{{ l.label }}</label>{% if l.other %} <span class="theme-location-set">{{ __("(Currently set to: %s)") | replace("%s", l.other) }}</span>{% endif %}</div>{% endfor %}</fieldset>{% endif %}
+</div>
+</div></div>
+<div id="nav-menu-footer"><div class="major-publishing-actions"><div class="publishing-action"><input type="submit" name="save_menu" id="save_menu_footer" class="button button-primary button-large menu-save" value="{{ __("Save Menu") if menu else __("Create Menu") }}" /></div>
+{% if menu %}<span class="delete-action"><a class="submitdelete deletion menu-delete" href="nav-menus?action=delete&amp;menu={{ menu_id }}&amp;_wpnonce={{ delete_nonce }}">{{ __("Delete Menu") }}</a></span>{% endif %}
+</div></div>
+</div>
+</form>
+</div></div>
+</div>
+</div>

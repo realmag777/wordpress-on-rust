@@ -1,0 +1,24 @@
+<div class="wrap">
+<h1>{{ __("Reading Settings") }}</h1>
+<form method="post" action="options-reading">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<table class="form-table" role="presentation">
+<tr><th scope="row">{{ __("Your homepage displays") }}</th><td id="front-static-pages"><fieldset><legend class="screen-reader-text"><span>{{ __("Your homepage displays") }}</span></legend>
+<p><label><input name="show_on_front" type="radio" value="posts" class="tog"{% if s.show_on_front == "posts" %} checked='checked'{% endif %} /> {{ __("Your latest posts") }}</label></p>
+<p><label><input name="show_on_front" type="radio" value="page" class="tog"{% if s.show_on_front == "page" %} checked='checked'{% endif %} /> {{ __("A static page (select below)") }}</label></p>
+<ul>
+<li><label for="page_on_front">{{ __("Homepage:") }} <select name='page_on_front' id='page_on_front'><option value="0">&mdash; {{ __("Select") }} &mdash;</option>{% for p in pages %}<option class="level-0" value="{{ p.id }}"{% if p.id == s.page_on_front %} selected="selected"{% endif %}>{{ p.title }}</option>{% endfor %}</select></label></li>
+<li><label for="page_for_posts">{{ __("Posts page:") }} <select name='page_for_posts' id='page_for_posts'><option value="0">&mdash; {{ __("Select") }} &mdash;</option>{% for p in pages %}<option class="level-0" value="{{ p.id }}"{% if p.id == s.page_for_posts %} selected="selected"{% endif %}>{{ p.title }}</option>{% endfor %}</select></label></li>
+</ul></fieldset></td></tr>
+<tr><th scope="row"><label for="posts_per_page">{{ __("Blog pages show at most") }}</label></th><td><input name="posts_per_page" type="number" step="1" min="1" id="posts_per_page" value="{{ s.posts_per_page }}" class="small-text" /> {{ __("posts") }}</td></tr>
+<tr><th scope="row"><label for="posts_per_rss">{{ __("Syndication feeds show the most recent") }}</label></th><td><input name="posts_per_rss" type="number" step="1" min="1" id="posts_per_rss" value="{{ s.posts_per_rss }}" class="small-text" /> {{ __("items") }}</td></tr>
+<tr><th scope="row">{{ __("For each post in a feed, include") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("For each post in a feed, include") }}</span></legend>
+<p><label><input name="rss_use_excerpt" type="radio" value="0"{% if not s.rss_use_excerpt %} checked='checked'{% endif %} /> {{ __("Full text") }}</label><br />
+<label><input name="rss_use_excerpt" type="radio" value="1"{% if s.rss_use_excerpt %} checked='checked'{% endif %} /> {{ __("Excerpt") }}</label></p></fieldset></td></tr>
+<tr class="option-site-visibility"><th scope="row">{{ __("Search engine visibility") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("Search engine visibility") }}</span></legend>
+<label for="blog_public"><input name="blog_public" type="checkbox" id="blog_public" value="0"{% if not s.blog_public %} checked="checked"{% endif %} /> {{ __("Discourage search engines from indexing this site") }}</label>
+<p class="description">{{ __("It is up to search engines to honor this request.") }}</p></fieldset></td></tr>
+</table>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Save Changes") }}" /></p>
+</form>
+</div>

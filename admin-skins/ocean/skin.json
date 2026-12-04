@@ -1,0 +1,15 @@
+{
+  "id": "ocean",
+  "name": "Ocean",
+  "colors": [
+    "#2b3f44",
+    "#39535a",
+    "#567958",
+    "#aa9d88"
+  ],
+  "icons": {
+    "base": "#f2fcff",
+    "focus": "#fff",
+    "current": "#fff"
+  }
+}

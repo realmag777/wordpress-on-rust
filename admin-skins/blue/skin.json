@@ -1,0 +1,15 @@
+{
+  "id": "blue",
+  "name": "Blue",
+  "colors": [
+    "#183751",
+    "#245278",
+    "#437aa8",
+    "#e1a948"
+  ],
+  "icons": {
+    "base": "#e5f8ff",
+    "focus": "#fff",
+    "current": "#fff"
+  }
+}

@@ -1,0 +1,20 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ __("Menus") }}</h1>
+<hr class="wp-header-end">
+<nav class="nav-tab-wrapper wp-clearfix" aria-label="{{ __("Secondary menu") }}"><a href="nav-menus" class="nav-tab">{{ __("Edit Menus") }}</a><a href="nav-menus?action=locations" class="nav-tab nav-tab-active" aria-current="page">{{ __("Manage Locations") }}</a></nav>
+<div id="menu-locations-wrap">
+<form method="post" action="nav-menus?action=locations">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" />
+<input type="hidden" name="action" value="locations" />
+<table class="widefat fixed" id="menu-locations-table">
+<thead><tr><th scope="col" class="manage-column column-locations">{{ __("Theme Location") }}</th><th scope="col" class="manage-column column-menus">{{ __("Assigned Menu") }}</th></tr></thead>
+<tbody class="menu-locations">
+{% for l in locs %}<tr class="menu-locations-row"><td class="menu-location-title"><label for="locations-{{ l.id }}">{{ l.label }}</label></td><td class="menu-location-menus"><select name="menu-locations[{{ l.id }}]" id="locations-{{ l.id }}"><option value="0">&mdash; {{ __("Select a Menu") }} &mdash;</option>{% for m in menus %}<option value="{{ m.id }}"{% if m.id == l.menu %} selected="selected"{% endif %}>{{ m.name }}</option>{% endfor %}</select>
+<div class="locations-row-links">{% if l.menu %}<span class="locations-edit-menu-link"><a href="nav-menus?action=edit&amp;menu={{ l.menu }}">{{ __("Edit") }}</a></span>{% endif %}<span class="locations-add-menu-link"><a href="nav-menus?action=edit&amp;menu=0">{{ __("Use new menu") }}</a></span></div></td></tr>
+{% else %}<tr><td colspan="2">{{ __("Your theme does not support navigation menus.") }}</td></tr>{% endfor %}
+</tbody>
+</table>
+<p class="button-controls wp-clearfix"><input type="submit" name="nav-menu-locations" id="nav-menu-locations" class="button button-primary left" value="{{ __("Save Changes") }}" /></p>
+</form>
+</div>
+</div>

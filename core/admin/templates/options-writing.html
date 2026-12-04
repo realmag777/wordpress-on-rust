@@ -1,0 +1,13 @@
+<div class="wrap">
+<h1>{{ __("Writing Settings") }}</h1>
+<form method="post" action="options-writing" novalidate="novalidate">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<table class="form-table" role="presentation">
+<tr>
+<th scope="row"><label for="default_category">{{ __("Default Post Category") }}</label></th>
+<td><select name='default_category' id='default_category' class='postform'>{% for ct in categories %}<option class="level-0" value="{{ ct.id }}"{% if ct.id == s.default_category %} selected="selected"{% endif %}>{{ ct.name }}</option>{% endfor %}</select></td>
+</tr>
+</table>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Save Changes") }}" /></p>
+</form>
+</div>

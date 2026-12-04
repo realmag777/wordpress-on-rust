@@ -1,0 +1,40 @@
+<div class="health-check-header">
+<div class="health-check-title-section"><h1>{{ __("Site Health") }}</h1></div>
+{% if tab != "debug" %}<div class="health-check-title-section site-health-progress-wrapper loading hide-if-no-js">
+<div class="site-health-progress"><svg aria-hidden="true" focusable="false" width="100%" height="100%" viewBox="0 0 200 200" version="1.1" xmlns="http://www.w3.org/2000/svg"><circle r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0"></circle><circle id="bar" r="90" cx="100" cy="100" fill="transparent" stroke-dasharray="565.48" stroke-dashoffset="0"></circle></svg></div>
+<div class="site-health-progress-label">{{ __("Results are still loading&hellip;") | safe }}</div>
+</div>{% endif %}
+<nav class="health-check-tabs-wrapper hide-if-no-js tab-count-2" aria-label="{{ __("Secondary menu") }}"><a href="site-health" class="health-check-tab{% if tab != "debug" %} active{% endif %}">{{ _x("Status", "Site Health") }}</a><a href="site-health?tab=debug" class="health-check-tab{% if tab == "debug" %} active{% endif %}">{{ _x("Info", "Site Health") }}</a></nav>
+</div>
+<hr class="wp-header-end">
+<div class="notice notice-error hide-if-js"><p>{{ __("The Site Health check requires JavaScript.") }}</p></div>
+{% if tab != "debug" %}
+<div class="health-check-body health-check-status-tab hide-if-no-js">
+<div class="site-status-all-clear hide"><p class="icon"><span class="dashicons dashicons-smiley" aria-hidden="true"></span></p><p class="encouragement">{{ __("Great job!") }}</p><p>{{ __("Everything is running smoothly here.") }}</p></div>
+<div class="site-status-has-issues">
+<h2>{{ __("Site Health Status") }}</h2>
+<p>{{ __("The site health check shows information about your WP Rust configuration and items that may need your attention.") }}</p>
+<div class="site-health-issues-wrapper hidden" id="health-check-issues-critical"><h3 class="site-health-issue-count-title"><span class="issue-count">0</span> {{ __("critical issues") }}</h3><p>{{ __("Critical issues are items that may have a high impact on your site’s performance or security. Resolving these issues should be prioritized.") }}</p><div id="health-check-site-status-critical" class="health-check-accordion issues"></div></div>
+<div class="site-health-issues-wrapper hidden" id="health-check-issues-recommended"><h3 class="site-health-issue-count-title"><span class="issue-count">0</span> {{ __("recommended improvements") }}</h3><p>{{ __("Recommended items are considered beneficial to your site, although not as important to prioritize as a critical issue. They may include improvements in areas such as security, performance, and user experience.") }}</p><div id="health-check-site-status-recommended" class="health-check-accordion issues"></div></div>
+</div>
+<div class="site-health-view-more"><button type="button" class="button site-health-view-passed" aria-expanded="false" aria-controls="health-check-issues-good">{{ __("Passed tests") }} <span class="icon"></span></button></div>
+<div class="site-health-issues-wrapper hidden" id="health-check-issues-good"><h3 class="site-health-issue-count-title"><span class="issue-count">0</span> {{ __("items with no issues detected") }}</h3><div id="health-check-site-status-good" class="health-check-accordion issues"></div></div>
+</div>
+<script id="tmpl-health-check-issue" type="text/template">
+<h4 class="health-check-accordion-heading"><button aria-expanded="false" class="health-check-accordion-trigger" aria-controls="health-check-accordion-block-{{ '{{' }} data.test {{ '}}' }}" type="button"><span class="title">{{ '{{' }} data.label {{ '}}' }}</span><# if ( data.badge ) { #><span class="badge {{ '{{' }} data.badge.color {{ '}}' }}">{{ '{{' }} data.badge.label {{ '}}' }}</span><# } #><span class="icon"></span></button></h4>
+<div id="health-check-accordion-block-{{ '{{' }} data.test {{ '}}' }}" class="health-check-accordion-panel" hidden="hidden">{{ '{{{' }} data.description {{ '}}}' }}<# if ( data.actions ) { #><div class="actions">{{ '{{{' }} data.actions {{ '}}}' }}</div><# } #></div>
+</script>
+{% else %}
+<div class="health-check-body health-check-debug-tab hide-if-no-js">
+<h2>{{ __("Site Health Info") }}</h2>
+<p>{{ __("This page can show you every detail about the configuration of your site. For any improvements that could be made, see the") }} <a href="site-health">{{ __("Site Health Status") }}</a> {{ __("page.") }}</p>
+<p>{{ __("If you want to export a handy list of all the information on this page, you can use the button below to copy it to the clipboard.") }}</p>
+<div class="site-health-copy-buttons"><div class="copy-button-wrapper"><button type="button" class="button copy-button" data-clipboard-text="{{ info_text }}">{{ __("Copy site info to clipboard") }}</button><span class="success hidden" aria-hidden="true">{{ __("Copied!") }}</span></div></div>
+<div id="health-check-debug" class="health-check-accordion">
+{% for sec in sections %}
+<h3 class="health-check-accordion-heading"><button id="health-check-section-{{ sec.id }}" aria-expanded="false" class="health-check-accordion-trigger" aria-controls="health-check-accordion-block-{{ sec.id }}" type="button"><span class="title">{{ sec.label }}</span><span class="icon"></span></button></h3>
+<div id="health-check-accordion-block-{{ sec.id }}" class="health-check-accordion-panel" hidden="hidden"><table class="widefat striped health-check-table"><tbody>{% for f in sec.fields %}<tr><th scope="row">{{ f[0] }}</th><td>{{ f[1] }}</td></tr>{% endfor %}</tbody></table></div>
+{% endfor %}
+</div>
+</div>
+{% endif %}

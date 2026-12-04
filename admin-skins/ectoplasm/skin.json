@@ -1,0 +1,15 @@
+{
+  "id": "ectoplasm",
+  "name": "Ectoplasm",
+  "colors": [
+    "#392751",
+    "#4a3369",
+    "#646c3e",
+    "#d46f15"
+  ],
+  "icons": {
+    "base": "#ece6f6",
+    "focus": "#fff",
+    "current": "#fff"
+  }
+}

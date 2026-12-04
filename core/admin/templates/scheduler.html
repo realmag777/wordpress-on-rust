@@ -1,0 +1,18 @@
+<div class="wrap">
+<h1>Scheduler</h1>
+<p class="description">{{ __("Timezone") }}: {{ tz }}. Jobs are declared by the core and plugins (role scheduler); schedules are cron expressions.</p>
+<table class="wp-list-table widefat fixed striped">
+<thead><tr><th class="column-primary">{{ __("Job") }}</th><th>{{ __("Owner") }}</th><th>{{ __("Schedule") }}</th><th>{{ __("Next run") }}</th><th>{{ __("Last run") }}</th><th>{{ __("Status") }}</th><th></th></tr></thead>
+<tbody>
+{% for j in jobs %}<tr>
+<td class="column-primary"><strong>{{ j.job_id }}</strong>{% if not j.enabled %} <span class="post-state">&mdash; {{ __("disabled") }}</span>{% endif %}</td>
+<td>{{ j.owner }}</td><td><code>{{ j.schedule }}</code></td><td>{{ j.next_run }}</td><td>{{ j.last_run or "&mdash;" | safe }}</td>
+<td>{{ j.last_status or "&mdash;" | safe }}{% if j.failures %} ({{ j.failures }} {{ __("failures") }}){% endif %}{% if j.last_message %}<br><small>{{ j.last_message }}</small>{% endif %}</td>
+<td><form method="post" action="scheduler"><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="job" value="{{ j.job_id }}" /><button class="button button-small" type="submit">{{ __("Run now") }}</button></form></td>
+</tr>{% else %}<tr class="no-items"><td colspan="7">&mdash;</td></tr>{% endfor %}
+</tbody></table>
+<h2>{{ __("Recent runs") }}</h2>
+<table class="widefat striped"><thead><tr><th>{{ __("Job") }}</th><th>{{ __("Started") }}</th><th>{{ __("Finished") }}</th><th>{{ __("Status") }}</th><th>{{ __("Attempt") }}</th><th>{{ __("Message") }}</th></tr></thead><tbody>
+{% for r in runs %}<tr><td>{{ r.job_id }}</td><td>{{ r.started }}</td><td>{{ r.finished }}</td><td>{{ r.status }}</td><td>{{ r.attempt }}</td><td>{{ r.message }}</td></tr>{% else %}<tr><td colspan="6">&mdash;</td></tr>{% endfor %}
+</tbody></table>
+</div>

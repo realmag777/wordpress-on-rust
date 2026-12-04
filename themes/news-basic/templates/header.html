@@ -1,0 +1,28 @@
+<header class="site-header">
+  <div class="topbar container">
+    <span class="today" data-today></span>
+    {% if currency_switcher is defined %}<div class="topbar-currency">{{ currency_switcher() }}</div>{% endif %}
+    {% if cart_count is defined %}{% set n = cart_count() %}<a class="cart-contents" href="{{ shop_url('cart') }}" title="{{ t("View your shopping cart") }}"><span class="cart-label">{{ t("Cart") }}</span> <span class="count">{{ n }}</span></a>{% endif %}
+    <form class="search-form" role="search" method="get" action="{{ url() }}">
+      <label class="screen-reader-text" for="s">{{ t("Search for:") }}</label>
+      <input type="search" id="s" name="s" value="{{ site.search }}" placeholder="{{ t("Search news…") }}">
+      <button type="submit">{{ t("Search") }}</button>
+    </form>
+  </div>
+  <div class="branding container">
+    <p class="site-title"><a href="{{ url() }}" rel="home">{{ site.name }}</a></p>
+    {% if site.description %}<p class="site-description">{{ site.description }}</p>{% endif %}
+  </div>
+  <nav class="primary-nav" aria-label="{{ t("Primary menu") }}">
+    <div class="container">
+      <button class="menu-toggle" aria-expanded="false" aria-controls="primary-menu">{{ t("Menu") }}</button>
+      <ul id="primary-menu">
+        {% for item in menu("primary") recursive %}
+        <li class="menu-item{% if item.children %} menu-item-has-children{% endif %}{% if item.current %} current-menu-item{% endif %}{% if item.current_ancestor %} current-menu-ancestor{% endif %}{% if item.classes %} {{ item.classes }}{% endif %}"><a href="{{ item.url }}"{% if item.target %} target="{{ item.target }}"{% if item.target == "_blank" %} rel="noopener"{% endif %}{% endif %}{% if item.attr_title %} title="{{ item.attr_title }}"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          {%- if item.children %}<ul class="sub-menu">{{ loop(item.children) }}</ul>{% endif %}</li>
+        {% endfor %}
+        <li><a href="{{ url(type="news") }}">{{ t("News") }}</a></li>
+      </ul>
+    </div>
+  </nav>
+</header>

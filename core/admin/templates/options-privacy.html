@@ -1,0 +1,17 @@
+<div class="wrap">
+<h1>{{ __("Privacy") }}</h1>
+<h2>{{ __("Privacy Policy Page") }}</h2>
+<p>{{ __("As a website owner, you may need to follow national or international privacy laws. For example, you may need to create and display a privacy policy.") }}</p>
+<p>{{ __("If you already have a Privacy Policy page, please select it below. If not, please create one.") }}</p>
+<table class="form-table tools-privacy-policy-page" role="presentation">
+<tr>
+<th scope="row"><label for="page_for_privacy_policy">{{ __("Change your Privacy Policy page") }}</label></th>
+<td><form method="post" action="options-privacy"><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><select name='page_for_privacy_policy' id='page_for_privacy_policy'><option value="0">&mdash; {{ __("Select") }} &mdash;</option>{% for p in pages %}<option class="level-0" value="{{ p.id }}"{% if p.id == s.page_for_privacy_policy %} selected="selected"{% endif %}>{{ p.title }}</option>{% endfor %}</select>
+<input type="submit" name="submit" id="set-page" class="button button-primary" value="{{ __("Use This Page") }}" /></form></td>
+</tr>
+<tr>
+<th scope="row"><label for="create-page">{{ __("Create a new Privacy Policy page") }}</label></th>
+<td><form class="wp-create-privacy-page" method="post" action="options-privacy"><input type="hidden" name="action" value="create-privacy-page" /><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="submit" name="submit" id="create-page" class="button button-primary" value="{{ __("Create") }}" /></form></td>
+</tr>
+</table>
+</div>

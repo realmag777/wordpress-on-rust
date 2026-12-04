@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/realmag777/wordpress-on-rust/blob/main/schemas/theme.schema.json",
+  "title": "WP Rust theme.json",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "parent": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "classic",
+        "block"
+      ]
+    },
+    "menus": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "widget_areas": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "supports": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "customizer": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "group",
+          "key",
+          "type"
+        ]
+      }
+    },
+    "meta_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "object",
+          "key",
+          "type"
+        ]
+      }
+    },
+    "content_types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ]
+      }
+    },
+    "taxonomies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "object_types"
+        ]
+      }
+    },
+    "screenshot": {
+      "type": "string"
+    },
+    "rust": {
+      "type": "object",
+      "required": [
+        "crate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "crate": {
+          "type": "string"
+        },
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "template_functions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "method",
+              "path",
+              "capability"
+            ]
+          }
+        },
+        "hooks": {
+          "type": "object"
+        },
+        "shortcodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What the plugin may do outside its own data; checked at runtime (26.10)",
+          "properties": {
+            "http": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            },
+            "data": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "content",
+                  "orders",
+                  "customers",
+                  "users",
+                  "payments",
+                  "settings"
+                ]
+              },
+              "uniqueItems": true
+            },
+            "mail": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "styles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "handle",
+              "src"
+            ]
+          }
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "handle",
+              "src"
+            ]
+          }
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "replace_plugin_styles": {
+          "type": "array",
+          "description": "Plugins whose own styles are not printed: the theme styles their markup itself",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

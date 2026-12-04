@@ -1,0 +1,97 @@
+<div class="wrap" id="wp-media-grid">
+<h1 class="wp-heading-inline">{{ __("Media Library") }}</h1>
+<a href="media-new" class="page-title-action">{{ __("Add Media File") }}</a>
+<hr class="wp-header-end">
+<form id="posts-filter" method="get">
+<h2 class='screen-reader-text'>{{ __("Filter media items list") }}</h2>
+<div class="wp-filter">
+	<div class="filter-items">
+		<input type="hidden" name="mode" value="list" />
+		<div class="view-switch"><a href="upload?mode=list" class="view-list current" id="view-switch-list" aria-current="page"><span class="screen-reader-text">{{ __("List view") }}</span></a></div>
+		<label for="attachment-filter" class="screen-reader-text">{{ __("Filter by type") }}</label>
+		<select class="attachment-filters" name="attachment-filter" id="attachment-filter"><option value="">{{ __("All media items") }}</option>{% for f in type_filters %}<option value="{{ f.value }}"{% if f.value == filter %} selected='selected'{% endif %}>{{ f.label }}</option>{% endfor %}<option value="detached"{% if filter == "detached" %} selected='selected'{% endif %}>{{ __("Unattached") }}</option><option value="mine"{% if filter == "mine" %} selected='selected'{% endif %}>{{ _x("Mine", "media items") }}</option></select>
+		{% if months %}<label for="filter-by-date" class="screen-reader-text">{{ __("Filter by date") }}</label>
+		<select name="m" id="filter-by-date"><option value="0">{{ __("All dates") }}</option>{% for mo in months %}<option value="{{ mo.value }}"{% if mo.value == m %} selected{% endif %}>{{ mo.label }}</option>{% endfor %}</select>{% endif %}
+		<div class="actions"><input type="submit" name="filter_action" id="post-query-submit" class="button button-compact" value="{{ __("Filter") }}" /></div>
+	</div>
+	<div class="search-form">
+		<p class="search-box"><label class="screen-reader-text" for="media-search-input">{{ __("Search Media") }}</label>
+		<input type="search" id="media-search-input" class="search" name="s" value="{{ search or '' }}">
+		<input id="search-submit" type="submit" class="button button-compact" value="{{ __("Search Media") }}"></p>
+	</div>
+</div>
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ bulk_nonce }}" />
+<div class="tablenav top">
+	<div class="alignleft actions bulkactions">
+		<label for="bulk-action-selector-top" class="screen-reader-text">{{ __("Select bulk action") }}</label>
+		<select name="action" id="bulk-action-selector-top"><option value="-1">{{ __("Bulk actions") }}</option>{% if filter == "detached" %}<option value="attach">{{ _x("Attach", "verb") }}</option>{% endif %}<option value="delete">{{ __("Delete permanently") }}</option></select>
+		<input type="submit" name="bulk_action" id="doaction" class="button action button-compact" value="{{ __("Apply") }}" />
+	</div>
+	<div class='tablenav-pages{% if pages <= 1 %} one-page{% endif %}'><span class="displaying-num">{{ items_label }}</span>
+	<span class='pagination-links'>{% if prev %}<a class="prev-page button" href="upload?mode=list{{ base_q }}&amp;paged={{ prev }}"><span aria-hidden="true">&lsaquo;</span></a>{% else %}<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&lsaquo;</span>{% endif %}
+	<span class="paging-input">{{ paged }} {{ __("of") }} <span class='total-pages'>{{ pages }}</span></span>
+	{% if next %}<a class="next-page button" href="upload?mode=list{{ base_q }}&amp;paged={{ next }}"><span aria-hidden="true">&rsaquo;</span></a>{% else %}<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&rsaquo;</span>{% endif %}</span></div>
+	<br class="clear" />
+</div>
+<h2 class='screen-reader-text'>{{ __("Media items list") }}</h2>
+{% macro sorted(col, sort, label, with_id) %}<th scope="col"{% if with_id %} id='{{ col }}'{% endif %} class='manage-column column-{{ col }}{% if col == "title" %} column-primary{% endif %} {{ sort.class }}'><a href="{{ sort.href }}"><span>{{ label }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>{% endmacro %}
+<table class="wp-list-table widefat fixed striped table-view-list media">
+<thead><tr>
+	<td id='cb' class='manage-column column-cb check-column'><input id="cb-select-all-1" type="checkbox" /></td>
+	{{ sorted("title", sort_title, __("File"), true) }}
+	{{ sorted("author", sort_author, __("Author"), true) }}
+	{{ sorted("parent", sort_parent, _x("Uploaded to", "column name"), true) }}
+	{{ sorted("date", sort_date, __("Date"), true) }}
+</tr></thead>
+<tbody id="the-list">
+{% for r in rows %}
+<tr id="post-{{ r.id }}" class="author-self status-inherit">
+<th scope="row" class="check-column"><input type="checkbox" name="media[]" id="cb-select-{{ r.id }}" value="{{ r.id }}" /></th>
+<td class="title column-title has-row-actions column-primary" data-colname="{{ __("File") }}">
+<strong class="has-media-icon"><a href="{{ r.edit }}" aria-label="“{{ r.title }}” ({{ __("Edit") }})"><span class="media-icon image-icon">{% if r.thumb %}<img width="60" height="60" src="{{ r.thumb }}" class="attachment-60x60 size-60x60" alt="" decoding="async" loading="lazy" />{% else %}<img width="48" height="64" src="/bs-assets/wp-includes/images/media/document.svg" class="attachment-60x60 size-60x60" alt="" />{% endif %}</span>{{ r.title }}</a></strong>
+<p class="filename"><span class="screen-reader-text">{{ __("File name:") }} </span>{{ r.filename }}</p>
+<div class="row-actions"><span class='edit'><a href="{{ r.edit }}">{{ __("Edit") }}</a> | </span><span class='delete'><a href="{{ r.delete }}" class="submitdelete aria-button-if-js" onclick="return showNotice.warn();">{{ __("Delete Permanently") }}</a> | </span><span class='view'><a href="{{ r.url }}" rel="bookmark">{{ __("View") }}</a> | </span><span class='copy'><span class="copy-to-clipboard-container"><button type="button" class="button-link copy-attachment-url media-library" data-clipboard-text="{{ r.url }}">{{ __("Copy URL") }}</button><span class="success hidden" aria-hidden="true">{{ __("Copied!") }}</span></span> | </span><span class='download'><a href="{{ r.url }}" download>{{ __("Download file") }}</a>{% if filter == "detached" %} | </span><span class='attach'><a href="#the-list" onclick="findPosts.open( 'media[]', '{{ r.id }}' ); return false;" class="hide-if-no-js aria-button-if-js">{{ _x("Attach", "verb") }}</a>{% endif %}</span></div>
+</td>
+<td class='author column-author' data-colname="{{ __("Author") }}">{{ r.author }}</td>
+<td class='parent column-parent' data-colname="{{ _x("Uploaded to", "column name") }}">{% if r.parent_title is not none %}<strong><a href="post?post={{ r.parent_id }}&amp;action=edit">{{ r.parent_title or __("(no title)") }}</a></strong><br /><a href="upload?parent_post_id={{ r.parent_id }}&amp;media%5B%5D={{ r.id }}&amp;_wpnonce={{ r.detach_nonce }}" class="hide-if-no-js detach-from-parent" aria-label="{{ __("Detach from “%s”") | replace("%s", r.parent_title or "") }}">{{ __("Detach") }}</a>{% else %}{{ __("(Unattached)") }}<br /><a href="#the-list" onclick="findPosts.open( 'media[]', '{{ r.id }}' ); return false;" class="hide-if-no-js aria-button-if-js" aria-label="{{ __("Attach “%s” to existing content") | replace("%s", r.title) }}">{{ _x("Attach", "verb") }}</a>{% endif %}</td>
+<td class='date column-date' data-colname="{{ __("Date") }}">{{ r.date }}</td>
+</tr>
+{% else %}<tr class="no-items"><td class="colspanchange" colspan="5">{{ __("No media files found.") }}</td></tr>{% endfor %}
+</tbody>
+<tfoot>
+<tr>
+	<td class='manage-column column-cb check-column'><input id="cb-select-all-2" type="checkbox" /></td>
+	{{ sorted("title", sort_title, __("File"), false) }}
+	{{ sorted("author", sort_author, __("Author"), false) }}
+	{{ sorted("parent", sort_parent, _x("Uploaded to", "column name"), false) }}
+	{{ sorted("date", sort_date, __("Date"), false) }}
+</tr>
+</tfoot>
+</table>
+<div class="tablenav bottom">
+	<div class="alignleft actions bulkactions">
+		<label for="bulk-action-selector-bottom" class="screen-reader-text">{{ __("Select bulk action") }}</label>
+		<select name="action2" id="bulk-action-selector-bottom"><option value="-1">{{ __("Bulk actions") }}</option>{% if filter == "detached" %}<option value="attach">{{ _x("Attach", "verb") }}</option>{% endif %}<option value="delete">{{ __("Delete permanently") }}</option></select>
+		<input type="submit" name="bulk_action" id="doaction2" class="button action button-compact" value="{{ __("Apply") }}" />
+	</div>
+	<br class="clear" />
+</div>
+<div id="ajax-response"></div>
+<div id="find-posts" class="find-box" style="display: none;">
+	<div id="find-posts-head" class="find-box-head">{{ __("Attach to existing content") }}<button type="button" id="find-posts-close"><span class="screen-reader-text">{{ __("Close media attachment panel") }}</span></button></div>
+	<div class="find-box-inside">
+		<div class="find-box-search">
+			<input type="hidden" name="affected" id="affected" value="" />
+			<input type="hidden" id="_ajax_nonce" name="_ajax_nonce" value="{{ find_nonce }}" />
+			<label class="screen-reader-text" for="find-posts-input">{{ __("Search") }}</label>
+			<input type="text" id="find-posts-input" name="ps" value="" />
+			<span class="spinner"></span>
+			<input type="button" id="find-posts-search" value="{{ __("Search") }}" class="button" />
+			<div class="clear"></div>
+		</div>
+		<div id="find-posts-response"></div>
+	</div>
+	<div class="find-box-buttons"><input type="submit" name="find-posts-submit" id="find-posts-submit" class="button button-primary alignright" value="{{ __("Select") }}" /><div class="clear"></div></div>
+</div>
+</form>
+</div>

@@ -1,0 +1,15 @@
+{
+  "id": "fresh",
+  "name": "Fresh",
+  "colors": [
+    "#1d2327",
+    "#2c3338",
+    "#2271b1",
+    "#72aee6"
+  ],
+  "icons": {
+    "base": "#a7aaad",
+    "focus": "#72aee6",
+    "current": "#fff"
+  }
+}

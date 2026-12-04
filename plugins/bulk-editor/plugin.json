@@ -1,0 +1,573 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "bulk-editor",
+  "name": "Bulk editor",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "Edit many products at once: a grid with inline cells, bulk operations (set, add or subtract amounts and percents, sale price from the regular price, text append/replace with {title} {id} {sku}, categories and brands add/remove) with a preview and a confirmed count, a history of every change with rollback, CSV export, and MCP tools for agents. A simplified BEAR.",
+  "crate": "wprust-plugin-bulk-editor",
+  "text_domain": "bulk-editor",
+  "requires": [
+    "shop"
+  ],
+  "roles": [
+    "admin_page",
+    "tables",
+    "mcp_tools",
+    "routes"
+  ],
+  "permissions": {
+    "data": [
+      "content"
+    ]
+  },
+  "tables": [
+    {
+      "name": "batches",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "label",
+          "type": {
+            "varchar": 200
+          }
+        },
+        {
+          "name": "changes",
+          "type": "int",
+          "default": "0"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "channel",
+          "type": {
+            "varchar": 20
+          }
+        },
+        {
+          "name": "rolled_back",
+          "type": "bool",
+          "default": "0"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "created",
+          "columns": [
+            "created"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "changes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "batch_id",
+          "type": "bigint"
+        },
+        {
+          "name": "post_id",
+          "type": "bigint"
+        },
+        {
+          "name": "field",
+          "type": {
+            "varchar": 40
+          }
+        },
+        {
+          "name": "old_value",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "new_value",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "batch",
+          "columns": [
+            "batch_id"
+          ]
+        },
+        {
+          "name": "post",
+          "columns": [
+            "post_id"
+          ]
+        }
+      ]
+    }
+  ],
+  "retention": {
+    "changes": "180d",
+    "batches": "180d"
+  },
+  "routes": [
+    {
+      "id": "export",
+      "method": "GET",
+      "path": "/bulk-editor/export.csv",
+      "capability": "edit_posts",
+      "rate_limit": 10,
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          }
+        }
+      },
+      "output": {
+        "type": "string"
+      }
+    }
+  ],
+  "mcp_tools": [
+    {
+      "name": "bulk.fields",
+      "scope": "executor",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "Fields of products the bulk editor can change, with their kind and the actions each kind accepts.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "actions": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "options": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk.preview",
+      "scope": "executor",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "Dry run of an operation on the products of a filter: {filter: {search?, category?, brand?, status?, ids?, min_price?, max_price?, on_sale?, stock_status?}, op: {field, action, value?, search?}}. Returns count (pass it as confirm_count to bulk.apply) and a sample of before/after. Writes nothing.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "search": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "brand": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "publish",
+                  "draft",
+                  "private",
+                  "pending"
+                ]
+              },
+              "ids": {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "min_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "on_sale": {
+                "type": "boolean"
+              },
+              "stock_status": {
+                "type": "string",
+                "enum": [
+                  "instock",
+                  "outofstock",
+                  "onbackorder"
+                ]
+              }
+            }
+          },
+          "op": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "set",
+                  "clear",
+                  "append",
+                  "prepend",
+                  "replace",
+                  "increase",
+                  "decrease",
+                  "increase_percent",
+                  "decrease_percent",
+                  "sale_from_regular_percent",
+                  "add",
+                  "remove"
+                ]
+              },
+              "value": {},
+              "search": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "field",
+              "action"
+            ]
+          }
+        },
+        "required": [
+          "filter",
+          "op"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "changed": {
+            "type": "integer"
+          },
+          "sample": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "before": {},
+                "after": {},
+                "skipped": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk.apply",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Apply an operation (same input as bulk.preview) plus confirm_count = the count of the preview. Every change goes to the history; bulk.rollback undoes the batch.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "search": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "brand": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "publish",
+                  "draft",
+                  "private",
+                  "pending"
+                ]
+              },
+              "ids": {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "min_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "on_sale": {
+                "type": "boolean"
+              },
+              "stock_status": {
+                "type": "string",
+                "enum": [
+                  "instock",
+                  "outofstock",
+                  "onbackorder"
+                ]
+              }
+            }
+          },
+          "op": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "set",
+                  "clear",
+                  "append",
+                  "prepend",
+                  "replace",
+                  "increase",
+                  "decrease",
+                  "increase_percent",
+                  "decrease_percent",
+                  "sale_from_regular_percent",
+                  "add",
+                  "remove"
+                ]
+              },
+              "value": {},
+              "search": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "field",
+              "action"
+            ]
+          },
+          "confirm_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "filter",
+          "op",
+          "confirm_count"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "type": "integer"
+          },
+          "changed": {
+            "type": "integer"
+          },
+          "skipped": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk.rollback",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Undo a batch of changes (puts the old values back).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "type": "integer"
+          },
+          "restored": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "bulk.history",
+      "scope": "executor",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "Last batches of changes: who, when, how many, rolled back or not.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batches": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "changes": {
+                  "type": "integer"
+                },
+                "channel": {
+                  "type": "string"
+                },
+                "rolled_back": {
+                  "type": "boolean"
+                },
+                "created": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "admin_pages": [
+    {
+      "id": "bulk-editor",
+      "title": "Bulk Edit",
+      "menu_title": "Bulk Edit",
+      "parent": "edit?post_type=product",
+      "capability": "edit_posts",
+      "input": {
+        "type": "object"
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+<tr id='meta-{{ f.id }}'><td class='left'><label class='screen-reader-text' for='meta-{{ f.id }}-key'>{{ __("Key") }}</label><input name='meta[{{ f.id }}][key]' id='meta-{{ f.id }}-key' type='text' size='20' value='{{ f.key }}' />
+<div class='submit'><input type="submit" name="deletemeta[{{ f.id }}]" id="deletemeta[{{ f.id }}]" class="button deletemeta button-small" value="{{ __("Delete") }}" data-wp-lists="delete:the-list:meta-{{ f.id }}::_ajax_nonce={{ f.del_nonce }}" />
+<input type="submit" name="meta-{{ f.id }}-submit" id="meta-{{ f.id }}-submit" class="button updatemeta button-small" value="{{ __("Update") }}" data-wp-lists="add:the-list:meta-{{ f.id }}::_ajax_nonce-add-meta={{ add_meta_nonce }}" /></div></td>
+<td><label class='screen-reader-text' for='meta-{{ f.id }}-value'>{{ __("Value") }}</label><textarea name='meta[{{ f.id }}][value]' id='meta-{{ f.id }}-value' rows='2' cols='30'>{{ f.value }}</textarea></td></tr>

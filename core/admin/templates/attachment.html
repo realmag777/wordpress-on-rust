@@ -1,0 +1,50 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ __("Edit Media") }}</h1>
+<a href="media-new" class="page-title-action">{{ __("Add Media File") }}</a>
+<hr class="wp-header-end">
+<form name="post" action="post" method="post" id="post">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" />
+<input type="hidden" name="action" value="editattachment" />
+<input type="hidden" id="post_ID" name="post_ID" value="{{ post.id }}" />
+<div id="poststuff">
+<div id="post-body" class="metabox-holder columns-2">
+<div id="post-body-content">
+<div id="titlediv"><div id="titlewrap"><label class="screen-reader-text" id="title-prompt-text" for="title">{{ __("Add title") }}</label><input type="text" name="post_title" size="30" value="{{ post.title }}" id="title" spellcheck="true" autocomplete="off" /></div>
+<div class="inside"><div id="edit-slug-box"><strong>{{ __("Permalink:") }}</strong> <a href="{{ a.url }}">{{ a.url }}</a></div></div></div>
+<div class="wp_attachment_holder">
+	<div class="wp_attachment_image wp-clearfix" id="media-head-{{ post.id }}">
+	{% if a.mime and a.mime.startswith("image/") %}<p id="thumbnail-head-{{ post.id }}"><img class="thumbnail" src="{{ a.sizes.large.url if a.sizes.large else a.url }}" style="max-width:100%" alt="{{ a.alt }}" /></p>{% else %}<p><a href="{{ a.url }}">{{ a.filename }}</a></p>{% endif %}
+	</div>
+</div>
+<div class="wp_attachment_details edit-form-section">
+	<p class="attachment-alt-text"><label for="attachment_alt"><strong>{{ __("Alternative Text") }}</strong></label><br />
+	<input type="text" class="widefat" name="_wp_attachment_image_alt" id="attachment_alt" aria-describedby="alt-text-description" value="{{ a.alt }}" /></p>
+	<p class="attachment-alt-text-description" id="alt-text-description">{{ __("Describe the purpose of the image. Leave empty if the image is purely decorative.") }}</p>
+	<p><label for="attachment_caption"><strong>{{ __("Caption") }}</strong></label><br /><textarea class="widefat" name="excerpt" id="attachment_caption">{{ post.caption }}</textarea></p>
+	<label for="attachment_content" class="attachment-content-description"><strong>{{ __("Description") }}</strong></label>
+	<textarea class="widefat" rows="5" name="content" id="attachment_content">{{ post.content }}</textarea>
+</div>
+</div>
+<div id="postbox-container-1" class="postbox-container">
+<div id="submitdiv" class="postbox">
+<div class="postbox-header"><h2 class="hndle">{{ __("Save") }}</h2></div>
+<div class="inside"><div class="submitbox" id="submitpost">
+<div id="minor-publishing"><div id="misc-publishing-actions">
+	<div class="misc-pub-section misc-pub-uploadedon">{{ __("Uploaded on:") }} <b>{{ a.date | date("M j, Y \\a\\t H:i") }}</b></div>
+	<div class="misc-pub-section misc-pub-attachment"><label for="attachment_url">{{ __("File URL:") }}</label><input type="text" class="widefat urlfield" readonly="readonly" name="attachment_url" id="attachment_url" value="{{ a.url }}" /></div>
+	<div class="misc-pub-section misc-pub-filename">{{ __("File name:") }} <strong>{{ a.filename }}</strong></div>
+	<div class="misc-pub-section misc-pub-filetype">{{ __("File type:") }} <strong>{{ a.mime }}</strong></div>
+	{% if a.width %}<div class="misc-pub-section misc-pub-dimensions">{{ __("Dimensions:") }} <strong>{{ a.width }} &times; {{ a.height }}</strong></div>{% endif %}
+</div></div>
+<div id="major-publishing-actions">
+	<div id="delete-action"><a class="submitdelete deletion" onclick="return showNotice.warn();" href="{{ delete }}">{{ __("Delete permanently") }}</a></div>
+	<div id="publishing-action"><input type="submit" name="save" id="publish" class="button button-primary button-large" value="{{ __("Update") }}" /></div>
+	<div class="clear"></div>
+</div>
+</div></div>
+</div>
+</div>
+</div>
+</div>
+</form>
+</div>

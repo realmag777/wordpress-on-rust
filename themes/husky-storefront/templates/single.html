@@ -1,0 +1,18 @@
+{# Storefront content-single.php. #}
+{% extends "layout.html" %}
+{% block content %}
+<article id="post-{{ post.id }}" class="post-{{ post.id }} {{ post.type }} type-{{ post.type }} status-publish hentry">
+  <header class="entry-header">
+    <h1 class="entry-title">{{ post.title }}</h1>
+    <span class="posted-on">{{ t("Posted on") }} <time class="entry-date published" datetime="{{ post.date }}">{{ post.date | date }}</time></span>
+    <span class="post-author">{{ t("by") }} <a href="{{ post.author.url }}" class="url fn" rel="author">{{ post.author.name }}</a></span>
+  </header>
+  {% if post.thumbnail %}{{ thumbnail(post, "large", priority=true) }}{% endif %}
+  <div class="entry-content">{{ post.content }}</div>
+  <aside class="entry-taxonomy">
+    {% if post.terms.category %}<div class="cat-links">{{ t("Categories") }}: {% for c in post.terms.category %}<a href="{{ c.url }}" rel="category tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+    {% if post.terms.post_tag %}<div class="tags-links">{{ t("Tags") }}: {% for c in post.terms.post_tag %}<a href="{{ c.url }}" rel="tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+  </aside>
+</article>
+{% include "parts/comments.html" %}
+{% endblock %}

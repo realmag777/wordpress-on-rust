@@ -1,0 +1,9 @@
+{# Storefront content-page.php. #}
+{% extends "layout.html" %}
+{% block content %}
+<article id="post-{{ post.id }}" class="post-{{ post.id }} page type-page status-publish hentry">
+  {% if not post.meta.hide_title %}<header class="entry-header">{% if post.thumbnail %}{{ thumbnail(post, "large", priority=true) }}{% endif %}<h1 class="entry-title">{{ post.title }}</h1></header>{% endif %}
+  <div class="entry-content">{{ post.content }}</div>
+</article>
+{% include "parts/comments.html" %}
+{% endblock %}

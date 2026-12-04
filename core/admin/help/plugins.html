@@ -1,0 +1,34 @@
+<!-- Captured from WordPress 7.1 admin help (GPL-2.0-or-later) -->
+<div id="contextual-help-columns">
+<div class="contextual-help-tabs">
+<ul>
+<li id="tab-link-overview" class="active">
+<a href="#tab-panel-overview" aria-controls="tab-panel-overview">
+Overview</a>
+</li>
+<li id="tab-link-compatibility-problems">
+<a href="#tab-panel-compatibility-problems" aria-controls="tab-panel-compatibility-problems">
+Troubleshooting</a>
+</li>
+<li id="tab-link-plugins-themes-auto-updates">
+<a href="#tab-panel-plugins-themes-auto-updates" aria-controls="tab-panel-plugins-themes-auto-updates">
+Auto-updates</a>
+</li>
+<li id="tab-link-plugins-dependencies">
+<a href="#tab-panel-plugins-dependencies" aria-controls="tab-panel-plugins-dependencies">
+Dependencies</a>
+</li>
+</ul>
+</div>
+<div class="contextual-help-sidebar"><p><strong>For more information:</strong></p><p><a href="__ADMIN__/tools?page=knowledge">WP Rust knowledge library</a></p></div>
+<div class="contextual-help-tabs-wrap">
+<div id="tab-panel-overview" class="help-tab-content active">
+<p>Plugins extend and expand the functionality of WP Rust. Once a plugin is installed, you may activate it or deactivate it here.</p><p>The search for installed plugins will search for terms in their name, description, or author. <span id="live-search-desc" class="hide-if-no-js">The search results will be updated as you type.</span></p><p>If you would like to see more plugins to choose from, click on the &#8220;Add Plugin&#8221; button and you will be able to browse or search for additional plugins from the <a href="__ADMIN__/tools?page=knowledge">WP Rust Plugin Directory</a>. Plugins in the WP Rust Plugin Directory are designed and developed by third parties, and are compatible with the license WP Rust uses. Oh, and they are free!</p></div>
+<div id="tab-panel-compatibility-problems" class="help-tab-content">
+<p>Most of the time, plugins play nicely with the core of WP Rust and with other plugins. Sometimes, though, a plugin&#8217;s code will get in the way of another plugin, causing compatibility issues. If your site starts doing strange things, this may be the problem. Try deactivating all your plugins and re-activating them in various combinations until you isolate which one(s) caused the issue.</p><p>If something goes wrong with a plugin and you cannot use WP Rust, delete or rename that file in the <code>/var/www/html/wp-content/plugins</code> directory and it will be automatically deactivated.</p></div>
+<div id="tab-panel-plugins-themes-auto-updates" class="help-tab-content">
+<p>Auto-updates can be enabled or disabled for each individual plugin. Plugins with auto-updates enabled will display the estimated date of the next auto-update. Auto-updates depends on the WP-Cron task scheduling system.</p><p>Auto-updates are only available for plugins recognized by WP Rust.org, or that include a compatible update system.</p><p>Please note: Third-party themes and plugins, or custom code, may override WP Rust scheduling.</p></div>
+<div id="tab-panel-plugins-dependencies" class="help-tab-content">
+<p>Plugin Dependencies aims to make the process of installing and activating add-ons (dependents) and the plugins they rely on (dependencies) consistent and easy.</p><p>If a required plugin is deleted, a notice will be displayed on the Plugin administration screen informing the user that there is some missing dependencies to install and/or activate. Additionally, each plugin whose dependencies are not met will have an error notice on their plugin row.</p><p>If a dependent plugin is missing some dependencies, its activation button will be disabled until the required dependencies are activated.</p></div>
+</div>
+</div>

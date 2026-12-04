@@ -1,0 +1,8 @@
+/* WP Rust logo on the log in screens (the only visual difference from WordPress). */
+.login h1 a {
+	background-image: url(logo-login.svg);
+	background-size: contain;
+	width: 320px;
+	height: 168px;
+	max-width: 100%;
+}

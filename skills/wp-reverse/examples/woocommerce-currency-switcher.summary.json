@@ -1,0 +1,2689 @@
+{
+  "tool": {
+    "name": "wp-reverse",
+    "version": "0.1.0",
+    "input": "/site/resources/wp-plugins/woocommerce-currency-switcher.zip",
+    "note": "static analysis: dynamic names are shown as {expr}; verify important facts in the code (loc = file:line)"
+  },
+  "header": {
+    "name": "FOX - Currency Switcher Professional for WooCommerce",
+    "uri": "https://currency-switcher.com/",
+    "description": "Currency Switcher for WooCommerce that allows to the visitors and customers on your woocommerce store site switch currencies and optionally apply selected currency on checkout",
+    "version": "1.5.6",
+    "requires_wp": "6.0",
+    "tested_wp": "7.1",
+    "requires_php": "7.4",
+    "author": "realmag777",
+    "author_uri": "https://pluginus.net/",
+    "text_domain": "woocommerce-currency-switcher",
+    "domain_path": "/languages",
+    "license": "GPL-2.0-or-later",
+    "requires_plugins": "woocommerce",
+    "wc_requires": "6.0",
+    "wc_tested": "11.2"
+  },
+  "kind": "plugin",
+  "summary": {
+    "files": 232,
+    "php_files": 72,
+    "js_files": 38,
+    "css_files": 28,
+    "php_lines": 21115,
+    "classes": 46,
+    "functions_and_methods": 477,
+    "closures": 31,
+    "hooks_registered": 201,
+    "hooks_registered_unique": 170,
+    "hooks_defined": 85,
+    "hooks_defined_unique": 59,
+    "post_types": 0,
+    "taxonomies": 0,
+    "meta_keys": 37,
+    "options": 85,
+    "settings_api": 0,
+    "settings_fields_arrays": 12,
+    "admin_pages": 0,
+    "metaboxes": 2,
+    "shortcodes": 8,
+    "widgets": 3,
+    "blocks": 0,
+    "rest_routes": 3,
+    "ajax_actions": 27,
+    "ajax_nopriv": 7,
+    "admin_post_actions": 0,
+    "cron_calls": 0,
+    "cron_intervals": 0,
+    "transients": 1,
+    "custom_tables": 1,
+    "db_queries": 24,
+    "db_sql_kinds": {
+      "builder": 7,
+      "interpolated_property": 7,
+      "prepared": 9,
+      "prepared_with_interpolation": 1
+    },
+    "scripts": 50,
+    "styles": 23,
+    "localized_scripts": 3,
+    "external_calls": 10,
+    "external_hosts": 1,
+    "dangerous_calls": 9,
+    "findings": {
+      "high": 6,
+      "info": 11,
+      "low": 8,
+      "medium": 15
+    },
+    "parse_errors": 0
+  },
+  "hooks_registered_unique": [
+    "admin_bar_menu",
+    "admin_enqueue_scripts",
+    "admin_footer",
+    "admin_head",
+    "admin_init",
+    "admin_notices",
+    "admin_print_scripts",
+    "before_woocommerce_init",
+    "body_class",
+    "init",
+    "load-post.php",
+    "manage_posts_extra_tablenav",
+    "network_admin_notices",
+    "option_woocommerce_currency_pos",
+    "option_woocommerce_price_decimal_sep",
+    "option_woocommerce_price_thousand_sep",
+    "order_edit_form_tag",
+    "plugin_action_links_{WOOCS_PLUGIN_NAME}",
+    "pre_option_woocommerce_price_num_decimals",
+    "raw_woocommerce_price",
+    "rest_api_init",
+    "save_post",
+    "shutdown",
+    "sumosubscriptions_alter_subscription_plan",
+    "sumosubscriptions_get_subscription_price",
+    "the_post",
+    "wc_get_price_decimals",
+    "wc_get_template",
+    "wc_price_args",
+    "wcs_get_subscription_orders",
+    "wcs_new_order_items",
+    "widgets_init",
+    "woocommerce_add_to_cart_hash",
+    "woocommerce_admin_order_buyer_name",
+    "woocommerce_admin_order_preview_line_items",
+    "woocommerce_after_mini_cart",
+    "woocommerce_ajax_add_order_item_validation",
+    "woocommerce_analytics_update_coupon",
+    "woocommerce_analytics_update_order_stats",
+    "woocommerce_analytics_update_product",
+    "woocommerce_analytics_update_tax",
+    "woocommerce_available_payment_gateways",
+    "woocommerce_before_calculate_totals",
+    "woocommerce_before_mini_cart",
+    "woocommerce_before_resend_order_emails",
+    "woocommerce_cart_hash",
+    "woocommerce_cart_item_price",
+    "woocommerce_cart_item_subtotal",
+    "woocommerce_cart_shipping_method_full_label",
+    "woocommerce_cart_subtotal",
+    "woocommerce_cart_tax_totals",
+    "woocommerce_cart_total",
+    "woocommerce_cart_totals_order_total_html",
+    "woocommerce_cart_totals_taxes_total_html",
+    "woocommerce_checkout_process",
+    "woocommerce_checkout_update_order_meta",
+    "woocommerce_checkout_update_order_review",
+    "woocommerce_composite_add_to_cart",
+    "woocommerce_composite_front_end_params",
+    "woocommerce_composited_product_price_string_inner",
+    "woocommerce_coupon_loaded",
+    "woocommerce_coupon_options",
+    "woocommerce_coupon_options_save",
+    "woocommerce_coupon_options_usage_restriction",
+    "woocommerce_currency",
+    "woocommerce_currency_symbol",
+    "woocommerce_deliver_webhook_async",
+    "woocommerce_email_actions",
+    "woocommerce_evaluate_shipping_cost_args",
+    "woocommerce_general_settings",
+    "woocommerce_get_cart_item_from_session",
+    "woocommerce_get_formatted_order_total",
+    "woocommerce_get_price_html",
+    "woocommerce_get_variation_prices_hash",
+    "woocommerce_get_variation_regular_price",
+    "woocommerce_get_variation_sale_price",
+    "woocommerce_my_account_my_orders_column_order-total",
+    "woocommerce_new_order_item",
+    "woocommerce_order_formatted_line_subtotal",
+    "woocommerce_order_get_currency",
+    "woocommerce_order_item_get_formatted_meta_data",
+    "woocommerce_order_status_completed",
+    "woocommerce_order_status_completed_notification",
+    "woocommerce_order_subtotal_to_display",
+    "woocommerce_package_rates",
+    "woocommerce_paypal_args",
+    "woocommerce_paypal_payments_localized_script_data",
+    "woocommerce_paypal_supported_currencies",
+    "woocommerce_price_format",
+    "woocommerce_process_product_meta",
+    "woocommerce_process_product_meta_variable",
+    "woocommerce_product_after_variable_attributes",
+    "woocommerce_product_export_product_query_args",
+    "woocommerce_product_get_price",
+    "woocommerce_product_get_regular_price",
+    "woocommerce_product_get_sale_price",
+    "woocommerce_product_options_general_product_data",
+    "woocommerce_product_variation_get_price",
+    "woocommerce_product_variation_get_regular_price",
+    "woocommerce_product_variation_get_sale_price",
+    "woocommerce_reports_get_order_report_data",
+    "woocommerce_reports_get_order_report_query",
+    "woocommerce_sale_price_html",
+    "woocommerce_save_product_variation",
+    "woocommerce_settings_tabs_array",
+    "woocommerce_settings_tabs_woocs",
+    "woocommerce_shipping_flat_rate_instance_settings_values",
+    "woocommerce_shipping_free_shipping_instance_settings_values",
+    "woocommerce_shipping_free_shipping_is_available",
+    "woocommerce_shipping_instance_form_fields_flat_rate",
+    "woocommerce_shipping_instance_form_fields_free_shipping",
+    "woocommerce_shipping_legacy_free_shipping_is_available",
+    "woocommerce_structured_data_product_offer",
+    "woocommerce_subscription_price_string_details",
+    "woocommerce_subscriptions_product_price",
+    "woocommerce_subscriptions_product_price_string",
+    "woocommerce_subscriptions_renewal_product_title",
+    "woocommerce_thankyou_order_id",
+    "woocommerce_variable_sale_price_html",
+    "woocommerce_variable_subscription_price_html",
+    "woocommerce_variation_prices",
+    "woocommerce_variation_prices_array",
+    "woocommerce_view_order",
+    "woocommerce_webhook_deliver_async",
+    "woocommerce_webhook_payload",
+    "woocs_back_convert_price",
+    "woocs_before_settings_update",
+    "woocs_convert_price",
+    "woocs_convert_price_wcdp",
+    "woocs_currency_data_manipulation",
+    "woocs_exchange_value",
+    "woocs_update_rates_wpcron",
+    "wp_ajax_nopriv_woocs_convert_currency",
+    "wp_ajax_nopriv_woocs_get_composite_form_data",
+    "wp_ajax_nopriv_woocs_get_custom_price_html",
+    "wp_ajax_nopriv_woocs_get_products_price_html",
+    "wp_ajax_nopriv_woocs_get_variation_products_price_html",
+    "wp_ajax_nopriv_woocs_rates_current_currency",
+    "wp_ajax_nopriv_woocs_set_currency_ajax",
+    "wp_ajax_woocommerce_calc_line_taxes",
+    "wp_ajax_woocommerce_refund_line_items",
+    "wp_ajax_woocs_add_currencies",
+    "wp_ajax_woocs_all_order_ids",
+    "wp_ajax_woocs_convert_currency",
+    "wp_ajax_woocs_delete_profiles_data",
+    "wp_ajax_woocs_dismiss_alert_",
+    "wp_ajax_woocs_get_composite_form_data",
+    "wp_ajax_woocs_get_custom_price_html",
+    "wp_ajax_woocs_get_products_price_html",
+    "wp_ajax_woocs_get_rate",
+    "wp_ajax_woocs_get_variation_products_price_html",
+    "wp_ajax_woocs_manage_alert",
+    "wp_ajax_woocs_rates_current_currency",
+    "wp_ajax_woocs_recalculate_order_data",
+    "wp_ajax_woocs_recalculate_orders_data",
+    "wp_ajax_woocs_save_etalon",
+    "wp_ajax_woocs_sd_create",
+    "wp_ajax_woocs_sd_delete",
+    "wp_ajax_woocs_sd_get",
+    "wp_ajax_woocs_sd_save",
+    "wp_ajax_woocs_set_currency_ajax",
+    "wp_ajax_woocs_stat_redraw",
+    "wp_ajax_woocs_update_order_rate",
+    "wp_ajax_woocs_update_profiles_data",
+    "wp_ajax_{$slug}_dismiss_rate_alert",
+    "wp_ajax_{$slug}_later_rate_alert",
+    "wp_enqueue_scripts",
+    "wp_footer",
+    "wp_head",
+    "wpo_wcpdf_process_template_order"
+  ],
+  "hooks_defined_unique": [
+    "formatted_woocommerce_price (filter)",
+    "plugin_locale (filter)",
+    "wc_price (filter)",
+    "wc_price_args (filter)",
+    "wc_session_expiration (filter)",
+    "wc_session_expiring (filter)",
+    "wc_session_use_secure_cookie (filter)",
+    "woocommerce_composite_add_to_cart (action)",
+    "woocommerce_cookie_httponly (filter)",
+    "woocommerce_price_trim_zeros (filter)",
+    "woocommerce_reports_order_statuses (filter)",
+    "woocommerce_set_cookie_enabled (filter)",
+    "woocommerce_set_cookie_options (filter)",
+    "woocommerce_show_variation_price (filter)",
+    "woocommerce_subscriptions_renewal_product_title (filter)",
+    "woocommerce_variable_price_html (filter)",
+    "woocs_add_aggregator_processor (filter)",
+    "woocs_add_custom_rate (filter)",
+    "woocs_announce_aggregator (filter)",
+    "woocs_bank_polski_table (filter)",
+    "woocs_before_settings_update (action)",
+    "woocs_capability_allows_change_order (filter)",
+    "woocs_cookie (filter)",
+    "woocs_currency_data_manipulation (filter)",
+    "woocs_currency_manipulation_before_show (filter)",
+    "woocs_currency_symbol_on_order (filter)",
+    "woocs_currency_symbols (filter)",
+    "woocs_currname_in_option (filter)",
+    "woocs_cut_cart_price_format (filter)",
+    "woocs_disable_backend_refund_calculation (filter)",
+    "woocs_drop_down_view (filter)",
+    "woocs_fixed_price_user_rope (filter)",
+    "woocs_fixed_raw_woocommerce_price (filter)",
+    "woocs_force_pay_bygeoip_rules (action)",
+    "woocs_form_method (filter)",
+    "woocs_geobone_ip (filter)",
+    "woocs_get_approximate_amount_text (filter)",
+    "woocs_init_compatibility_composite_products (filter)",
+    "woocs_init_compatibility_woo_subscriptions (filter)",
+    "woocs_order_formatted_prices (filter)",
+    "woocs_precision_on_calc (filter)",
+    "woocs_price_decimal_sep (filter)",
+    "woocs_price_format (filter)",
+    "woocs_price_html (filter)",
+    "woocs_price_html_tail (filter)",
+    "woocs_price_shortcode (filter)",
+    "woocs_price_thousand_sep (filter)",
+    "woocs_product_fixed_price_data_simple_types (filter)",
+    "woocs_pulseverity_fiat_codes (filter)",
+    "woocs_raw_woocommerce_price (filter)",
+    "woocs_redraw_cart (filter)",
+    "woocs_sheduler_rates_updated (action)",
+    "woocs_show_side_swither (filter)",
+    "woocs_side_switcher_data (filter)",
+    "woocs_skip_conversion (filter)",
+    "woocs_woocommerce_available_variation (filter)",
+    "woocs_woocommerce_variation_prices (filter)",
+    "{$action_hook} (action)",
+    "{$hook} (action)"
+  ],
+  "post_types": [],
+  "taxonomies": [],
+  "meta_keys": [
+    {
+      "object": "post",
+      "key": "_cart_discount",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_cart_discount_tax",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_order_currency",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 11,
+        "update": 3
+      }
+    },
+    {
+      "object": "post",
+      "key": "_order_shipping",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 3,
+        "update": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_order_shipping_tax",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 3,
+        "update": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_order_tax",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 3,
+        "update": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_order_total",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 4,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_refund_amount",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_regular_price",
+      "type": "money",
+      "wp_type": "money",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_sale_price",
+      "type": "money",
+      "wp_type": "money",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_amount_coupon_{$code}",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "delete": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_max_spend_coupon_{$code}",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "delete": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_min_spend_coupon_{$code}",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "delete": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_order_base_currency",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_order_currency",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "update": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_order_currency_changed_mannualy",
+      "type": "datetime",
+      "wp_type": "datetime",
+      "ops": {
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_order_rate",
+      "type": "decimal",
+      "wp_type": "decimal",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_price_geo_countries",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_price_user_role_name",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_regular_price_geo",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_regular_price_user_role",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_regular_price_{$_order_currency}",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_regular_price_{$code}",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "delete": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_sale_price_geo",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_sale_price_user_role",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_sale_price_{$_order_currency}",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_sale_price_{$code}",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "delete": 1,
+        "update": 2
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_{$type}_price_user_role",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "post",
+      "key": "_woocs_{$type}{key}{strtoupper( $code )}",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "_cart_item_key_{$cart_renewal->cart_item_key}",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "_min_price_variation_id",
+      "type": "money",
+      "wp_type": "unknown (money by name)",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "_order_currency",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 4
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "_woocs_order_base_currency",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1,
+        "update": 3
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "_woocs_order_currency",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "update": 1
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "_woocs_order_currency_changed_mannualy",
+      "type": "datetime",
+      "wp_type": "datetime",
+      "ops": {
+        "get": 1,
+        "update": 3
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "_woocs_order_rate",
+      "type": "decimal",
+      "wp_type": "decimal",
+      "ops": {
+        "get": 6,
+        "update": 4
+      }
+    },
+    {
+      "object": "wc_object",
+      "key": "woocs_order_stat_recalculated",
+      "type": "bool",
+      "wp_type": "bool",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    }
+  ],
+  "options": [
+    {
+      "key": "date_format",
+      "type": "datetime",
+      "wp_type": "unknown (datetime by name)",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "home",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "image_default_link_type",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "update": 1
+      }
+    },
+    {
+      "key": "time_format",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "woocommerce_checkout_page_id",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "woocommerce_currency",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocommerce_currency_pos",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "woocommerce_price_thousand_sep",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "woocommerce_tax_display_shop",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2
+      }
+    },
+    {
+      "key": "woocs",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 4
+      }
+    },
+    {
+      "key": "woocs_activate_page_list",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_activate_page_list_reverse",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_aggregator_key",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_alert",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "add": 2,
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_alert_notice",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "add": 1,
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_additional_field",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_basic_field",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_color",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_hide_page",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_hover_color",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_mobile_show",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_roll_px",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_show_page",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_side",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_skin",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_auto_switcher_top_margin",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_collect_statistic",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_currencies_aggregator",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_currencies_rate_auto_update",
+      "type": "bool",
+      "wp_type": "bool (yes/no string)",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_customer_price_format",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 7,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_customer_signs",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 3
+      }
+    },
+    {
+      "key": "woocs_decimals",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_disable_reset_currency_bots",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_drop_down_view",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_first_activation",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_force_pay_bygeoip_rules",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 4
+      }
+    },
+    {
+      "key": "woocs_geo_rules",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 3
+      }
+    },
+    {
+      "key": "woocs_hide_cents",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_hide_on_front",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_is_auto_switcher",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_is_fixed_coupon",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 3
+      }
+    },
+    {
+      "key": "woocs_is_fixed_enabled",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 3
+      }
+    },
+    {
+      "key": "woocs_is_fixed_shipping",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 4,
+        "update": 3
+      }
+    },
+    {
+      "key": "woocs_is_fixed_user_role",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_is_geoip_manipulation",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_is_multiple_allowed",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 20,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_manage_rate_alert",
+      "type": "datetime",
+      "wp_type": "datetime",
+      "ops": {
+        "add": 1,
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_no_cents",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_payment_control",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 3
+      }
+    },
+    {
+      "key": "woocs_payments_rule_enabled",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 5,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_payments_rules",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 3,
+        "update": 3
+      }
+    },
+    {
+      "key": "woocs_price_info",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_rate_auto_update_email",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_rate_ceiling",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_rate_floor",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_rate_plus",
+      "type": "decimal",
+      "wp_type": "decimal",
+      "ops": {
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_rates_wpcron",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "woocs_rest_allow_namespaces",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 2
+      }
+    },
+    {
+      "key": "woocs_restrike_on_checkout_page",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 4,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_schema_in_current_currency",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_sd",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_sd_max",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_sd_{$id}",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "add": 1,
+        "delete": 1,
+        "get": 2
+      }
+    },
+    {
+      "key": "woocs_sd_{intval( $_REQUEST['id'] )}",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_separators",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_shop_is_cached",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 9,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_shop_is_cached_preloader",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_show_approximate_amount",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_show_approximate_price",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_show_flags",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 6,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_show_money_signs",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 6,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_show_top_button",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_special_ajax_mode",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_storage",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_storage_port",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_storage_server",
+      "type": "string",
+      "wp_type": "string",
+      "ops": {
+        "get": 3,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_version",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "woocs_welcome_currency",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "woocs_woo_version",
+      "type": "decimal",
+      "wp_type": "decimal",
+      "ops": {
+        "get": 2,
+        "update": 3
+      }
+    },
+    {
+      "key": "{$method_key}",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "{$option_string}",
+      "type": "string",
+      "wp_type": "unknown",
+      "ops": {
+        "get": 1
+      }
+    },
+    {
+      "key": "{$slug}_dismiss_rate_alert",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "{$slug}_later_rate_alert",
+      "type": "int",
+      "wp_type": "int",
+      "ops": {
+        "get": 2,
+        "update": 2
+      }
+    },
+    {
+      "key": "{$this->cron_key}",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "delete": 1,
+        "get": 1,
+        "update": 1
+      }
+    },
+    {
+      "key": "{$this->settings_key}",
+      "type": "json",
+      "wp_type": "array (serialized)",
+      "ops": {
+        "get": 1,
+        "update": 1
+      }
+    }
+  ],
+  "settings_api": [],
+  "settings_fields_arrays": [
+    {
+      "id": "woocs_welcome_currency",
+      "type": "select"
+    },
+    {
+      "id": "woocs_currencies_aggregator",
+      "type": "select"
+    },
+    {
+      "id": "woocs_aggregator_key",
+      "type": "text"
+    },
+    {
+      "id": "woocs_storage",
+      "type": "select"
+    },
+    {
+      "id": "woocs_storage_server",
+      "type": "text"
+    },
+    {
+      "id": "woocs_storage_port",
+      "type": "text"
+    },
+    {
+      "id": "woocs_currencies_rate_auto_update",
+      "type": "select"
+    },
+    {
+      "id": "woocs_customer_signs",
+      "type": "textarea"
+    },
+    {
+      "id": "woocs_customer_price_format",
+      "type": "text"
+    },
+    {
+      "id": "woocs_no_cents",
+      "type": "text"
+    },
+    {
+      "id": "woocs_auto_switcher_color",
+      "type": "color"
+    },
+    {
+      "id": "woocs_auto_switcher_hover_color",
+      "type": "color"
+    }
+  ],
+  "admin_pages": [],
+  "metaboxes": [
+    {
+      "id": "woocs_order_metabox",
+      "screen": {
+        "expr": "$this->woocs_hpos->getOrderScreenId()",
+        "_resolved_from": "$screen"
+      }
+    },
+    {
+      "id": "woocs_order_metabox_wcs",
+      "screen": "shop_subscription"
+    }
+  ],
+  "shortcodes": [
+    {
+      "tag": "woocs",
+      "attributes": [],
+      "attributes_read_directly": [
+        "sd"
+      ]
+    },
+    {
+      "tag": "woocs_get_sign_rate",
+      "attributes": [],
+      "attributes_read_directly": [
+        "sign"
+      ]
+    },
+    {
+      "tag": "woocs_converter",
+      "attributes": [],
+      "attributes_read_directly": []
+    },
+    {
+      "tag": "woocs_rates",
+      "attributes": [],
+      "attributes_read_directly": []
+    },
+    {
+      "tag": "woocs_show_current_currency",
+      "attributes": [
+        "text",
+        "currency",
+        "flag",
+        "code"
+      ],
+      "attributes_read_directly": []
+    },
+    {
+      "tag": "woocs_show_custom_price",
+      "attributes": [
+        "value",
+        "decimals",
+        "currency"
+      ],
+      "attributes_read_directly": []
+    },
+    {
+      "tag": "woocs_geo_hello",
+      "attributes": [],
+      "attributes_read_directly": []
+    },
+    {
+      "tag": "woocs_price",
+      "attributes": [],
+      "attributes_read_directly": [
+        "currency",
+        "id",
+        "sku"
+      ]
+    }
+  ],
+  "widgets": [
+    {
+      "class": "WOOCS_CONVERTER",
+      "id_base": "WOOCS_CONVERTER"
+    },
+    {
+      "class": "WOOCS_RATES",
+      "id_base": "WOOCS_RATES"
+    },
+    {
+      "class": "WOOCS_SELECTOR",
+      "id_base": "WOOCS_SELECTOR"
+    }
+  ],
+  "rest": [
+    {
+      "route": "woocs/v3/currency",
+      "endpoints": [
+        {
+          "methods": "GET",
+          "public": true,
+          "permission_missing": false
+        }
+      ]
+    },
+    {
+      "route": "woocs/v3/product-price/(?P<product_id>\\d+)",
+      "endpoints": [
+        {
+          "methods": "GET",
+          "public": true,
+          "permission_missing": false
+        }
+      ]
+    },
+    {
+      "route": "woocs/v3/products-prices",
+      "endpoints": [
+        {
+          "methods": "POST",
+          "public": true,
+          "permission_missing": false
+        }
+      ]
+    }
+  ],
+  "ajax": [
+    {
+      "action": "woocommerce_calc_line_taxes",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocommerce_refund_line_items",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_add_currencies",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_all_order_ids",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_convert_currency",
+      "nopriv": true,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_delete_profiles_data",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "none",
+      "writes": [
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_dismiss_alert_",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": [
+        "add_option",
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_get_composite_form_data",
+      "nopriv": true,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_get_custom_price_html",
+      "nopriv": true,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_get_products_price_html",
+      "nopriv": true,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_get_rate",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": []
+    },
+    {
+      "action": "woocs_get_variation_products_price_html",
+      "nopriv": true,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_manage_alert",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": [
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_rates_current_currency",
+      "nopriv": true,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_recalculate_order_data",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "post_meta:update",
+        "update_post_meta"
+      ]
+    },
+    {
+      "action": "woocs_recalculate_orders_data",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "post_meta:update",
+        "update_post_meta"
+      ]
+    },
+    {
+      "action": "woocs_save_etalon",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_sd_create",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "add_option",
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_sd_delete",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "delete_option",
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_sd_get",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": []
+    },
+    {
+      "action": "woocs_sd_save",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "update_option"
+      ]
+    },
+    {
+      "action": "woocs_set_currency_ajax",
+      "nopriv": true,
+      "nonce": "none",
+      "cap": "none",
+      "writes": [
+        "wpdb:insert"
+      ]
+    },
+    {
+      "action": "woocs_stat_redraw",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": []
+    },
+    {
+      "action": "woocs_update_order_rate",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "direct",
+      "writes": [
+        "update_option",
+        "wc_object_meta:update"
+      ]
+    },
+    {
+      "action": "woocs_update_profiles_data",
+      "nopriv": false,
+      "nonce": "direct",
+      "cap": "none",
+      "writes": [
+        "update_option"
+      ]
+    },
+    {
+      "action": "{$slug}_dismiss_rate_alert",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": [
+        "update_option"
+      ]
+    },
+    {
+      "action": "{$slug}_later_rate_alert",
+      "nopriv": false,
+      "nonce": "none",
+      "cap": "none",
+      "writes": [
+        "update_option"
+      ]
+    }
+  ],
+  "cron": [],
+  "cron_intervals": [],
+  "transients": [
+    {
+      "key": "{$this->transient_key}",
+      "expirations": [
+        {
+          "expr": "$woocs_ttl"
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "name": "{prefix}woocs_statistic",
+      "columns": [
+        "id int(11)",
+        "currency varchar(8)",
+        "country varchar(8)",
+        "intime int(12)"
+      ]
+    }
+  ],
+  "db": {
+    "sql_kinds": {
+      "builder": 7,
+      "interpolated_property": 7,
+      "prepared": 9,
+      "prepared_with_interpolation": 1
+    },
+    "tables_referenced": {
+      "{$GLOBALS['wpdb']->prefix}woocommerce_sessions": 3,
+      "{$table_name}": 3,
+      "{CouponsDataStore::get_db_table_name()}": 1,
+      "{ProductsDataStore::get_db_table_name()}": 1,
+      "{TaxesDataStore::get_db_table_name()}": 1,
+      "{prefix}postmeta": 2,
+      "{prefix}posts": 1,
+      "{prefix}wc_order_stats": 3,
+      "{prefix}woocommerce_order_items": 1,
+      "{prefix}woocommerce_sessions": 1,
+      "{prefix}woocs_statistic": 7
+    }
+  },
+  "scripts": [
+    {
+      "handle": "plugin-install",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "updates",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-round_select",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "woocs-composite-products",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_composite_add_to_cart"
+      ]
+    },
+    {
+      "handle": "chosen-drop-down",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_footer"
+      ]
+    },
+    {
+      "handle": "woocs-fixed",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_footer"
+      ]
+    },
+    {
+      "handle": "{$handle}",
+      "op": "register",
+      "entry_hooks": [
+        "woocommerce_shipping_instance_form_fields_free_shipping"
+      ]
+    },
+    {
+      "handle": "{$handle}",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_shipping_instance_form_fields_free_shipping"
+      ]
+    },
+    {
+      "handle": "wp-color-picker",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-sd-selectron23",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-sd-ranger-23",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-sd-switcher23",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-sd-options",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-sd-drop-down",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-sd",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_enqueue_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-stat-google-chart-lib",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_print_scripts"
+      ]
+    },
+    {
+      "handle": "woocs-stat-google-charts",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_print_scripts"
+      ]
+    },
+    {
+      "handle": "jquery",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_head"
+      ]
+    },
+    {
+      "handle": "jquery-ui-datepicker",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_head"
+      ]
+    },
+    {
+      "handle": "jquery",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "jquery",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "jquery",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "jquery",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "wc-price-slider_33",
+      "op": "register",
+      "entry_hooks": [
+        "widgets_init"
+      ]
+    },
+    {
+      "handle": "woocs-admin",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_head"
+      ]
+    },
+    {
+      "handle": "woocs-orders-script",
+      "op": "enqueue",
+      "entry_hooks": [
+        "admin_head"
+      ]
+    },
+    {
+      "handle": "woocs-meta-script",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "jquery",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "wc-price-slider_33",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "woocs-real-active-filters",
+      "op": "register",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "woocs-real-active-filters",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "woocs-price-filter-frontend",
+      "op": "register",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "woocs-price-filter-frontend",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "jquery.ddslick.min",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "chosen-drop-down",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "woocs_wselect",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "woocommerce-currency-switcher",
+      "op": "enqueue",
+      "entry_hooks": [
+        "wp_head"
+      ]
+    },
+    {
+      "handle": "media-upload",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "thickbox",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "jquery",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "jquery-ui-core",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "woocs-scrollbar",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "woocs-sd-popup23",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "woocs-world-currencies",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "woocommerce-currency-switcher-options",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "woocs_lang",
+      "op": "enqueue",
+      "entry_hooks": [
+        "woocommerce_settings_tabs_woocs"
+      ]
+    },
+    {
+      "handle": "woocs-sd-selectron23",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "woocs-sd-front",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "woocs-sd-front-cache",
+      "op": "enqueue",
+      "entry_hooks": []
+    },
+    {
+      "handle": "woocs-style-{$num}",
+      "op": "enqueue",
+      "entry_hooks": []
+    }
+  ],
+  "styles": [
+    {
+      "handle": "woocs-auto-switcher",
+      "op": "enqueue"
+    },
+    {
+      "handle": "chosen-drop-down",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-fixed",
+      "op": "enqueue"
+    },
+    {
+      "handle": "wp-color-picker",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-sd",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-sd-selectron23",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-sd-ranger-23",
+      "op": "enqueue"
+    },
+    {
+      "handle": "jquery-ui-190",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs_fontello",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-options",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-options",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-data-table-23",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-switcher-23",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-admin-style",
+      "op": "enqueue"
+    },
+    {
+      "handle": "chosen-drop-down",
+      "op": "enqueue"
+    },
+    {
+      "handle": "chosen-drop-down-dark",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs_wselect",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocommerce-currency-switcher",
+      "op": "enqueue"
+    },
+    {
+      "handle": "thickbox",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-scrollbar",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-popup-23",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-sd-selectron23",
+      "op": "enqueue"
+    },
+    {
+      "handle": "woocs-style-{$num}",
+      "op": "enqueue"
+    }
+  ],
+  "localized": [
+    {
+      "handle": "woocs-sd",
+      "object": "woocs_sd",
+      "keys": [
+        "lang"
+      ]
+    },
+    {
+      "handle": "woocs-meta-script",
+      "object": "woocs_meta_params",
+      "keys": [
+        "currency_nonce",
+        "are_you_sure"
+      ]
+    },
+    {
+      "handle": "woocommerce-currency-switcher-options",
+      "object": "woocs_lang",
+      "keys": [
+        "blind_option",
+        "loading",
+        "save_changes",
+        "set_title",
+        "select_flag",
+        "insert_currency",
+        "currency",
+        "curr_wizard",
+        "installing"
+      ]
+    }
+  ],
+  "dependencies": {
+    "woocommerce_required": true,
+    "woocommerce_hooks_used": 105,
+    "detected_plugins": [
+      "WooCommerce",
+      "WooCommerce Subscriptions",
+      "WooCommerce Composite Products",
+      "WooCommerce Payments",
+      "WooCommerce Blocks / HPOS"
+    ],
+    "framework_classes": [
+      {
+        "class": "WOOCS_CONVERTER",
+        "extends": "WP_Widget",
+        "loc": "classes/widgets/widget-currency-converter.php:5"
+      },
+      {
+        "class": "WOOCS_RATES",
+        "extends": "WP_Widget",
+        "loc": "classes/widgets/widget-currency-rates.php:5"
+      },
+      {
+        "class": "WOOCS_SELECTOR",
+        "extends": "WP_Widget",
+        "loc": "classes/widgets/widget-woocs-selector.php:4"
+      }
+    ]
+  },
+  "external_hosts": {
+    "flagcdn.com": 1
+  },
+  "security_findings": [
+    {
+      "severity": "high",
+      "kind": "ajax_nopriv",
+      "where": "woocs_set_currency_ajax",
+      "loc": "classes/woocs.php:417",
+      "detail": "'woocs_set_currency_ajax' is callable by anonymous visitors and writes state"
+    },
+    {
+      "severity": "high",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_dismiss_alert_",
+      "loc": "classes/alert.php:62",
+      "detail": "ajax action 'woocs_dismiss_alert_' has no nonce check in its callback (depth 3); it writes state"
+    },
+    {
+      "severity": "high",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_manage_alert",
+      "loc": "classes/rate_alert.php:12",
+      "detail": "ajax action 'woocs_manage_alert' has no nonce check in its callback (depth 3); it writes state"
+    },
+    {
+      "severity": "high",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_set_currency_ajax",
+      "loc": "classes/woocs.php:417",
+      "detail": "ajax action 'woocs_set_currency_ajax' (also for visitors: nopriv) has no nonce check in its callback (depth 3); it writes state"
+    },
+    {
+      "severity": "high",
+      "kind": "ajax_without_nonce",
+      "where": "{$slug}_dismiss_rate_alert",
+      "loc": "classes/woocs.php:6039",
+      "detail": "ajax action '{$slug}_dismiss_rate_alert' has no nonce check in its callback (depth 3); it writes state"
+    },
+    {
+      "severity": "high",
+      "kind": "ajax_without_nonce",
+      "where": "{$slug}_later_rate_alert",
+      "loc": "classes/woocs.php:6046",
+      "detail": "ajax action '{$slug}_later_rate_alert' has no nonce check in its callback (depth 3); it writes state"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_capability",
+      "where": "woocs_delete_profiles_data",
+      "loc": "classes/woocs.php:71",
+      "detail": "'woocs_delete_profiles_data' writes state but has no current_user_can() check: any logged-in user (customer, subscriber) can call it"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_capability",
+      "where": "woocs_dismiss_alert_",
+      "loc": "classes/alert.php:62",
+      "detail": "'woocs_dismiss_alert_' writes state but has no current_user_can() check: any logged-in user (customer, subscriber) can call it"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_capability",
+      "where": "woocs_manage_alert",
+      "loc": "classes/rate_alert.php:12",
+      "detail": "'woocs_manage_alert' writes state but has no current_user_can() check: any logged-in user (customer, subscriber) can call it"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_capability",
+      "where": "woocs_set_currency_ajax",
+      "loc": "classes/woocs.php:417",
+      "detail": "'woocs_set_currency_ajax' writes state but has no current_user_can() check: any logged-in user (customer, subscriber) can call it"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_capability",
+      "where": "woocs_update_profiles_data",
+      "loc": "classes/woocs.php:70",
+      "detail": "'woocs_update_profiles_data' writes state but has no current_user_can() check: any logged-in user (customer, subscriber) can call it"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_capability",
+      "where": "{$slug}_dismiss_rate_alert",
+      "loc": "classes/woocs.php:6039",
+      "detail": "'{$slug}_dismiss_rate_alert' writes state but has no current_user_can() check: any logged-in user (customer, subscriber) can call it"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_capability",
+      "where": "{$slug}_later_rate_alert",
+      "loc": "classes/woocs.php:6046",
+      "detail": "'{$slug}_later_rate_alert' writes state but has no current_user_can() check: any logged-in user (customer, subscriber) can call it"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_all_order_ids",
+      "loc": "classes/woocs.php:414",
+      "detail": "ajax action 'woocs_all_order_ids' has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_convert_currency",
+      "loc": "classes/woocs.php:397",
+      "detail": "ajax action 'woocs_convert_currency' (also for visitors: nopriv) has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_get_composite_form_data",
+      "loc": "classes/compatibility/composite_products.php:23",
+      "detail": "ajax action 'woocs_get_composite_form_data' (also for visitors: nopriv) has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_get_custom_price_html",
+      "loc": "classes/woocs.php:409",
+      "detail": "ajax action 'woocs_get_custom_price_html' (also for visitors: nopriv) has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_get_products_price_html",
+      "loc": "classes/woocs.php:403",
+      "detail": "ajax action 'woocs_get_products_price_html' (also for visitors: nopriv) has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_get_variation_products_price_html",
+      "loc": "classes/woocs.php:406",
+      "detail": "ajax action 'woocs_get_variation_products_price_html' (also for visitors: nopriv) has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_rates_current_currency",
+      "loc": "classes/woocs.php:400",
+      "detail": "ajax action 'woocs_rates_current_currency' (also for visitors: nopriv) has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "medium",
+      "kind": "ajax_without_nonce",
+      "where": "woocs_stat_redraw",
+      "loc": "classes/statistic.php:60",
+      "detail": "ajax action 'woocs_stat_redraw' has no nonce check in its callback (depth 3)"
+    },
+    {
+      "severity": "low",
+      "kind": "input_to_write_without_nonce",
+      "where": "WOOCS::__construct",
+      "loc": "classes/woocs.php:53",
+      "detail": "reads [\"$_GET[currency]\", \"$_REQUEST[action]\", \"$_REQUEST[legacy-widget-preview]\", \"$_REQUEST[mc_currency]\", \"$_REQUEST[wc-ajax]\"] and calls [\"update_option\"] without a nonce check in the function or its direct callers (review: may be protected elsewhere)"
+    },
+    {
+      "severity": "low",
+      "kind": "input_to_write_without_nonce",
+      "where": "WOOCS::init",
+      "loc": "classes/woocs.php:751",
+      "detail": "reads [\"$_GET[currency]\", \"$_GET[key]\", \"$_GET[path]\", \"$_GET[pp_action]\", \"$_GET[use_paypal_credit]\"] and calls [\"update_option\"] without a nonce check in the function or its direct callers (review: may be protected elsewhere)"
+    },
+    {
+      "severity": "low",
+      "kind": "input_to_write_without_nonce",
+      "where": "WOOCS::rate_auto_update",
+      "loc": "classes/woocs.php:1048",
+      "detail": "reads [\"$_REQUEST[currency_name]\", \"$_REQUEST[no_ajax]\", \"$_REQUEST[woocs_cron_running]\"] and calls [\"update_option\"] without a nonce check in the function or its direct callers (review: may be protected elsewhere)"
+    },
+    {
+      "severity": "low",
+      "kind": "input_to_write_without_nonce",
+      "where": "WOOCS::save_post",
+      "loc": "classes/woocs.php:1256",
+      "detail": "reads [\"$_POST[*]\", \"$_POST[woocs_order_currency]\"] and calls [\"post_meta:update\", \"update_post_meta\"] without a nonce check in the function or its direct callers (review: may be protected elsewhere)"
+    },
+    {
+      "severity": "low",
+      "kind": "input_to_write_without_nonce",
+      "where": "WOOCS_FIXED_COUPON::save_fixed_coupon",
+      "loc": "classes/fixed/fixed_coupon.php:45",
+      "detail": "reads [\"$_POST[woocs_fixed_coupon]\", \"$_POST[woocs_restriction_max]\", \"$_POST[woocs_restriction_min]\"] and calls [\"delete_post_meta\", \"post_meta:delete\", \"post_meta:update\", \"update_post_meta\"] without a nonce check in the function or its direct callers (review: may be protected elsewhere)"
+    },
+    {
+      "severity": "low",
+      "kind": "input_to_write_without_nonce",
+      "where": "WOOCS_FIXED_PRICE::save_product_prices",
+      "loc": "classes/fixed/fixed_price.php:66",
+      "detail": "reads [\"$_POST[woocs_price_geo_countries]\", \"$_POST[woocs_regular_price]\", \"$_POST[woocs_regular_price_geo]\", \"$_POST[woocs_sale_price]\", \"$_POST[woocs_sale_price_geo]\"] and calls [\"delete_post_meta\", \"post_meta:delete\", \"post_meta:update\", \"update_post_meta\"] without a nonce check in the function or its direct callers (review: may be protected elsewhere)"
+    },
+    {
+      "severity": "low",
+      "kind": "input_to_write_without_nonce",
+      "where": "WOOCS_FIXED_USER_ROLE::save_product_prices",
+      "loc": "classes/fixed/fixed_user_role.php:87",
+      "detail": "reads [\"$_POST[woocs_price_user_role_name]\", \"$_POST[woocs_regular_price_user_role]\", \"$_POST[woocs_sale_price_user_role]\"] and calls [\"post_meta:update\", \"update_post_meta\"] without a nonce check in the function or its direct callers (review: may be protected elsewhere)"
+    },
+    {
+      "severity": "low",
+      "kind": "sql_prepared_with_interpolation",
+      "where": "WOOCS_reports::adapt_data",
+      "loc": "classes/reports.php:63",
+      "detail": "$wpdb->get_results with SQL built from [\"$order_status = 'wc-' . implode( '\\\",\\\"wc-', $order_status )\"] (no placeholders for these parts)"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_nopriv",
+      "where": "woocs_convert_currency",
+      "loc": "classes/woocs.php:397",
+      "detail": "'woocs_convert_currency' is callable by anonymous visitors"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_nopriv",
+      "where": "woocs_get_composite_form_data",
+      "loc": "classes/compatibility/composite_products.php:23",
+      "detail": "'woocs_get_composite_form_data' is callable by anonymous visitors"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_nopriv",
+      "where": "woocs_get_custom_price_html",
+      "loc": "classes/woocs.php:409",
+      "detail": "'woocs_get_custom_price_html' is callable by anonymous visitors"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_nopriv",
+      "where": "woocs_get_products_price_html",
+      "loc": "classes/woocs.php:403",
+      "detail": "'woocs_get_products_price_html' is callable by anonymous visitors"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_nopriv",
+      "where": "woocs_get_variation_products_price_html",
+      "loc": "classes/woocs.php:406",
+      "detail": "'woocs_get_variation_products_price_html' is callable by anonymous visitors"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_nopriv",
+      "where": "woocs_rates_current_currency",
+      "loc": "classes/woocs.php:400",
+      "detail": "'woocs_rates_current_currency' is callable by anonymous visitors"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_on_woocommerce_action",
+      "where": "woocommerce_calc_line_taxes",
+      "loc": "classes/woocs.php:630",
+      "detail": "extra handler on WooCommerce's own AJAX action 'woocommerce_calc_line_taxes': WooCommerce checks its nonce/capability in its handler; check the priority (a handler that runs first runs before that check)"
+    },
+    {
+      "severity": "info",
+      "kind": "ajax_on_woocommerce_action",
+      "where": "woocommerce_refund_line_items",
+      "loc": "index.php:92",
+      "detail": "extra handler on WooCommerce's own AJAX action 'woocommerce_refund_line_items': WooCommerce checks its nonce/capability in its handler; check the priority (a handler that runs first runs before that check)"
+    },
+    {
+      "severity": "info",
+      "kind": "rest_public",
+      "where": "woocs/v3/currency",
+      "loc": "classes/woocs.php:545",
+      "detail": "permission_callback is __return_true: public endpoint (check output for personal data)"
+    },
+    {
+      "severity": "info",
+      "kind": "rest_public",
+      "where": "woocs/v3/product-price/(?P<product_id>\\d+)",
+      "loc": "classes/woocs.php:562",
+      "detail": "permission_callback is __return_true: public endpoint (check output for personal data)"
+    },
+    {
+      "severity": "info",
+      "kind": "rest_public",
+      "where": "woocs/v3/products-prices",
+      "loc": "classes/woocs.php:591",
+      "detail": "permission_callback is __return_true: public endpoint (check output for personal data)"
+    }
+  ],
+  "dangerous": [
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/auto_switcher.php:138"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/auto_switcher.php:148"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/fixed/fixed_amount.php:64"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/fixed/fixed_amount.php:73"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/woocs.php:2567"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/woocs.php:2592"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/woocs.php:3194"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/woocs.php:3204"
+    },
+    {
+      "fn": "extract",
+      "severity": "low",
+      "loc": "classes/woocs.php:3863"
+    }
+  ],
+  "parse_errors": []
+}

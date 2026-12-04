@@ -1,0 +1,20 @@
+<div class="wrap">
+<h1>{{ __("Upload New Media") }}</h1>
+<form enctype="multipart/form-data" method="post" action="media-new" class="media-upload-form type-form validate" id="file-form">
+<div id="media-upload-notice"></div>
+<div id="media-upload-error"></div>
+<div id="html-upload-ui" class="hide-if-js" style="display:block">
+	<p id="async-upload-wrap">
+		<label class="screen-reader-text" for="async-upload">{{ __("Upload") }}</label>
+		<input type="file" name="async-upload" id="async-upload" multiple />
+		<input type="submit" name="html-upload" id="html-upload" class="button button-primary" value="{{ __("Upload") }}" />
+	</p>
+	<p><label for="alt">{{ __("Alternative Text") }}</label><br /><input type="text" name="alt" id="alt" class="regular-text" placeholder="{{ __("Describe the purpose of the image.") }}" /></p>
+	<div class="clear"></div>
+</div>
+<p class="max-upload-size">{{ __("Maximum upload file size:") }} {{ max_mb }} MB.</p>
+<p class="description">{{ types }}</p>
+<input type="hidden" name="post_id" id="post_id" value="0" />
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+</form>
+</div>

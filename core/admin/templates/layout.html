@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html class="wp-toolbar" lang="{{ lang_attr }}">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>{{ title }} &lsaquo; {{ site_name }} &#8212; WP Rust</title>
+{{ site_icon_tags | safe }}
+<script>
+addLoadEvent = function(func){if(typeof jQuery!=='undefined')jQuery(function(){func();});else if(typeof wpOnload!=='function'){wpOnload=func;}else{var oldonload=wpOnload;wpOnload=function(){oldonload();func();}}};
+var ajaxurl = {{ (base ~ '/ajax') | tojson }},
+	pagenow = {{ (screen_id or pagenow) | tojson }},
+	typenow = {{ typenow | tojson }},
+	adminpage = {{ adminpage | tojson }},
+	thousandsSeparator = ',',
+	decimalPoint = '.',
+	isRtl = 0;
+</script>
+{% for css in styles %}<link rel='stylesheet' href='{{ css }}' media='all' />
+{% endfor %}<style>@media print { #wpadminbar { display:none; } }</style>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name='robots' content='noindex, nofollow' />
+</head>
+<body class="wp-admin wp-core-ui no-js {{ body_class }} auto-fold admin-bar wprust-{{ core_version_class }} admin-color-{{ skin }} locale-{{ locale_class }} svg">
+<script>document.body.className = document.body.className.replace('no-js','js');</script>
+<div id="wpwrap">
+<div id="adminmenumain" role="navigation" aria-label="{{ __("Main menu") }}">
+<a href="#wpbody-content" class="screen-reader-shortcut">{{ __("Skip to main content") }}</a>
+<a href="#wp-toolbar" class="screen-reader-shortcut">{{ __("Skip to toolbar") }}</a>
+<div id="adminmenuback"></div>
+<div id="adminmenuwrap">
+<ul id="adminmenu">
+{% for m in menu %}{% if m.separator %}
+	<li class="wp-not-current-submenu wp-menu-separator" aria-hidden="true"><div class="separator"></div></li>
+{% else %}
+	<li class="{{ m.li_class }}" id="{{ m.id }}">
+	<a href='{{ m.href }}' class="{{ m.li_class }}"{% if m.submenu %} data-ariahaspopup{% endif %}><div class='wp-menu-image dashicons-before {{ m.icon }}' aria-hidden='true'><br /></div><div class='wp-menu-name'>{{ m.title }}{% if m.count %} <span class="update-plugins count-{{ m.count }}"><span class="plugin-count">{{ m.count }}</span></span>{% endif %}{% if m.moderation %} <span class="awaiting-mod count-{{ m.moderation.n }}"><span class="pending-count" aria-hidden="true">{{ m.moderation.n }}</span><span class="comments-in-moderation-text screen-reader-text">{{ m.moderation.text }}</span></span>{% endif %}</div></a>
+	{% if m.submenu %}<ul class='wp-submenu wp-submenu-wrap'><li class='wp-submenu-head' aria-hidden='true'>{{ m.title }}</li>{% for s in m.submenu %}<li class="{{ s.class }}"><a href='{{ s.href }}' class="{{ s.class }}"{% if s.current %} aria-current="page"{% endif %}>{{ s.title }}</a></li>{% endfor %}</ul>{% endif %}</li>
+{% endif %}{% endfor %}<li id="collapse-menu" class="hide-if-no-js"><button type="button" id="collapse-button" aria-label="{{ __("Collapse Main Menu") }}" aria-expanded="true"><span class="collapse-button-icon" aria-hidden="true"></span><span class="collapse-button-label">{{ __("Collapse Menu") }}</span></button></li></ul>
+</div>
+</div>
+<div id="wpcontent">
+<div id="wpadminbar" class="nojq nojs">
+<div class="quicklinks" id="wp-toolbar" role="navigation" aria-label="{{ __("Toolbar") }}">
+<ul role='menu' id='wp-admin-bar-root-default' class="ab-top-menu"><li role='group' id='wp-admin-bar-menu-toggle'><a class='ab-item' role="menuitem" href='#'><span class="ab-icon" aria-hidden="true"></span><span class="screen-reader-text">{{ __("Menu") }}</span></a></li><li role='group' id='wp-admin-bar-wp-logo' class="menupop bs-logo"><a class='ab-item' role="menuitem" aria-expanded="false" href='https://github.com/realmag777/wordpress-on-rust'><span class="ab-icon" aria-hidden="true"></span><span class="screen-reader-text">About WP Rust</span></a><div class="ab-sub-wrapper"><ul role='menu' aria-label='About WP Rust' id='wp-admin-bar-wp-logo-default' class="ab-submenu"><li role='group' id='wp-admin-bar-about'><a class='ab-item' role="menuitem" href='https://github.com/realmag777/wordpress-on-rust'>About WP Rust</a></li></ul><ul role='menu' id='wp-admin-bar-wp-logo-external' class="ab-sub-secondary ab-submenu"><li role='group' id='wp-admin-bar-documentation'><a class='ab-item' role="menuitem" href='{{ base }}/tools?page=knowledge'>{{ __("Documentation") }}</a></li></ul></div></li>{% if has_front %}<li role='group' id='wp-admin-bar-site-name' class="menupop"><a class='ab-item' role="menuitem" aria-expanded="false" href='{{ site_url }}/'>{{ site_name }}</a><div class="ab-sub-wrapper"><ul role='menu' aria-label='{{ site_name }}' id='wp-admin-bar-site-name-default' class="ab-submenu"><li role='group' id='wp-admin-bar-view-site'><a class='ab-item' role="menuitem" href='{{ site_url }}/'>{{ __("Visit Site") }}</a></li></ul></div></li>{% endif %}{% if toolbar_comments %}<li role='group' id='wp-admin-bar-comments'><a class='ab-item' role="menuitem" href='{{ base }}/edit-comments'><span class="ab-icon" aria-hidden="true"></span><span class="ab-label awaiting-mod pending-count count-{{ toolbar_comments.n }}" aria-hidden="true">{{ toolbar_comments.n }}</span><span class="screen-reader-text comments-in-moderation-text">{{ toolbar_comments.text }}</span></a></li>{% endif %}{% if remote %}<li role='group' id='wp-admin-bar-remote' class="menupop"><a class='ab-item' role="menuitem" href='{{ base }}/remote'><span class="ab-icon dashicons dashicons-admin-site-alt3" aria-hidden="true"></span><span class="ab-label">{{ remote }}</span></a></li>{% endif %}<li role='group' id='wp-admin-bar-new-content' class="menupop"><a class='ab-item' role="menuitem" aria-expanded="false" href='{{ base }}/post-new'><span class="ab-icon" aria-hidden="true"></span><span class="ab-label">{{ _x("New", "admin bar menu group label") }}</span></a><div class="ab-sub-wrapper"><ul role='menu' aria-label='{{ __("New") }}' id='wp-admin-bar-new-content-default' class="ab-submenu">{% for n in new_items %}<li role='group' id='wp-admin-bar-new-{{ n.id }}'><a class='ab-item' role="menuitem" href='{{ n.href }}'>{{ n.title }}</a></li>{% endfor %}</ul></div></li>{% if view_link %}<li role='group' id='wp-admin-bar-view'><a class='ab-item' role="menuitem" href='{{ view_link.href }}'>{{ view_link.title }}</a></li>{% endif %}</ul><ul role='menu' id='wp-admin-bar-top-secondary' class="ab-top-secondary ab-top-menu"><li role='group' id='wp-admin-bar-my-account' class="menupop with-avatar"><a class='ab-item' role="menuitem" aria-expanded="false" href='{{ base }}/profile'>{{ __("Howdy, %s") | replace("%s", "") }}<span class="display-name">{{ user.display_name }}</span><img alt='' src='{{ avatar_small }}' class='avatar avatar-28 photo' height='28' width='28' loading='lazy' decoding='async'/></a><div class="ab-sub-wrapper"><ul role='menu' id='wp-admin-bar-user-actions' class="ab-submenu"><li role='group' id='wp-admin-bar-user-info'><a class='ab-item' role="menuitem" href='{{ base }}/profile'><img alt='' src='{{ avatar_big }}' class='avatar avatar-64 photo' height='64' width='64' loading='lazy' decoding='async'/><span class='display-name'>{{ user.display_name }}</span><span class='display-name edit-profile'>{{ __("Edit Profile") }}</span></a></li><li role='group' id='wp-admin-bar-logout'><a class='ab-item' role="menuitem" href='{{ logout_url }}'>{{ __("Log Out") }}</a></li></ul></div></li></ul>
+</div>
+</div>
+<div id="wpbody" role="main">
+<div id="wpbody-content">
+<div id="screen-meta" class="metabox-prefs">
+<div id="contextual-help-wrap" class="hidden" tabindex="-1" aria-label="{{ __("Contextual Help Tab") }}">
+<div id="contextual-help-back"></div>
+{% if help_html %}{{ help_html | safe }}{% else %}<div id="contextual-help-columns"><div class="contextual-help-tabs"><ul><li id="tab-link-overview" class="active"><a href="#tab-panel-overview" aria-controls="tab-panel-overview">{{ __("Overview") }}</a></li></ul></div><div class="contextual-help-sidebar"><p><strong>{{ __("For more information:") }}</strong></p><p><a href="{{ base }}/tools?page=knowledge">WP Rust knowledge library</a></p></div><div class="contextual-help-tabs-wrap"><div id="tab-panel-overview" class="help-tab-content active">{{ (help or "<p>" ~ title ~ "</p>") | safe }}</div></div></div>{% endif %}
+</div>
+{% if screen_options or columns or per_page %}<div id="screen-options-wrap" class="hidden" tabindex="-1" aria-label="{{ __("Screen Options Tab") }}">
+<form id='adv-settings' method='post'>
+{% if screen_options %}<fieldset class="metabox-prefs"><legend>{{ __("Screen elements") }}</legend><div class="metabox-prefs-container">{% for o in screen_options %}<label for="{{ o.id }}-hide"><input class="hide-postbox-tog" name="{{ o.id }}-hide" type="checkbox" id="{{ o.id }}-hide" value="{{ o.id }}"{% if not o.hidden %} checked='checked'{% endif %} />{{ o.title }}</label>{% endfor %}</div></fieldset>{% endif %}
+{% if columns %}<fieldset class="metabox-prefs"><legend>{{ __("Columns") }}</legend>{% for col in columns %}<label><input class="hide-column-tog" name="{{ col.id }}-hide" type="checkbox" id="{{ col.id }}-hide" value="{{ col.id }}"{% if not col.hidden %} checked='checked'{% endif %} />{{ col.label }}</label>{% endfor %}</fieldset>{% endif %}
+{% if per_page %}<fieldset class="screen-options"><legend>{{ __("Pagination") }}</legend><label for="{{ per_page.option }}">{{ __("Number of items per page:") }}</label>
+<input type="number" step="1" min="1" max="999" class="screen-per-page small-text" name="wp_screen_options[value]" id="{{ per_page.option }}" value="{{ per_page.value }}" />
+<input type="hidden" name="wp_screen_options[option]" value="{{ per_page.option }}" /></fieldset>{% endif %}
+{% if per_page %}<p class="submit"><input type="submit" name="screen-options-apply" id="screen-options-apply" class="button button-primary" value="{{ __("Apply") }}" /></p>{% endif %}
+<input type="hidden" id="screenoptionnonce" name="screenoptionnonce" value="{{ screenoptionnonce }}" />
+</form>
+</div>{% endif %}
+</div>
+<div id="screen-meta-links">
+{% if screen_options or columns or per_page %}<div id="screen-options-link-wrap" class="hide-if-no-js screen-meta-toggle"><button type="button" id="show-settings-link" class="button show-settings" aria-controls="screen-options-wrap" aria-expanded="false">{{ __("Screen Options") }}</button></div>{% endif %}
+<div id="contextual-help-link-wrap" class="hide-if-no-js screen-meta-toggle"><button type="button" id="contextual-help-link" class="button show-settings" aria-controls="contextual-help-wrap" aria-expanded="false">{{ __("Help") }}</button></div>
+</div>
+<input type="hidden" id="closedpostboxesnonce" name="closedpostboxesnonce" value="{{ screenoptionnonce }}" /><input type="hidden" id="meta-box-order-nonce" name="meta-box-order-nonce" value="{{ screenoptionnonce }}" />
+<script>var bsScreenPrefs = {{ screen_prefs_js | safe }};</script>
+{% for n in notices %}<div class="notice notice-{{ n.type }}{% if n.dismissible %} is-dismissible{% endif %}"><p>{{ n.text | safe }}</p></div>
+{% endfor %}
+{% block body %}{{ content | safe }}{% endblock %}
+<div class="clear"></div></div><!-- wpbody-content -->
+<div class="clear"></div></div><!-- wpbody -->
+<div class="clear"></div></div><!-- wpcontent -->
+<div id="wpfooter" role="contentinfo">
+<p id="footer-left" class="alignleft"><span id="footer-thankyou">{{ __("Thank you for creating with") }} <a href="https://github.com/realmag777/wordpress-on-rust">WP Rust</a>.</span></p>
+<p id="footer-upgrade" class="alignright">{{ __("Version") }} {{ core_version }}{% if instance_roles %} &middot; {{ instance_roles }}{% endif %}</p>
+<div class="clear"></div>
+</div>
+</div><!-- wpwrap -->
+{{ footer_html | safe }}
+<script>{{ pre_js | safe }}</script>
+{% for js in scripts %}<script src="{{ js }}"></script>
+{% endfor %}<script>jQuery(function($){var p=window.bsScreenPrefs||{};(p.hidden_columns||[]).forEach(function(c){$(".column-"+c).addClass("hidden");});(p.closed||[]).forEach(function(b){$("#"+b).addClass("closed");});(p.hidden_boxes||[]).forEach(function(b){$("#"+b).hide();});});</script><script>{{ inline_js | safe }}</script>
+<div class="clear"></div>
+</body>
+</html>

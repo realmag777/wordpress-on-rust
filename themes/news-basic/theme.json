@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schemas/theme.schema.json",
+  "id": "news-basic",
+  "name": "News Basic",
+  "version": "0.1.0",
+  "description": "A basic news site theme: the front page shows the five latest news, with post, archive, category, search and 404 templates. The Rust part adds the [latest_posts] shortcode and the reading_time() template function.",
+  "author": "WP Rust",
+  "kind": "classic",
+  "menus": { "primary": "Primary menu", "footer": "Footer menu" },
+  "widget_areas": { "sidebar": "Sidebar", "footer": "Footer" },
+  "supports": ["thumbnails", "menus", "widgets"],
+  "customizer": [
+    { "group": "theme_news-basic", "key": "accent_color", "type": "string", "default": "#b3261e", "label": "Accent color" },
+    { "group": "theme_news-basic", "key": "front_news_count", "type": "int", "default": 5, "label": "News on the front page" }
+  ],
+  "content_types": [
+    {
+      "id": "news",
+      "label": "News",
+      "singular": "News item",
+      "public": true,
+      "has_archive": true,
+      "rewrite_slug": "news",
+      "supports": ["title", "editor", "excerpt", "thumbnail", "author", "revisions"],
+      "taxonomies": ["category", "post_tag"],
+      "menu_icon": "dashicons-megaphone",
+      "menu_position": 6
+    }
+  ],
+  "meta_fields": [
+    { "object": "news", "key": "source_url", "type": "string", "label": "Source URL" },
+    { "object": "news", "key": "breaking", "type": "bool", "indexed": true, "label": "Breaking news" }
+  ],
+  "assets": {
+    "styles": [{ "handle": "news-basic", "src": "css/style.css" }],
+    "scripts": [{ "handle": "news-basic", "src": "js/theme.js" }],
+    "fonts": []
+  },
+  "rust": {
+    "crate": "wprust-theme-news-basic",
+    "roles": ["template_functions", "shortcode"],
+    "template_functions": ["reading_time"],
+    "shortcodes": [
+      {
+        "name": "latest_posts",
+        "description": "List of the latest posts of a content type: [latest_posts type=\"news\" count=\"5\" title=\"Latest news\"]",
+        "attributes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": { "type": "string", "pattern": "^[a-z0-9_-]+$", "default": "news" },
+            "count": { "type": "integer", "minimum": 1, "maximum": 20, "default": 5 },
+            "title": { "type": "string", "maxLength": 120 },
+            "category": { "type": "string", "pattern": "^[a-z0-9_-]+$" }
+          }
+        },
+        "content": false,
+        "output": "html"
+      }
+    ]
+  }
+}

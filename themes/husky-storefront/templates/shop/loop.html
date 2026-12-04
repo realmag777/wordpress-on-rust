@@ -1,0 +1,18 @@
+{# One product in a grid: WooCommerce content-product.php as the HUSKY demo prints it (image, title,
+   rating, sale badge, price, hidden excerpt, the button, wishlist and compare buttons). Variable: product. #}
+{% set ptype = product.meta.product_type or "simple" %}
+<li class="product type-product post-{{ product.id }} status-publish{% if loop is defined and loop.index0 is divisibleby(3) %} first{% elif loop is defined and loop.index is divisibleby(3) %} last{% endif %} {{ 'outofstock' if product.meta.stock_status == 'outofstock' else 'instock' }}{% for c in product.terms.product_cat or [] %} product_cat-{{ c.slug }}{% endfor %}{% if product.thumbnail %} has-post-thumbnail{% endif %}{% if product.meta.on_sale %} sale{% endif %}{% if product.meta.featured %} featured{% endif %} product-type-{{ ptype }}">
+  <a href="{{ product.url }}" class="woocommerce-LoopProduct-link woocommerce-loop-product__link">
+    {% if product.thumbnail %}{{ thumbnail(product, "woocommerce_thumbnail", class="attachment-woocommerce_thumbnail size-woocommerce_thumbnail", priority=(loop is defined and loop.first)) }}{% else %}<img src="{{ asset('img/placeholder.svg') }}" width="324" height="540" class="woocommerce-placeholder wp-post-image" alt="{{ t('Placeholder', 'shop') }}">{% endif %}
+    <h2 class="woocommerce-loop-product__title">{{ product.title }}</h2>
+    {{ rating_html(product) }}
+    {% if product.meta.on_sale %}<span class="onsale">{{ t("sale") }}</span>{% endif %}
+    {{ price_html(product) }}
+    {% if product.excerpt %}<div class="prod_excerpt">{{ product.excerpt }}</div>{% endif %}
+  </a>
+  {% set st = add_to_cart_state(product) %}
+  {% if ptype == "simple" and st.purchasable and st.in_stock %}
+  <form class="cart loop-add-to-cart" action="{{ shop_url('cart_add') }}" method="post"><input type="hidden" name="product_id" value="{{ product.id }}"><input type="hidden" name="quantity" value="1"><button type="submit" class="button product_type_simple add_to_cart_button ajax_add_to_cart" data-product_id="{{ product.id }}" aria-label="{{ t('Add to cart', 'shop') }}: &ldquo;{{ product.title }}&rdquo;">{{ t("Buy product") }}</button></form>
+  {% else %}{{ add_to_cart(product, loop=true) }}{% endif %}
+  <button type="button" title="{{ t('Add to wishlist') }}" class="add-to-wishlist" data-product="{{ product.id }}" aria-pressed="false"><i class="demo-icon icon-heart-2"></i><span class="screen-reader-text">{{ t("Add to wishlist") }}</span></button><button type="button" title="{{ t('Compare') }}" class="add-to-compare" data-product="{{ product.id }}" aria-pressed="false"><i class="demo-icon icon-shuffle"></i><span class="screen-reader-text">{{ t("Compare") }}</span></button>
+</li>

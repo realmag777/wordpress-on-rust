@@ -1,0 +1,43 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">Remote site</h1>
+{% if view == "content" %}<a href="remote?view=content&amp;edit=0&amp;post_type={{ ptype }}" class="page-title-action">{{ __("Add New") }}</a>{% endif %}
+<hr class="wp-header-end">
+<ul class="subsubsub"><li><a href="remote"{% if view != "content" %} class="current"{% endif %}>{{ __("Status") }}</a> |</li><li><a href="remote?view=content"{% if view == "content" %} class="current"{% endif %}>{{ __("Content") }}</a></li></ul>
+<br class="clear">
+{% if not status.configured %}
+<div class="notice notice-info inline"><p>This instance has no <code>remote</code> section in system.json. A home instance (roles admin + mcp) manages a remote server through its management API over an SSH tunnel (constitution 25.4).</p></div>
+{% elif view != "content" %}
+<table class="widefat striped" style="max-width:800px"><tbody>
+<tr><td>{{ __("Name") }}</td><td>{{ status.name }}</td></tr>
+<tr><td>URL</td><td><code>{{ status.url }}</code></td></tr>
+<tr><td>{{ __("Connected") }}</td><td>{% if status.connected %}&#10004; {{ __("yes") }}{% else %}&#10008; {{ status.error }}{% endif %}</td></tr>
+{% if status.remote %}
+<tr><td>{{ __("Site") }}</td><td>{{ status.remote.site }}</td></tr>
+<tr><td>Core</td><td>{{ status.remote.core }} ({{ status.remote.mode }})</td></tr>
+<tr><td>{{ __("Theme") }}</td><td>{{ status.remote.theme }}</td></tr>
+<tr><td>{{ __("Plugins") }}</td><td>{% for p in status.remote.plugins %}{{ p.id }} {{ p.version }}{% if not loop.last %}, {% endif %}{% else %}&mdash;{% endfor %}</td></tr>
+<tr><td>{{ __("Instance roles") }}</td><td>{{ status.remote.instance.roles | join(", ") }}</td></tr>
+{% endif %}
+</tbody></table>
+{% else %}
+{% if edit is defined %}
+<form method="post" action="remote" style="max-width:900px">
+<input type="hidden" name="_wpnonce" value="{{ nonce_post }}" />
+<input type="hidden" name="id" value="{{ edit.id or 0 }}" /><input type="hidden" name="type" value="{{ edit.type or ptype }}" />
+<div id="titlediv"><div id="titlewrap"><input type="text" name="title" size="30" value="{{ edit.title_raw or edit.title or '' }}" id="title" spellcheck="true" autocomplete="off" placeholder="{{ __("Add title") }}" /></div></div>
+<p><textarea name="content" class="widefat" rows="14">{{ edit.content_raw or edit.content or '' }}</textarea></p>
+<p><label>SEO title<br><input type="text" class="widefat" name="seo_title" value="{{ edit.meta.seo_title or '' }}" /></label></p>
+<p><label>SEO description<br><textarea class="widefat" rows="2" name="seo_description">{{ edit.meta.seo_description or '' }}</textarea></label></p>
+<p><label>{{ __("Status") }} <select name="status">{% for s in ["draft", "publish", "pending", "private"] %}<option value="{{ s }}"{% if s == edit.status %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label></p>
+<p class="submit"><input type="submit" class="button button-primary" value="{{ __("Save") }}" /> <a class="button" href="remote?view=content">{{ __("Cancel") }}</a></p>
+</form>
+{% endif %}
+{% if error %}<div class="notice notice-error inline"><p>{{ error }}</p></div>{% endif %}
+<table class="wp-list-table widefat fixed striped">
+<thead><tr><th class="column-primary">{{ __("Title") }}</th><th>{{ __("Type") }}</th><th>{{ __("Status") }}</th><th>{{ __("Date") }}</th></tr></thead>
+<tbody>
+{% for p in items %}<tr><td class="column-primary"><strong><a href="remote?view=content&amp;edit={{ p.id }}">{{ p.title_raw or p.title }}</a></strong></td><td>{{ p.type }}</td><td>{{ p.status }}</td><td>{{ p.date }}</td></tr>
+{% else %}<tr class="no-items"><td colspan="4">&mdash;</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+</div>

@@ -1,0 +1,76 @@
+<form method="get">
+<table style="display: none"><tbody id="inlineedit">
+<tr id="inline-edit" class="inline-edit-row inline-edit-row-{{ 'page' if hierarchical else 'post' }} quick-edit-row quick-edit-row-{{ 'page' if hierarchical else 'post' }} inline-edit-{{ ptype }}" style="display: none">
+<td colspan="{{ inline.colspan }}" class="colspanchange">
+<div class="inline-edit-wrapper" role="region" aria-labelledby="quick-edit-legend">
+<fieldset class="inline-edit-col-left">
+<legend class="inline-edit-legend" id="quick-edit-legend">{{ __("Quick Edit") }}</legend>
+<div class="inline-edit-col">
+<label><span class="title">{{ __("Title") }}</span><span class="input-text-wrap"><input type="text" name="post_title" class="ptitle" value="" /></span></label>
+<label><span class="title">{{ __("Slug") }}</span><span class="input-text-wrap"><input type="text" name="post_name" value="" autocomplete="off" spellcheck="false" /></span></label>
+<fieldset class="inline-edit-date"><legend><span class="title">{{ __("Date") }}</span></legend>
+<div class="timestamp-wrap"><label><span class="screen-reader-text">{{ __("Month") }}</span><select class="form-required" name="mm">{% for m in inline.months %}<option value="{{ m.v }}" data-text="{{ m.t }}"{% if m.v == inline.now.mm %} selected='selected'{% endif %}>{{ m.v }}-{{ m.t }}</option>{% endfor %}</select></label> <label><span class="screen-reader-text">{{ __("Day") }}</span><input type="text" name="jj" value="{{ inline.now.jj }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label>, <label><span class="screen-reader-text">{{ __("Year") }}</span><input type="text" name="aa" value="{{ inline.now.aa }}" size="4" maxlength="4" autocomplete="off" class="form-required" inputmode="numeric" /></label> {{ __("at") }} <label><span class="screen-reader-text">{{ __("Hour") }}</span><input type="text" name="hh" value="{{ inline.now.hh }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label>:<label><span class="screen-reader-text">{{ __("Minute") }}</span><input type="text" name="mn" value="{{ inline.now.mn }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label></div><input type="hidden" id="ss" name="ss" value="{{ inline.now.ss }}" />
+</fieldset>
+<br class="clear" />
+{% if inline.authors %}<label class="inline-edit-author"><span class="title">{{ __("Author") }}</span><select name='post_author' class='authors'>{% for a in inline.authors %}<option value='{{ a.id }}'>{{ a.name }}</option>{% endfor %}</select></label>{% endif %}
+<div class="inline-edit-group wp-clearfix">
+<label class="alignleft"><span class="title">{{ __("Password") }}</span><span class="input-text-wrap"><input type="text" name="post_password" class="inline-edit-password-input ltr" value="" /></span></label>
+<span class="alignleft inline-edit-or">&ndash;{{ __("OR") }}&ndash;</span>
+<label class="alignleft inline-edit-private"><input type="checkbox" name="keep_private" value="private" /> <span class="checkbox-title">{{ __("Private") }}</span></label>
+</div>
+</div>
+</fieldset>
+{% for t in inline.taxes %}{% if t.hierarchical %}
+<fieldset class="inline-edit-col-center inline-edit-categories"><div class="inline-edit-col">
+<span class="title inline-edit-categories-label">{{ t.label }}</span>
+<input type="hidden" name="{{ t.field }}" value="0" />
+<ul class="cat-checklist {{ t.id }}-checklist">{% for x in t["items"] %}<li id='{{ t.id }}-{{ x.id }}'{% if x.depth > 0 %} style="margin-left: {{ x.depth * 18 }}px"{% endif %}><label class="selectit"><input value="{{ x.id }}" type="checkbox" name="{{ t.field }}" id="in-{{ t.id }}-{{ x.id }}" /> {{ x.name }}</label></li>{% endfor %}</ul>
+</div></fieldset>
+{% endif %}{% endfor %}
+<fieldset class="inline-edit-col-right"><div class="inline-edit-col">
+{% for t in inline.taxes %}{% if not t.hierarchical %}<div class="inline-edit-tags-wrap"><label class="inline-edit-tags"><span class="title">{{ t.label }}</span><textarea data-wp-taxonomy="{{ t.id }}" cols="22" rows="1" name="tax_input[{{ t.id }}]" class="tax_input_{{ t.id }}" aria-describedby="inline-edit-{{ t.id }}-desc"></textarea></label><p class="howto" id="inline-edit-{{ t.id }}-desc">{{ __("Separate tags with commas") }}</p></div>{% endif %}{% endfor %}
+{% if hierarchical %}<label><span class="title">{{ __("Order") }}</span><span class="input-text-wrap"><input type="text" name="menu_order" class="inline-edit-menu-order-input" value="" /></span></label>{% endif %}
+{% if inline.comments %}<div class="inline-edit-group wp-clearfix"><label class="alignleft"><input type="checkbox" name="comment_status" value="open" /> <span class="checkbox-title">{{ __("Allow Comments") }}</span></label></div>{% endif %}
+<div class="inline-edit-group wp-clearfix">
+<label class="inline-edit-status alignleft"><span class="title">{{ __("Status") }}</span>
+<select name="_status">{% if inline.can_publish %}<option value="publish">{{ __("Published") }}</option><option value="future">{{ __("Scheduled") }}</option>{% endif %}<option value="pending">{{ __("Pending Review") }}</option><option value="draft">{{ __("Draft") }}</option></select></label>
+</div>
+</div></fieldset>
+<div class="submit inline-edit-save">
+<input type="hidden" id="_inline_edit" name="_inline_edit" value="{{ inline.nonce }}" /> <button type="button" class="button button-primary save">{{ __("Update") }}</button> <button type="button" class="button cancel">{{ __("Cancel") }}</button> <span class="spinner"></span>
+<input type="hidden" name="post_view" value="list" />
+<input type="hidden" name="screen" value="edit-{{ ptype }}" />
+<div class="notice notice-error notice-alt inline hidden"><p class="error"></p></div>
+</div>
+</div>
+</td></tr>
+<tr id="bulk-edit" class="inline-edit-row inline-edit-row-{{ 'page' if hierarchical else 'post' }} bulk-edit-row bulk-edit-row-{{ 'page' if hierarchical else 'post' }} bulk-edit-{{ ptype }}" style="display: none">
+<td colspan="{{ inline.colspan }}" class="colspanchange">
+<div class="inline-edit-wrapper" role="region" aria-labelledby="bulk-edit-legend">
+<fieldset class="inline-edit-col-left"><legend class="inline-edit-legend" id="bulk-edit-legend">{{ __("Bulk Edit") }}</legend>
+<div class="inline-edit-col"><div id="bulk-title-div"><div id="bulk-titles"></div></div></div>
+</fieldset>
+{% for t in inline.taxes %}{% if t.hierarchical %}
+<fieldset class="inline-edit-col-center inline-edit-categories"><div class="inline-edit-col">
+<span class="title inline-edit-categories-label">{{ t.label }}</span>
+<input type="hidden" name="{{ t.field }}" value="0" />
+<ul class="cat-checklist {{ t.id }}-checklist">{% for x in t["items"] %}<li{% if x.depth > 0 %} style="margin-left: {{ x.depth * 18 }}px"{% endif %}><label class="selectit"><input value="{{ x.id }}" type="checkbox" name="{{ t.field }}" /> {{ x.name }}</label></li>{% endfor %}</ul>
+</div></fieldset>
+{% endif %}{% endfor %}
+<fieldset class="inline-edit-col-right"><div class="inline-edit-col">
+{% for t in inline.taxes %}{% if not t.hierarchical %}<div class="inline-edit-tags-wrap"><label class="inline-edit-tags"><span class="title">{{ t.label }}</span><textarea data-wp-taxonomy="{{ t.id }}" cols="22" rows="1" name="tax_input[{{ t.id }}]" class="tax_input_{{ t.id }}"></textarea></label><p class="howto">{{ __("Separate tags with commas") }}</p></div>{% endif %}{% endfor %}
+{% if inline.authors %}<label class="inline-edit-author"><span class="title">{{ __("Author") }}</span><select name='post_author' class='authors'><option value='-1'>&mdash; {{ __("No Change") }} &mdash;</option>{% for a in inline.authors %}<option value='{{ a.id }}'>{{ a.name }}</option>{% endfor %}</select></label>{% endif %}
+{% if inline.comments %}<div class="inline-edit-group wp-clearfix"><label class="alignleft"><span class="title">{{ __("Comments") }}</span><select name="comment_status"><option value="">&mdash; {{ __("No Change") }} &mdash;</option><option value="open">{{ __("Allow") }}</option><option value="closed">{{ __("Do not allow") }}</option></select></label></div>{% endif %}
+<div class="inline-edit-group wp-clearfix"><label class="inline-edit-status alignleft"><span class="title">{{ __("Status") }}</span>
+<select name="_status"><option value="-1">&mdash; {{ __("No Change") }} &mdash;</option>{% if inline.can_publish %}<option value="publish">{{ __("Published") }}</option><option value="future">{{ __("Scheduled") }}</option><option value="private">{{ __("Private") }}</option>{% endif %}<option value="pending">{{ __("Pending Review") }}</option><option value="draft">{{ __("Draft") }}</option></select></label></div>
+</div></fieldset>
+<div class="submit inline-edit-save">
+<input type="submit" name="bulk_edit" id="bulk_edit" class="button button-primary" value="{{ __("Update") }}" /> <button type="button" class="button cancel">{{ __("Cancel") }}</button>
+<input type="hidden" name="post_view" value="list" />
+<input type="hidden" name="screen" value="edit-{{ ptype }}" />
+<div class="notice notice-error notice-alt inline hidden"><p class="error"></p></div>
+</div>
+</div>
+</td></tr>
+</tbody></table>
+</form>

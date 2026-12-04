@@ -1,0 +1,47 @@
+{# The shop page, product taxonomy archives and the product search (WooCommerce archive-product.php in Storefront). #}
+{% extends "layout.html" %}
+{% block body_extra %} woocommerce woocommerce-page{% if not (term and term.name) and not search %} woocommerce-shop{% endif %}{% endblock %}
+{% block notices %}{{ shop_notices() }}{% endblock %}
+{# The shop page: Home / Shop (term archives keep the core trail: Home / Clothing / Man). #}
+{% block breadcrumb %}{% if not (term and term.name) and not search %}{% set crumbs = [{"name": t("Home"), "url": url()}, {"name": t("Shop", "shop"), "url": ""}] %}{% endif %}{% include "parts/breadcrumb.html" %}{% endblock %}
+{% block content %}
+<header class="woocommerce-products-header">
+  <h1 class="woocommerce-products-header__title page-title">{% if search %}{{ t("Search results: &ldquo;", "shop") | safe }}{{ search }}{{ "&rdquo;" | safe }}{% elif term and term.name %}{{ term.name }}{% else %}{{ t("Shop", "shop") }}{% endif %}</h1>
+  {% if term and term.description %}<div class="term-description">{{ term.description }}</div>{% endif %}
+</header>
+{% if posts %}
+{% set pg = pagination() %}
+{% set per = option("shop_products.per_page") or 12 %}
+{% set cur = pg.current if pg else 1 %}
+{% set first = (cur - 1) * per + 1 %}
+{% set last = [cur * per, found] | min %}
+{% set count_html %}<p class="woocommerce-result-count" role="status" aria-relevant="all">{% if found == 1 %}{{ t("Showing the single result", "shop") }}{% elif found <= per %}{{ t("Showing all", "shop") }} {{ found }} {{ t("results", "shop") }}{% else %}{{ t("Showing", "shop") }} {{ first }}&ndash;{{ last }} {{ t("of", "shop") }} {{ found }} {{ t("results", "shop") }}{% endif %}</p>{% endset %}
+<div class="storefront-sorting">
+  {{ count_html }}
+  {% set ob = shop_orderby() %}
+  <form class="woocommerce-ordering" method="get">
+    <select name="orderby" class="orderby" aria-label="{{ t('Shop order', 'shop') }}">{% for o in ob.options %}<option value="{{ o.value }}"{% if o.selected %} selected="selected"{% endif %}>{{ t(o.label, "shop") }}</option>{% endfor %}</select>
+    {% for k, v in (site.query or {}) | items %}{% if k not in ["orderby", "paged"] %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+    <noscript><button type="submit" class="button">{{ t("Sort", "shop") }}</button></noscript>
+  </form>
+</div>
+{% set columns = option("shop_products.columns") or 3 %}
+<ul class="products columns-{{ columns }}">
+{% for product in posts %}{% include "shop/loop.html" %}{% endfor %}
+</ul>
+<div class="storefront-sorting">
+  {{ count_html }}
+  {% if pg and pg.total > 1 %}
+  <nav class="woocommerce-pagination" aria-label="{{ t('Product Pagination', 'shop') }}">
+    <ul class="page-numbers">
+      {% if pg.prev_url %}<li><a class="prev page-numbers" href="{{ pg.prev_url }}" rel="prev">&larr;</a></li>{% endif %}
+      {% for l in pg.links %}<li>{% if l.current %}<span aria-current="page" class="page-numbers current">{{ l.n }}</span>{% else %}<a class="page-numbers" href="{{ l.url }}">{{ l.n }}</a>{% endif %}</li>{% endfor %}
+      {% if pg.next_url %}<li><a class="next page-numbers" href="{{ pg.next_url }}" rel="next">&rarr;</a></li>{% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% else %}
+<div class="woocommerce-no-products-found"><div class="woocommerce-info" role="status">{{ t("No products were found matching your selection.", "shop") }}</div></div>
+{% endif %}
+{% endblock %}

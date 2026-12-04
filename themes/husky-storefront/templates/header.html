@@ -1,0 +1,119 @@
+{# The header of the storefront-child theme: top bar, logo + product text search, blue menu bar
+   (Compatible drop-down, mega menu: level 2 = columns, level 3 = links; an item with the class
+   "brands-menu" shows the brand logos), mobile menu. #}
+{% set brand_logos = {"tommy-hilfiger": "tommy", "diesel": "diesel", "converse": "converse", "dockers": "dockers", "eddie-bauer": "eddie", "levis": "original", "gucci": "gucci", "guess": "guess", "helly-hansen": "helly", "lacoste": "lacoste", "ellesse": "ellesse", "hugo": "hugo", "levi": "levi"} %}
+<header id="masthead" class="new-site-header">
+  <div class="head-topbar">
+    <div class="container">
+      <div class="head-topbar-address">{{ option("theme_husky-storefront.topbar_text") or site.description }}</div>
+      <div class="head-topbar-myaccount">
+        {% if currency_switcher is defined %}<div class="topbar-currency">{{ currency_switcher() }}</div>{% endif %}
+        <a href="{{ option('theme_husky-storefront.support_url') or '#' }}" class="btn btn-icon btn-success" title="{{ t('Support') }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="{{ asset('img/sprite.svg') }}#cog"></use></svg><span class="screen-reader-text">{{ t("Support") }}</span></a>&nbsp;<a href="{{ option('theme_husky-storefront.download_url') or '#' }}" class="btn btn-icon" title="{{ t('Download') }}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="{{ asset('img/sprite.svg') }}#download"></use></svg><span class="screen-reader-text">{{ t("Download") }}</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="head-middlesection">
+    <div class="container">
+      <div class="head-sitelogo">
+        <a href="{{ url() }}" rel="home"><img src="{{ asset('img/logo.svg') }}" alt="{{ site.name }}" width="200" height="50"></a>
+      </div>
+      <div style="width: 5px;"></div>
+      <div class="head-search">
+        <form class="woof_text_search_container woof_container woof_container_woof_text woof_fs_by_text" role="search" method="get" action="{{ url() }}">
+          <div class="woof_container_inner">
+            <label class="woof_wcga_label_hide screen-reader-text" for="husky-header-search">{{ t("Text search") }}</label>
+            <input type="search" class="woof_husky_txt-input" id="husky-header-search" name="s" value="{{ site.search }}" placeholder=" {{ option('theme_husky-storefront.search_placeholder') or t('Search products…') }} " autocomplete="off">
+            <input type="hidden" name="post_type" value="product">
+            <button type="submit" class="woof_text_search_go" aria-label="{{ t('Search') }}"></button>
+            <span class="woof_text_notes_for_customer">{{ option("theme_husky-storefront.search_notes") }}</span>
+          </div>
+        </form>
+      </div>
+      <div class="head-cart head-cart-2">
+        <i class="demo-icon icon-menu21313" id="mobile-menu-trigger" role="button" tabindex="0" aria-controls="mobile-menu" aria-label="{{ t('Menu') }}"></i>
+        {% if cart_count is defined %}&nbsp;<a class="cart-contents husky-cart" href="{{ shop_url('cart') }}" title="{{ t('View your shopping cart') }}"><i class="demo-icon icon-shopping-bag" aria-hidden="true"></i><span class="screen-reader-text">{{ t("Cart", "shop") }}</span><span class="count">{{ cart_count() }}</span></a>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div id="head-menubar-line" class="head-menubar">
+    <div class="container">
+      <div class="head-sitelogo only-if-sticky">
+        <a href="{{ url() }}"><img src="{{ asset('img/logo.svg') }}" alt="{{ site.name }}" width="140" height="35"></a>
+      </div>
+      <div class="headermenucol-1 hide-if-sticky">
+        <div class="catemenu-toggler" role="button" tabindex="0" aria-controls="catemenu">
+          <span>{{ t("Compatible") }}</span>
+          <i id="catmenutogglebutton" class="demo-icon icon-align-justify"> </i>
+        </div>
+        <div id="catemenu" class="catemenu catmenu-hidden">
+          <ul>
+            {% for item in menu("compatible") %}
+            <li{% if item.classes %} class="{{ item.classes }}"{% endif %}><a href="{{ item.url }}"{% if item.target %} target="{{ item.target }}" rel="noopener"{% endif %}><i class="uil uil-thumbs-up"></i>{{ item.title }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="headermenucol-2">
+        <ul id="headmenu3" class="headmenu3 mymegamenu">
+          {% for item in menu("primary") %}
+          <li class="{% if item.current or item.current_ancestor %}current-menu-item{% endif %}">
+            <a href="{{ item.url if item.url else 'javascript: void(0);' }}"{% if item.target %} target="{{ item.target }}" rel="noopener"{% endif %}{% if item.current %} aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% if "brands-menu" in (item.classes or "") %}
+            <i class="has-children icon-angle-down"></i>
+            <ul class="dropdown2lvl wide-submenu banner-menu">
+              {% for b in terms("product_brand", hide_empty=false) %}{% if b.slug in brand_logos %}
+              <li><a href="{{ b.url }}"><img src="{{ asset('img/brands/' ~ brand_logos[b.slug] ~ '.svg') }}" alt="{{ b.name }}" width="120" height="60" loading="lazy"></a></li>
+              {% endif %}{% endfor %}
+            </ul>
+            {% elif item.children %}
+            <i class="has-children icon-angle-down"></i>
+            <ul class="dropdown2lvl megamenu-3col">
+              {% for col in item.children %}
+              <li>
+                {% if col.url and not col.children %}<a href="{{ col.url }}"{% if col.target %} target="{{ col.target }}" rel="noopener"{% endif %}>{{ col.title }}</a>{% else %}<a>{{ col.title }}</a>{% endif %}
+                {% if col.children %}<ul>
+                  {% for link in col.children %}<li><a href="{{ link.url }}"{% if link.target %} target="{{ link.target }}" rel="noopener"{% endif %}><i class="uil {{ link.classes or 'uil-arrow-right' }}"></i>{{ link.title }}</a></li>{% endfor %}
+                </ul>{% endif %}
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <i class="has-children"></i>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+        <div id="mobile-menu" class="mobile-menu">
+          <i id="mobimenuclosebutton" class="mobimenuclosebutton demo-icon icon-cancel" role="button" tabindex="0" aria-label="{{ t('Close') }}"></i>
+          <ul class="level-1">
+            {% for item in menu("primary") %}
+            <li><a href="{{ item.url if item.url else 'javascript: void(0);' }}">{{ item.title }}</a>
+              {% if item.children %}
+              <input type="checkbox" id="mobilemenutoggler-{{ loop.index }}" />
+              <label for="mobilemenutoggler-{{ loop.index }}"><i class="has-children icon-angle-right"></i></label>
+              <ul class="level-2">
+                {% set top = loop.index %}
+                {% for col in item.children %}
+                <li><a href="{{ col.url if col.url else 'javascript: void(0);' }}">{{ col.title }}</a>
+                  {% if col.children %}
+                  <input type="checkbox" id="mobilemenutoggler-{{ top }}-{{ loop.index }}" class="mobile-submenu-toggler" />
+                  <label for="mobilemenutoggler-{{ top }}-{{ loop.index }}"><i class="has-children icon-angle-right"></i></label>
+                  <ul class="level-3">
+                    {% for link in col.children %}<li><a href="{{ link.url }}"><i class="uil {{ link.classes or 'uil-arrow-right' }}"></i>{{ link.title }}</a></li>{% endfor %}
+                  </ul>
+                  {% endif %}
+                </li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="head-cart only-if-sticky">
+        <a href="{{ option('theme_husky-storefront.support_url') or '#' }}" class="btn btn-icon btn-success" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="{{ asset('img/sprite.svg') }}#cog"></use></svg><span class="screen-reader-text">{{ t("Support") }}</span></a>&nbsp;<a href="{{ option('theme_husky-storefront.download_url') or '#' }}" class="btn btn-icon" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="{{ asset('img/sprite.svg') }}#download"></use></svg><span class="screen-reader-text">{{ t("Download") }}</span></a>
+      </div>
+    </div>
+  </div>
+</header>

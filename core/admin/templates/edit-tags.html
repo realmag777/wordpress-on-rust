@@ -1,0 +1,79 @@
+<div class="wrap nosubsub">
+<h1 class="wp-heading-inline">{{ label }}</h1>
+{% if search %}<span class="subtitle">{{ __("Search results for:") }} <strong>{{ search }}</strong></span>{% endif %}
+<hr class="wp-header-end">
+<div id="ajax-response"></div>
+<form class="search-form wp-clearfix" method="get">
+<input type="hidden" name="taxonomy" value="{{ tax }}" />{% if ptype %}<input type="hidden" name="post_type" value="{{ ptype }}" />{% endif %}
+<p class="search-box"><label class="screen-reader-text" for="tag-search-input">{{ __("Search") }} {{ label }}:</label><input type="search" id="tag-search-input" name="s" value="{{ search or '' }}" /><input type="submit" id="search-submit" class="button button-compact" value="{{ __("Search") }} {{ label }}" /></p>
+</form>
+<div id="col-container" class="wp-clearfix">
+<div id="col-left"><div class="col-wrap">
+<div class="form-wrap">
+<h2>{{ __("Add") }} {{ singular }}</h2>
+<form id="addtag" method="post" action="edit-tags?taxonomy={{ tax }}{% if ptype %}&amp;post_type={{ ptype }}{% endif %}" class="validate">
+<input type="hidden" name="action" value="add-tag" />
+<input type="hidden" name="taxonomy" value="{{ tax }}" />
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<div class="form-field form-required term-name-wrap"><label for="tag-name">{{ _x("Name", "term name") }}</label><input name="tag-name" id="tag-name" type="text" value="" size="40" aria-required="true" aria-describedby="name-description" /><p id="name-description">{{ __("The name is how it appears on your site.") }}</p></div>
+<div class="form-field term-slug-wrap"><label for="tag-slug">{{ __("Slug") }}</label><input name="slug" id="tag-slug" type="text" value="" size="40" aria-describedby="slug-description" /><p id="slug-description">{{ __("The &#8220;slug&#8221; is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.") | safe }}</p></div>
+{% if hierarchical %}<div class="form-field term-parent-wrap"><label for="parent">{{ __("Parent Category") if is_category else __("Parent") }}</label><select name='parent' id='parent' class='postform' aria-describedby="parent-description"><option value='-1'>{{ __("None") }}</option>{% for p in parents %}<option value="{{ p.id }}">{{ p.name | safe }}</option>{% endfor %}</select>{% if is_category %}<p id="parent-description">{{ __("Assign a parent term to create a hierarchy. The term Jazz, for example, would be the parent of Bebop and Big Band.") }}</p>{% endif %}</div>{% endif %}
+<div class="form-field term-description-wrap"><label for="tag-description">{{ __("Description") }}</label><textarea name="description" id="tag-description" rows="5" cols="40" aria-describedby="description-description"></textarea><p id="description-description">{{ __("The description is not prominent by default; however, some themes may show it.") }}</p></div>
+<div class="form-field"><input type="hidden" name="bs_seo_present" value="1" /><label for="bs_seo_title">{{ __("SEO title") }}</label><input name="bs_seo_title" id="bs_seo_title" type="text" size="40" /><label for="bs_seo_description">{{ __("Meta description") }}</label><textarea name="bs_seo_description" id="bs_seo_description" rows="2"></textarea><p><label><input type="checkbox" name="bs_seo_noindex" value="1" /> noindex</label></p></div>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Add") }} {{ singular }}" /><span class="spinner"></span></p>
+</form></div>
+</div></div>
+<div id="col-right"><div class="col-wrap">
+<form id="posts-filter" method="post" action="edit-tags?taxonomy={{ tax }}">
+<input type="hidden" name="taxonomy" value="{{ tax }}" />
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" />
+<div class="tablenav top">
+	<div class="alignleft actions bulkactions"><label for="bulk-action-selector-top" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action" id="bulk-action-selector-top"><option value="-1">{{ __("Bulk actions") }}</option><option value="bulk-delete">{{ __("Delete") }}</option></select><input type="submit" name="bulk_action" id="doaction" class="button action button-compact" value="{{ __("Apply") }}" /></div>
+	<div class='tablenav-pages one-page'><span class="displaying-num">{{ total }} {{ __("items") }}</span></div>
+	<br class="clear" />
+</div>
+<h2 class='screen-reader-text'>{{ label }}</h2>
+<table class="wp-list-table widefat fixed striped table-view-list tags">
+<thead><tr>
+<td id='cb' class='manage-column column-cb check-column'><input id="cb-select-all-1" type="checkbox" /><label for="cb-select-all-1"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td>
+<th scope="col" id='name' class='manage-column column-name column-primary {{ sort.name.class }}'><a href="{{ sort.name.href }}"><span>{{ _x("Name", "term name") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='description' class='manage-column column-description {{ sort.description.class }}'><a href="{{ sort.description.href }}"><span>{{ __("Description") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='slug' class='manage-column column-slug {{ sort.slug.class }}'><a href="{{ sort.slug.href }}"><span>{{ __("Slug") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='posts' class='manage-column column-posts num {{ sort.count.class }}'><a href="{{ sort.count.href }}"><span>{{ __("Count") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+</tr></thead>
+<tbody id="the-list" data-wp-lists='list:tag'>
+{% for r in rows %}{% include "term-row.html" %}
+{% else %}<tr class="no-items"><td class="colspanchange" colspan="5">{{ __("No categories found.") if is_category else __("No tags found.") }}</td></tr>{% endfor %}
+</tbody>
+<tfoot>
+<tr>
+<td class='manage-column column-cb check-column'><input id="cb-select-all-2" type="checkbox" /><label for="cb-select-all-2"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td>
+<th scope="col" class='manage-column column-name column-primary {{ sort.name.class }}'><a href="{{ sort.name.href }}"><span>{{ _x("Name", "term name") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-description {{ sort.description.class }}'><a href="{{ sort.description.href }}"><span>{{ __("Description") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-slug {{ sort.slug.class }}'><a href="{{ sort.slug.href }}"><span>{{ __("Slug") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-posts num {{ sort.count.class }}'><a href="{{ sort.count.href }}"><span>{{ __("Count") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+</tr>
+</tfoot>
+</table>
+<div class="tablenav bottom">
+	<div class="alignleft actions bulkactions"><label for="bulk-action-selector-bottom" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action2" id="bulk-action-selector-bottom"><option value="-1">{{ __("Bulk actions") }}</option><option value="bulk-delete">{{ __("Delete") }}</option></select><input type="submit" name="bulk_action" id="doaction2" class="button action button-compact" value="{{ __("Apply") }}" /></div>
+	<br class="clear" />
+</div>
+</form>
+<form method="get"><table style="display: none"><tbody id="inlineedit">
+<tr id="inline-edit" class="inline-edit-row" style="display: none"><td colspan="5" class="colspanchange">
+<div class="inline-edit-wrapper">
+<fieldset><legend class="inline-edit-legend">{{ __("Quick Edit") }}</legend><div class="inline-edit-col">
+<label><span class="title">{{ _x("Name", "term name") }}</span><span class="input-text-wrap"><input type="text" name="name" class="ptitle" value="" /></span></label>
+<label><span class="title">{{ __("Slug") }}</span><span class="input-text-wrap"><input type="text" name="slug" class="ptitle" value="" /></span></label>
+</div></fieldset>
+<div class="inline-edit-save submit"><button type="button" class="save button button-primary">{{ __("Update Category") if is_category else (__("Update Tag") if tax == "post_tag" else __("Update")) }}</button> <button type="button" class="cancel button">{{ __("Cancel") }}</button> <span class="spinner"></span>
+<input type="hidden" id="_inline_edit" name="_inline_edit" value="{{ inline_nonce }}" /><input type="hidden" name="taxonomy" value="{{ tax }}" /><input type="hidden" name="post_type" value="{{ ptype or 'post' }}" />
+<div class="notice notice-error notice-alt inline hidden"><p class="error"></p></div>
+</div>
+</div>
+</td></tr></tbody></table></form>
+{% if is_category %}<div class="form-wrap edit-term-notes"><p>{{ __("Deleting a category does not delete the posts in that category. Instead, posts that were only assigned to the deleted category are set to the default category Uncategorized. The default category cannot be deleted.") }}</p></div>{% endif %}
+</div></div>
+</div>
+</div>

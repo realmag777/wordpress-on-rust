@@ -1,0 +1,5764 @@
+{
+  "generated": "2026-12-04 17:59:25",
+  "core": "0.1.0",
+  "contracts": "0.1",
+  "site": "http://127.0.0.1:8260",
+  "theme": [
+    {
+      "id": "husky-storefront",
+      "name": "HUSKY Storefront",
+      "version": "0.1.0",
+      "parent": null,
+      "menus": {
+        "compatible": "Compatible (drop-down left of the main menu)",
+        "mobile": "Mobile menu",
+        "primary": "Main menu (mega menu: second level = columns)"
+      },
+      "widget_areas": {
+        "footer": "Footer",
+        "sidebar": "Sidebar"
+      },
+      "rust": false
+    }
+  ],
+  "role_contracts": [
+    {
+      "role": "hooks",
+      "contract": "Subscribes to actions/filters listed in plugin.json `hooks`; filters return a value of the declared payload type."
+    },
+    {
+      "role": "price_stage",
+      "contract": "Handles stages of the `price` pipeline (`stages`); receives and returns a PriceContext; the price stays in the base currency until currency_conversion."
+    },
+    {
+      "role": "pipeline_stage",
+      "contract": "Handles stages of `request`, `content_save` or plugin pipelines; receives and returns a JSON document."
+    },
+    {
+      "role": "routes",
+      "contract": "Front routes (`routes`): declared capability, input schema, allowed headers; the plugin gets validated input, never the raw request."
+    },
+    {
+      "role": "rest_endpoint",
+      "contract": "REST endpoints under /api/ (`rest`): input and output schemas, capability, rate limit; output not matching the schema is not sent."
+    },
+    {
+      "role": "admin_page",
+      "contract": "Admin screens (`admin_pages`) rendered inside the WordPress-like admin; capability and input schema declared."
+    },
+    {
+      "role": "settings_page",
+      "contract": "A settings screen built by the core from `settings_page` (typed settings, no code needed)."
+    },
+    {
+      "role": "cron_job",
+      "contract": "Scheduler jobs (`cron`) with cron schedules; retries and run log by the core."
+    },
+    {
+      "role": "mcp_tools",
+      "contract": "MCP tools (`mcp_tools`): scope admin/executor/public, capability, readonly flag, input schema."
+    },
+    {
+      "role": "content_type",
+      "contract": "Content types (`content_types`), shown in the admin automatically."
+    },
+    {
+      "role": "taxonomy",
+      "contract": "Taxonomies (`taxonomies`)."
+    },
+    {
+      "role": "meta_fields",
+      "contract": "Typed meta fields (`meta_fields`): every value in the column of its type."
+    },
+    {
+      "role": "template_functions",
+      "contract": "Functions callable from theme templates; return data (escaped) or {\"html\": ...} (sanitized)."
+    },
+    {
+      "role": "shortcode",
+      "contract": "Shortcodes (`shortcodes`) with an attribute schema, text or html output."
+    },
+    {
+      "role": "tables",
+      "contract": "Own tables (`tables`) accessed through the structured table API only (no SQL)."
+    },
+    {
+      "role": "cache_backend",
+      "contract": "Replaces the in-memory object cache store (reserved: the draft uses memory)."
+    },
+    {
+      "role": "mail_transport",
+      "contract": "Delivers mails from the core queue (`mail.transport` in system.json names the plugin)."
+    },
+    {
+      "role": "telegram_bot",
+      "contract": "Talks to Telegram through the core HTTP client (marker role)."
+    },
+    {
+      "role": "page_builder",
+      "contract": "Reserved: page builders (constitution 9)."
+    },
+    {
+      "role": "builder_element",
+      "contract": "Reserved: page builder elements (constitution 9)."
+    },
+    {
+      "role": "data_provider",
+      "contract": "Reserved: external data providers."
+    }
+  ],
+  "pipelines": {
+    "content_save": [
+      {
+        "stage": "validate",
+        "handlers": [
+          "core"
+        ]
+      },
+      {
+        "stage": "sanitize",
+        "handlers": [
+          "core"
+        ]
+      },
+      {
+        "stage": "store",
+        "handlers": [
+          "core"
+        ]
+      },
+      {
+        "stage": "after_store",
+        "handlers": [
+          "core"
+        ]
+      }
+    ],
+    "price": [
+      {
+        "stage": "base",
+        "handlers": [
+          "core",
+          "shop"
+        ]
+      },
+      {
+        "stage": "rules",
+        "handlers": [
+          "core"
+        ]
+      },
+      {
+        "stage": "currency_conversion",
+        "handlers": [
+          "core",
+          "currency-switcher"
+        ]
+      },
+      {
+        "stage": "rounding",
+        "handlers": [
+          "core",
+          "currency-switcher"
+        ]
+      },
+      {
+        "stage": "tax",
+        "handlers": [
+          "core",
+          "shop"
+        ]
+      },
+      {
+        "stage": "display",
+        "handlers": [
+          "core"
+        ]
+      }
+    ],
+    "request": [
+      {
+        "stage": "auth",
+        "handlers": [
+          "core"
+        ]
+      },
+      {
+        "stage": "route",
+        "handlers": [
+          "core",
+          "page-cache"
+        ]
+      },
+      {
+        "stage": "handler",
+        "handlers": [
+          "core"
+        ]
+      },
+      {
+        "stage": "render",
+        "handlers": [
+          "core",
+          "page-cache"
+        ]
+      }
+    ]
+  },
+  "hooks": [
+    {
+      "name": "admin_dashboard_widgets",
+      "kind": "filter",
+      "payload": "json",
+      "owner": "core",
+      "description": "Extra dashboard widgets [{title, html}]",
+      "subscribers": [
+        "shop"
+      ]
+    },
+    {
+      "name": "asset_tags",
+      "kind": "filter",
+      "payload": "html",
+      "owner": "core",
+      "description": "Asset tags printed by the asset pipeline (minify/critical CSS plugins)",
+      "subscribers": []
+    },
+    {
+      "name": "body_class",
+      "kind": "filter",
+      "payload": "json",
+      "owner": "core",
+      "description": "List of body classes",
+      "subscribers": []
+    },
+    {
+      "name": "cache_invalidated",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "Object cache tags were flushed: {tags}",
+      "subscribers": []
+    },
+    {
+      "name": "comment_changed",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "A comment was added, approved, unapproved, spammed, trashed, restored, edited or deleted: {id, post_id, post_type, type, status}",
+      "subscribers": [
+        "shop"
+      ]
+    },
+    {
+      "name": "comment_pre_save",
+      "kind": "filter",
+      "payload": "object",
+      "owner": "core",
+      "description": "Front comment form, before storing: value {type, meta, error}, args {post_id, post_type, form, user_id}. Set type (\"review\"), meta to store with the comment, or error to refuse",
+      "subscribers": [
+        "shop"
+      ]
+    },
+    {
+      "name": "currency_rates_updated",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "Exchange rates changed: {codes, source}",
+      "subscribers": [
+        "currency-switcher"
+      ]
+    },
+    {
+      "name": "document_title",
+      "kind": "filter",
+      "payload": "string",
+      "owner": "core",
+      "description": "<title> of a front page",
+      "subscribers": []
+    },
+    {
+      "name": "footer_html",
+      "kind": "filter",
+      "payload": "html",
+      "owner": "core",
+      "description": "Extra markup printed before </body> (like wp_footer)",
+      "subscribers": []
+    },
+    {
+      "name": "head_html",
+      "kind": "filter",
+      "payload": "html",
+      "owner": "core",
+      "description": "Extra markup printed in <head> (like wp_head)",
+      "subscribers": []
+    },
+    {
+      "name": "init",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "After all plugins are loaded",
+      "subscribers": []
+    },
+    {
+      "name": "login_redirect",
+      "kind": "filter",
+      "payload": "string",
+      "owner": "core",
+      "description": "URL after a successful login",
+      "subscribers": []
+    },
+    {
+      "name": "mail_sent",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "A queued mail was delivered: {id, to, subject}",
+      "subscribers": []
+    },
+    {
+      "name": "media_uploaded",
+      "kind": "action",
+      "payload": "post",
+      "owner": "core",
+      "description": "After an attachment is created",
+      "subscribers": []
+    },
+    {
+      "name": "nav_menu_items",
+      "kind": "filter",
+      "payload": "json",
+      "owner": "core",
+      "description": "Items of a navigation menu",
+      "subscribers": []
+    },
+    {
+      "name": "order_created",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "Shop plugins: {id, total, source}",
+      "subscribers": []
+    },
+    {
+      "name": "order_status_changed",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "Shop plugins: {id, from, to}",
+      "subscribers": []
+    },
+    {
+      "name": "post_deleted",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "After a post is deleted: {id, type}",
+      "subscribers": []
+    },
+    {
+      "name": "post_saved",
+      "kind": "action",
+      "payload": "post",
+      "owner": "core",
+      "description": "After a post of any type is stored",
+      "subscribers": [
+        "shop"
+      ]
+    },
+    {
+      "name": "post_status_changed",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "{id, type, from, to}",
+      "subscribers": []
+    },
+    {
+      "name": "post_view",
+      "kind": "filter",
+      "payload": "post",
+      "owner": "core",
+      "description": "Post object handed to templates",
+      "subscribers": []
+    },
+    {
+      "name": "product_price_display",
+      "kind": "filter",
+      "payload": "money",
+      "owner": "core",
+      "description": "Final price shown to the visitor",
+      "subscribers": []
+    },
+    {
+      "name": "query_spec",
+      "kind": "filter",
+      "payload": "object",
+      "owner": "core",
+      "description": "Query spec before execution",
+      "subscribers": [
+        "shop",
+        "product-filter"
+      ]
+    },
+    {
+      "name": "seo_description",
+      "kind": "filter",
+      "payload": "string",
+      "owner": "core",
+      "description": "meta description of the page",
+      "subscribers": []
+    },
+    {
+      "name": "seo_jsonld",
+      "kind": "filter",
+      "payload": "json",
+      "owner": "core",
+      "description": "Extra JSON-LD nodes (schema_provider role): list of objects",
+      "subscribers": []
+    },
+    {
+      "name": "seo_title",
+      "kind": "filter",
+      "payload": "string",
+      "owner": "core",
+      "description": "<title> of the page (the core keeps canonical/robots)",
+      "subscribers": []
+    },
+    {
+      "name": "shop_order_refunded",
+      "kind": "action",
+      "payload": "object",
+      "owner": "shop",
+      "description": "After a refund: {order_id, refund_id, amount}.",
+      "subscribers": []
+    },
+    {
+      "name": "shop_order_status_changed",
+      "kind": "action",
+      "payload": "object",
+      "owner": "shop",
+      "description": "After every order status change: {order_id, from, to, by}.",
+      "subscribers": [
+        "telegram-shop"
+      ]
+    },
+    {
+      "name": "shop_payment_complete",
+      "kind": "action",
+      "payload": "object",
+      "owner": "shop",
+      "description": "After a payment: {order_id, transaction_id}.",
+      "subscribers": []
+    },
+    {
+      "name": "the_content",
+      "kind": "filter",
+      "payload": "html",
+      "owner": "core",
+      "description": "Post content before output",
+      "subscribers": []
+    },
+    {
+      "name": "the_excerpt",
+      "kind": "filter",
+      "payload": "html",
+      "owner": "core",
+      "description": "Post excerpt before output",
+      "subscribers": []
+    },
+    {
+      "name": "the_title",
+      "kind": "filter",
+      "payload": "string",
+      "owner": "core",
+      "description": "Post title before output",
+      "subscribers": []
+    },
+    {
+      "name": "upload_filename",
+      "kind": "filter",
+      "payload": "string",
+      "owner": "core",
+      "description": "File name of an upload",
+      "subscribers": []
+    },
+    {
+      "name": "user_login",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "{id, login}",
+      "subscribers": []
+    },
+    {
+      "name": "user_registered",
+      "kind": "action",
+      "payload": "object",
+      "owner": "core",
+      "description": "{id, login, email, role}",
+      "subscribers": []
+    }
+  ],
+  "content_types": [
+    {
+      "id": "attachment",
+      "label": "Media",
+      "singular": "Media",
+      "public": true,
+      "hierarchical": false,
+      "has_archive": false,
+      "rewrite_slug": "",
+      "archive_slug": "",
+      "supports": [
+        "title",
+        "author"
+      ],
+      "taxonomies": [],
+      "menu_icon": "dashicons-admin-media",
+      "menu_position": 10,
+      "show_in_menu": false,
+      "owner": "core",
+      "provider": null
+    },
+    {
+      "id": "customer_order",
+      "label": "Customer orders",
+      "singular": "Customer order",
+      "public": false,
+      "hierarchical": false,
+      "has_archive": true,
+      "rewrite_slug": "customer_order",
+      "archive_slug": "customer_order",
+      "supports": [
+        "title"
+      ],
+      "taxonomies": [],
+      "menu_icon": "dashicons-list-view",
+      "menu_position": 25,
+      "show_in_menu": true,
+      "owner": "my-orders",
+      "provider": null
+    },
+    {
+      "id": "news",
+      "label": "News",
+      "singular": "News item",
+      "public": true,
+      "hierarchical": false,
+      "has_archive": true,
+      "rewrite_slug": "news",
+      "archive_slug": "news",
+      "supports": [
+        "title",
+        "editor",
+        "excerpt",
+        "thumbnail",
+        "author",
+        "revisions"
+      ],
+      "taxonomies": [
+        "category",
+        "post_tag"
+      ],
+      "menu_icon": "dashicons-megaphone",
+      "menu_position": 6,
+      "show_in_menu": true,
+      "owner": "theme:husky-storefront",
+      "provider": null
+    },
+    {
+      "id": "page",
+      "label": "Pages",
+      "singular": "Page",
+      "public": true,
+      "hierarchical": true,
+      "has_archive": false,
+      "rewrite_slug": "",
+      "archive_slug": "",
+      "supports": [
+        "title",
+        "editor",
+        "thumbnail",
+        "author",
+        "page-attributes",
+        "revisions",
+        "comments",
+        "custom-fields"
+      ],
+      "taxonomies": [],
+      "menu_icon": "dashicons-admin-page",
+      "menu_position": 20,
+      "show_in_menu": true,
+      "owner": "core",
+      "provider": null
+    },
+    {
+      "id": "post",
+      "label": "Posts",
+      "singular": "Post",
+      "public": true,
+      "hierarchical": false,
+      "has_archive": false,
+      "rewrite_slug": "",
+      "archive_slug": "",
+      "supports": [
+        "title",
+        "editor",
+        "excerpt",
+        "thumbnail",
+        "author",
+        "revisions",
+        "comments",
+        "custom-fields"
+      ],
+      "taxonomies": [
+        "category",
+        "post_tag"
+      ],
+      "menu_icon": "dashicons-admin-post",
+      "menu_position": 5,
+      "show_in_menu": true,
+      "owner": "core",
+      "provider": null
+    },
+    {
+      "id": "product",
+      "label": "Products",
+      "singular": "Product",
+      "public": true,
+      "hierarchical": false,
+      "has_archive": true,
+      "rewrite_slug": "product",
+      "archive_slug": "shop",
+      "supports": [
+        "title",
+        "editor",
+        "excerpt",
+        "thumbnail",
+        "revisions",
+        "comments",
+        "custom-fields"
+      ],
+      "taxonomies": [
+        "product_cat",
+        "product_tag",
+        "product_brand",
+        "product_shipping_class",
+        "locations",
+        "pa_collection",
+        "pa_color",
+        "pa_season",
+        "pa_size",
+        "pa_tissue_density_range"
+      ],
+      "menu_icon": "dashicons-archive",
+      "menu_position": 26,
+      "show_in_menu": true,
+      "owner": "shop",
+      "provider": null
+    },
+    {
+      "id": "product_variation",
+      "label": "Variations",
+      "singular": "Variation",
+      "public": false,
+      "hierarchical": false,
+      "has_archive": false,
+      "rewrite_slug": "product_variation",
+      "archive_slug": "product_variation",
+      "supports": [
+        "title"
+      ],
+      "taxonomies": [
+        "pa_collection",
+        "pa_color",
+        "pa_season",
+        "pa_size",
+        "pa_tissue_density_range"
+      ],
+      "menu_icon": "dashicons-admin-post",
+      "menu_position": 25,
+      "show_in_menu": false,
+      "owner": "shop",
+      "provider": null
+    },
+    {
+      "id": "shop_coupon",
+      "label": "Coupons",
+      "singular": "Coupon",
+      "public": false,
+      "hierarchical": false,
+      "has_archive": false,
+      "rewrite_slug": "shop_coupon",
+      "archive_slug": "shop_coupon",
+      "supports": [
+        "title",
+        "excerpt"
+      ],
+      "taxonomies": [],
+      "menu_icon": "dashicons-tickets-alt",
+      "menu_position": 28,
+      "show_in_menu": true,
+      "owner": "shop",
+      "provider": null
+    },
+    {
+      "id": "shop_order",
+      "label": "Orders",
+      "singular": "Order",
+      "public": false,
+      "hierarchical": false,
+      "has_archive": false,
+      "rewrite_slug": "shop_order",
+      "archive_slug": "shop_order",
+      "supports": [
+        "title"
+      ],
+      "taxonomies": [],
+      "menu_icon": "dashicons-cart",
+      "menu_position": 27,
+      "show_in_menu": false,
+      "owner": "shop",
+      "provider": null
+    }
+  ],
+  "taxonomies": [
+    {
+      "id": "category",
+      "label": "Categories",
+      "singular": "Category",
+      "hierarchical": true,
+      "object_types": [
+        "post",
+        "news"
+      ],
+      "rewrite_slug": "category",
+      "public": true,
+      "show_admin_column": true,
+      "owner": "core"
+    },
+    {
+      "id": "locations",
+      "label": "Locations",
+      "singular": "Location",
+      "hierarchical": true,
+      "object_types": [
+        "product"
+      ],
+      "rewrite_slug": "locations",
+      "public": true,
+      "show_admin_column": false,
+      "owner": "site"
+    },
+    {
+      "id": "pa_collection",
+      "label": "Collection",
+      "singular": "Collection",
+      "hierarchical": false,
+      "object_types": [
+        "product",
+        "product_variation"
+      ],
+      "rewrite_slug": "pa-collection",
+      "public": true,
+      "show_admin_column": false,
+      "owner": "shop"
+    },
+    {
+      "id": "pa_color",
+      "label": "Color",
+      "singular": "Color",
+      "hierarchical": false,
+      "object_types": [
+        "product",
+        "product_variation"
+      ],
+      "rewrite_slug": "pa-color",
+      "public": true,
+      "show_admin_column": false,
+      "owner": "shop"
+    },
+    {
+      "id": "pa_season",
+      "label": "Season",
+      "singular": "Season",
+      "hierarchical": false,
+      "object_types": [
+        "product",
+        "product_variation"
+      ],
+      "rewrite_slug": "pa-season",
+      "public": true,
+      "show_admin_column": false,
+      "owner": "shop"
+    },
+    {
+      "id": "pa_size",
+      "label": "Size",
+      "singular": "Size",
+      "hierarchical": false,
+      "object_types": [
+        "product",
+        "product_variation"
+      ],
+      "rewrite_slug": "pa-size",
+      "public": true,
+      "show_admin_column": false,
+      "owner": "shop"
+    },
+    {
+      "id": "pa_tissue_density_range",
+      "label": "Tissue density range",
+      "singular": "Tissue density range",
+      "hierarchical": false,
+      "object_types": [
+        "product",
+        "product_variation"
+      ],
+      "rewrite_slug": "pa-tissue-density-range",
+      "public": true,
+      "show_admin_column": false,
+      "owner": "shop"
+    },
+    {
+      "id": "post_tag",
+      "label": "Tags",
+      "singular": "Tag",
+      "hierarchical": false,
+      "object_types": [
+        "post",
+        "news"
+      ],
+      "rewrite_slug": "tag",
+      "public": true,
+      "show_admin_column": true,
+      "owner": "core"
+    },
+    {
+      "id": "product_brand",
+      "label": "Brands",
+      "singular": "Brand",
+      "hierarchical": true,
+      "object_types": [
+        "product"
+      ],
+      "rewrite_slug": "brand",
+      "public": true,
+      "show_admin_column": true,
+      "owner": "shop"
+    },
+    {
+      "id": "product_cat",
+      "label": "Categories",
+      "singular": "Category",
+      "hierarchical": true,
+      "object_types": [
+        "product"
+      ],
+      "rewrite_slug": "product-category",
+      "public": true,
+      "show_admin_column": true,
+      "owner": "shop"
+    },
+    {
+      "id": "product_shipping_class",
+      "label": "Shipping classes",
+      "singular": "Shipping class",
+      "hierarchical": false,
+      "object_types": [
+        "product"
+      ],
+      "rewrite_slug": "shipping-class",
+      "public": false,
+      "show_admin_column": false,
+      "owner": "shop"
+    },
+    {
+      "id": "product_tag",
+      "label": "Tags",
+      "singular": "Tag",
+      "hierarchical": false,
+      "object_types": [
+        "product"
+      ],
+      "rewrite_slug": "product-tag",
+      "public": true,
+      "show_admin_column": true,
+      "owner": "shop"
+    }
+  ],
+  "meta_fields": [
+    {
+      "object": "attachment",
+      "key": "alt",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "attachment",
+      "key": "attached_file",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "attachment",
+      "key": "attachment_metadata",
+      "type": "json",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "comment",
+      "key": "rating",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": "Rating (1-5) of a product review",
+      "multiple": false
+    },
+    {
+      "object": "comment",
+      "key": "verified",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Review by a verified owner",
+      "multiple": false
+    },
+    {
+      "object": "customer_order",
+      "key": "owner_id",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": "Customer user",
+      "multiple": false
+    },
+    {
+      "object": "customer_order",
+      "key": "product_id",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Product",
+      "multiple": false
+    },
+    {
+      "object": "customer_order",
+      "key": "qty",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Quantity",
+      "multiple": false
+    },
+    {
+      "object": "customer_order",
+      "key": "total",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Total",
+      "multiple": false
+    },
+    {
+      "object": "news",
+      "key": "breaking",
+      "type": "bool",
+      "indexed": true,
+      "translatable": false,
+      "label": "Breaking news",
+      "multiple": false
+    },
+    {
+      "object": "news",
+      "key": "source_url",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Source URL",
+      "multiple": false
+    },
+    {
+      "object": "post",
+      "key": "seo_canonical",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "post",
+      "key": "seo_description",
+      "type": "string",
+      "indexed": false,
+      "translatable": true,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "post",
+      "key": "seo_noindex",
+      "type": "bool",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "post",
+      "key": "seo_og_image",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "post",
+      "key": "seo_title",
+      "type": "string",
+      "indexed": false,
+      "translatable": true,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "post",
+      "key": "thumbnail_id",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "active_price",
+      "type": "money",
+      "indexed": true,
+      "translatable": false,
+      "label": "Active price (computed)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "attributes",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Attributes [{taxonomy|name, values, visible, variation}]",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "average_rating",
+      "type": "decimal",
+      "indexed": true,
+      "translatable": false,
+      "label": "Average rating",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "backorders",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Backorders (no, notify, yes)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "button_text",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Button text (external products)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "catalog_visibility",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Catalog visibility (visible, catalog, search, hidden)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "children",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Products of a grouped product (ids)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "cross_sell_ids",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Cross-sells (product ids)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "default_attributes",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Default form values of a variable product {pa_color: \"red\"}",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "download_expiry",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Download expiry in days (empty = never)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "download_limit",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Download limit (empty = unlimited)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "downloadable",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Downloadable",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "downloads",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Downloadable files [{id, name, media_id}]",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "featured",
+      "type": "bool",
+      "indexed": true,
+      "translatable": false,
+      "label": "Featured",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "fixed_prices",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Fixed prices per currency: {\"UAH\": {\"regular\": {\"amount\": \"1299\", \"currency\": \"UAH\"}, \"sale\": {...}}}",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "gallery",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Gallery (media ids)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "height",
+      "type": "decimal",
+      "indexed": false,
+      "translatable": false,
+      "label": "Height",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "length",
+      "type": "decimal",
+      "indexed": false,
+      "translatable": false,
+      "label": "Length",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "manage_stock",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Manage stock",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "max_price",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Highest price of the variations / children",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "min_price",
+      "type": "money",
+      "indexed": true,
+      "translatable": false,
+      "label": "Lowest price of the variations / children",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "on_sale",
+      "type": "bool",
+      "indexed": true,
+      "translatable": false,
+      "label": "On sale (computed)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "price",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Regular price",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "price_range_ids",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Ids of the cheapest and the dearest part (range display)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "product_type",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Product type (simple, external, variable, grouped)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "product_url",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Product URL (external products)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "review_count",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Review count",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "reviews_allowed",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Allow reviews",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "sale_from",
+      "type": "datetime",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sale from",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "sale_price",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sale price",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "sale_to",
+      "type": "datetime",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sale to",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "sku",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "SKU",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "sold_individually",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sold individually (one per order)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "stock",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": "Stock quantity",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "stock_status",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Stock status (instock, outofstock, onbackorder)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "tax_class",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Tax class (empty = standard, reduced-rate, zero-rate)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "tax_status",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Tax status (taxable, shipping, none)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "total_sales",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": "Total sales",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "upsell_ids",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Upsells (product ids)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "virtual",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Virtual (no shipping)",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "weight",
+      "type": "decimal",
+      "indexed": true,
+      "translatable": false,
+      "label": "Weight",
+      "multiple": false
+    },
+    {
+      "object": "product",
+      "key": "width",
+      "type": "decimal",
+      "indexed": false,
+      "translatable": false,
+      "label": "Width",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "active_price",
+      "type": "money",
+      "indexed": true,
+      "translatable": false,
+      "label": "Active price (computed)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "backorders",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Backorders (no, notify, yes)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "download_expiry",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Download expiry in days (empty = never)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "download_limit",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Download limit (empty = unlimited)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "downloadable",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Downloadable",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "downloads",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Downloadable files [{id, name, media_id}]",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "fixed_prices",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Fixed prices per currency",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "height",
+      "type": "decimal",
+      "indexed": false,
+      "translatable": false,
+      "label": "Height",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "length",
+      "type": "decimal",
+      "indexed": false,
+      "translatable": false,
+      "label": "Length",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "manage_stock",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Manage stock",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "on_sale",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "On sale (computed)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "price",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Regular price",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "sale_from",
+      "type": "datetime",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sale from",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "sale_price",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sale price",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "sale_to",
+      "type": "datetime",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sale to",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "sku",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "SKU",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "stock",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Stock quantity",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "stock_status",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Stock status (instock, outofstock, onbackorder)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "tax_class",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Tax class (parent = as the product)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "variation_attributes",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Variation attributes",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "variation_description",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Variation description",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "virtual",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Virtual (no shipping)",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "weight",
+      "type": "decimal",
+      "indexed": false,
+      "translatable": false,
+      "label": "Weight",
+      "multiple": false
+    },
+    {
+      "object": "product_variation",
+      "key": "width",
+      "type": "decimal",
+      "indexed": false,
+      "translatable": false,
+      "label": "Width",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "amount",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Coupon amount (percent or base-currency amount)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "date_expires",
+      "type": "datetime",
+      "indexed": true,
+      "translatable": false,
+      "label": "Coupon expiry date",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "discount_type",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Discount type (percent, fixed_cart, fixed_product)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "email_restrictions",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Allowed emails (*@domain wildcards)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "exclude_sale_items",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Exclude sale items",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "excluded_product_categories",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Exclude categories (term ids)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "excluded_product_ids",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Exclude products (ids)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "free_shipping",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Allow free shipping",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "individual_use",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Individual use only",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "limit_usage_to_x_items",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Limit usage to X items",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "maximum_amount",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Maximum spend (base currency)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "minimum_amount",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Minimum spend (base currency)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "product_categories",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Product categories (term ids)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "product_ids",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Products (ids)",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "usage_count",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": "Usage count",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "usage_limit",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Usage limit per coupon",
+      "multiple": false
+    },
+    {
+      "object": "shop_coupon",
+      "key": "usage_limit_per_user",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Usage limit per user",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "anonymized",
+      "type": "bool",
+      "indexed": true,
+      "translatable": false,
+      "label": "Personal data removed",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "base_currency",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Base currency at checkout",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "billing",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Billing address",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "billing_email",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Billing email",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "billing_name",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Billing name",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "cart_tax",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "cart tax",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "created_via",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Created via (checkout, admin, mcp, telegram)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "currency",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Order currency",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_comments",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Customer comments",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_id",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": "Customer (user id, 0 = guest)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_name",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Customer name",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_note",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Customer note",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_phone",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Customer phone",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "date_completed",
+      "type": "datetime",
+      "indexed": true,
+      "translatable": false,
+      "label": "Date completed",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "date_paid",
+      "type": "datetime",
+      "indexed": true,
+      "translatable": false,
+      "label": "Date paid",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "discount_total",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Discount total",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "download_permissions_granted",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Download permissions granted (flag)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "new_order_email_sent",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "New order email sent (flag)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "order_items",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Items",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "order_key",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Order key (bso_…, secret)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "order_status",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Order status",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "order_total",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Total",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "payment_method",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Payment method id",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "payment_method_title",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Payment method",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "prices_include_tax",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Prices include tax (snapshot)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "recorded_coupon_usage",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Coupon usage recorded (flag)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "recorded_sales",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Sales recorded (flag)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "refunded_total",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Refunded total",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Shipping address",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping_address",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Shipping address",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping_tax",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "shipping tax",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping_total",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Shipping total",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "stock_reduced",
+      "type": "bool",
+      "indexed": false,
+      "translatable": false,
+      "label": "Stock reduced (flag)",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "subtotal",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "Subtotal",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "telegram_chat_id",
+      "type": "int",
+      "indexed": true,
+      "translatable": false,
+      "label": "Telegram chat",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "total_tax",
+      "type": "money",
+      "indexed": false,
+      "translatable": false,
+      "label": "total tax",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "transaction_id",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": "Transaction id",
+      "multiple": false
+    },
+    {
+      "object": "shop_order",
+      "key": "visitor",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Visitor session that placed the order",
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "pf_color",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Filter color (#rrggbb)",
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "pf_image",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Filter image (media id)",
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "pf_image_url",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": "Filter image URL (a path on this site, e.g. a theme asset)",
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "pf_order",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": "Filter order (orderby custom)",
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "seo_canonical",
+      "type": "string",
+      "indexed": false,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "seo_description",
+      "type": "string",
+      "indexed": false,
+      "translatable": true,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "seo_noindex",
+      "type": "bool",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "seo_og_image",
+      "type": "int",
+      "indexed": false,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "term",
+      "key": "seo_title",
+      "type": "string",
+      "indexed": false,
+      "translatable": true,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "user",
+      "key": "billing",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Billing address (shop)",
+      "multiple": false
+    },
+    {
+      "object": "user",
+      "key": "description",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "user",
+      "key": "first_name",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "user",
+      "key": "last_name",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "user",
+      "key": "nickname",
+      "type": "string",
+      "indexed": true,
+      "translatable": false,
+      "label": null,
+      "multiple": false
+    },
+    {
+      "object": "user",
+      "key": "shipping",
+      "type": "json",
+      "indexed": false,
+      "translatable": false,
+      "label": "Shipping address (shop)",
+      "multiple": false
+    }
+  ],
+  "template_functions": [
+    {
+      "name": "query",
+      "owner": "core"
+    },
+    {
+      "name": "post",
+      "owner": "core"
+    },
+    {
+      "name": "term",
+      "owner": "core"
+    },
+    {
+      "name": "terms",
+      "owner": "core"
+    },
+    {
+      "name": "menu",
+      "owner": "core"
+    },
+    {
+      "name": "widgets",
+      "owner": "core"
+    },
+    {
+      "name": "option",
+      "owner": "core"
+    },
+    {
+      "name": "meta",
+      "owner": "core"
+    },
+    {
+      "name": "t",
+      "owner": "core"
+    },
+    {
+      "name": "money",
+      "owner": "core"
+    },
+    {
+      "name": "price",
+      "owner": "core"
+    },
+    {
+      "name": "url",
+      "owner": "core"
+    },
+    {
+      "name": "asset",
+      "owner": "core"
+    },
+    {
+      "name": "user",
+      "owner": "core"
+    },
+    {
+      "name": "site",
+      "owner": "core"
+    },
+    {
+      "name": "pagination",
+      "owner": "core"
+    },
+    {
+      "name": "body_class",
+      "owner": "core"
+    },
+    {
+      "name": "head",
+      "owner": "core"
+    },
+    {
+      "name": "footer",
+      "owner": "core"
+    },
+    {
+      "name": "footer_scripts",
+      "owner": "core"
+    },
+    {
+      "name": "breadcrumbs",
+      "owner": "core"
+    },
+    {
+      "name": "breadcrumb_items",
+      "owner": "core"
+    },
+    {
+      "name": "thumbnail",
+      "owner": "core"
+    },
+    {
+      "name": "date",
+      "owner": "core"
+    },
+    {
+      "name": "shortcode",
+      "owner": "core"
+    },
+    {
+      "name": "add_to_cart",
+      "owner": "shop"
+    },
+    {
+      "name": "add_to_cart_state",
+      "owner": "shop"
+    },
+    {
+      "name": "cart_count",
+      "owner": "shop"
+    },
+    {
+      "name": "grouped_children",
+      "owner": "shop"
+    },
+    {
+      "name": "price_html",
+      "owner": "shop"
+    },
+    {
+      "name": "product_attributes",
+      "owner": "shop"
+    },
+    {
+      "name": "product_gallery",
+      "owner": "shop"
+    },
+    {
+      "name": "rating_html",
+      "owner": "shop"
+    },
+    {
+      "name": "related_products",
+      "owner": "shop"
+    },
+    {
+      "name": "shop_notices",
+      "owner": "shop"
+    },
+    {
+      "name": "shop_orderby",
+      "owner": "shop"
+    },
+    {
+      "name": "shop_url",
+      "owner": "shop"
+    },
+    {
+      "name": "upsell_products",
+      "owner": "shop"
+    },
+    {
+      "name": "variations",
+      "owner": "shop"
+    },
+    {
+      "name": "currencies",
+      "owner": "currency-switcher"
+    },
+    {
+      "name": "currency_switcher",
+      "owner": "currency-switcher"
+    },
+    {
+      "name": "product_filter",
+      "owner": "product-filter"
+    }
+  ],
+  "shortcodes": [
+    {
+      "name": "products",
+      "plugin": "shop",
+      "description": "A grid of products: [products limit=\"4\" columns=\"4\" category=\"slug\" orderby=\"popularity\" on_sale=\"1\" featured=\"1\" ids=\"1,2\"]",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 48,
+            "default": 4
+          },
+          "columns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6,
+            "default": 4
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "ids": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "orderby": {
+            "type": "string",
+            "enum": [
+              "menu_order",
+              "popularity",
+              "rating",
+              "date",
+              "price",
+              "price-desc",
+              "rand"
+            ],
+            "default": "menu_order"
+          },
+          "on_sale": {
+            "type": "boolean"
+          },
+          "featured": {
+            "type": "boolean"
+          }
+        }
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    },
+    {
+      "name": "shop_cart",
+      "plugin": "shop",
+      "description": "The cart page: lines, quantities, totals, proceed to checkout.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    },
+    {
+      "name": "woocommerce_cart",
+      "plugin": "shop",
+      "description": "Alias of [shop_cart] for pages imported from WooCommerce.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    },
+    {
+      "name": "shop_checkout",
+      "plugin": "shop",
+      "description": "The checkout page: billing details, order review, payment methods, place order; also the order-received page (?order-received=ID&key=).",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    },
+    {
+      "name": "woocommerce_checkout",
+      "plugin": "shop",
+      "description": "Alias of [shop_checkout] for pages imported from WooCommerce.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    },
+    {
+      "name": "shop_my_account",
+      "plugin": "shop",
+      "description": "My Account: login, dashboard, orders, view order, addresses, account details (?view=…).",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    },
+    {
+      "name": "woocommerce_my_account",
+      "plugin": "shop",
+      "description": "Alias of [shop_my_account] for pages imported from WooCommerce.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    },
+    {
+      "name": "currency_switcher",
+      "plugin": "currency-switcher",
+      "description": "The currency switcher: [currency_switcher view=\"dropdown|links|flags\"]",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "dropdown",
+              "links",
+              "flags"
+            ]
+          },
+          "flags": {
+            "type": "boolean"
+          }
+        }
+      },
+      "content": false,
+      "output": "html",
+      "capability": null
+    },
+    {
+      "name": "current_currency",
+      "plugin": "currency-switcher",
+      "description": "The visitor's currency: [current_currency format=\"{flag} {code}\"] ({flag} {code} {symbol} {description})",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "content": false,
+      "output": "text",
+      "capability": null
+    },
+    {
+      "name": "product_filter",
+      "plugin": "product-filter",
+      "description": "A product filter form: [product_filter id=\"1\"] (build it in Products > Filters). Shown on archives of its content type.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "autosubmit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "content": false,
+      "output": "form",
+      "capability": null
+    }
+  ],
+  "mcp_tools": [
+    {
+      "name": "system.get",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Read system.json: composition, order, settings of the site. Start here.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "system.constitution",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Read CONSTITUTION.md: laws and concepts of WP Rust.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "system.status",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Core version, uptime, plugins, theme, providers, pending updates.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "skills.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "List skills (instructions for agents) from the skills folder.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "skills.get",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Read one SKILL.md.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "logs.read",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Read the system log.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "security.journal",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Read the security journal.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "mcp.journal",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_mcp",
+      "plugin": null,
+      "description": "Read the MCP journal: who, what, when.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "content.find",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": null,
+      "description": "Query posts of any content type (query engine spec: type, status, search, meta, tax, order, limit, page, facets).",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "content.get",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": null,
+      "description": "Get one post with meta and terms.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "lang": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "content.create",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": null,
+      "description": "Create a post: {type, title, content, excerpt, status, slug, date, meta:{}, terms:{taxonomy:[...]}, lang}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "content.update",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": null,
+      "description": "Update a post: {id, ...fields like content.create}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "content.delete",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "delete_posts",
+      "plugin": null,
+      "description": "Move a post to the trash, or delete it for good with force=true.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "force": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "taxonomy.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "List terms of a taxonomy.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "taxonomy": {
+            "type": "string"
+          },
+          "search": {
+            "type": "string"
+          },
+          "hide_empty": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "taxonomy"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "taxonomy.save",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "manage_categories",
+      "plugin": null,
+      "description": "Create or update a term: {taxonomy, id?, name, slug?, parent?, description?, meta?: {declared term field: value | null}}.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "taxonomy": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "slug": {
+            "type": "string"
+          },
+          "parent": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "taxonomy",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "taxonomy.delete",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "manage_categories",
+      "plugin": null,
+      "description": "Delete a term.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "comments.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": null,
+      "description": "List comments (newest first): {post_id?, status?: all|approved|hold|spam|trash, type?: comment|review, search?, page?, per_page?}. 'hold' = awaiting moderation.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "post_id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "all",
+              "approved",
+              "hold",
+              "spam",
+              "trash"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "search": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "comments.moderate",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "moderate_comments",
+      "plugin": null,
+      "description": "Moderate a comment: {id, action: approve|unapprove|spam|unspam|trash|untrash|delete}. delete is permanent.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "unapprove",
+              "spam",
+              "unspam",
+              "trash",
+              "untrash",
+              "delete"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "comments.reply",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "moderate_comments",
+      "plugin": null,
+      "description": "Reply to a comment (or comment a post) as the acting user: {post_id, parent_id?, content}. Published at once.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "post_id": {
+            "type": "integer"
+          },
+          "parent_id": {
+            "type": "integer"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65525
+          }
+        },
+        "required": [
+          "post_id",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "comments.update",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "moderate_comments",
+      "plugin": null,
+      "description": "Edit a comment: {id, content?, author?, author_email?, author_url?}.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 65525
+          },
+          "author": {
+            "type": "string",
+            "maxLength": 245
+          },
+          "author_email": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "author_url": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "content_types.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "All content types (core, theme, plugins, site) with supports, taxonomies, URL slug and owner. Types with owner 'site' can be changed.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "content_types.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Create or change a site content type (stored in system.json, applied by a graceful restart in a few seconds): {id, label, singular?, public?, hierarchical?, has_archive?, rewrite_slug?, supports?: [title, editor, excerpt, thumbnail, author, revisions, comments, custom-fields, page-attributes], taxonomies?: [...], menu_icon?: dashicons-*, menu_position?, is_new}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "content_types.delete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Delete a site content type from system.json (its posts stay in the database).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "taxonomies.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "All taxonomies with their content types, URL slug, owner and term count. Taxonomies with owner 'site' can be changed. (Terms: taxonomy.list.)",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "taxonomies.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Create or change a site taxonomy (system.json, graceful restart): {id, label, singular?, hierarchical?, object_types: [content type ids], rewrite_slug?, public?, show_admin_column?, is_new}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "taxonomies.delete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Delete a site taxonomy from system.json; delete_terms=true also deletes its terms.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "delete_terms": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "media.upload",
+      "scope": "executor",
+      "readonly": false,
+      "capability": "upload_files",
+      "plugin": null,
+      "description": "Upload a file: {filename, data_base64, alt} (rules of system.json media apply; alt is required).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "data_base64": {
+            "type": "string",
+            "maxLength": 40000000
+          },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 250
+          },
+          "parent": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filename",
+          "data_base64",
+          "alt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "media.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "upload_files",
+      "plugin": null,
+      "description": "List media library items.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "settings.get",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Read a settings group (general, reading, media, permalinks, or a plugin group). Secrets are hidden.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "settings.set",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Change a declared setting: {group, key, value}.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "value": {}
+        },
+        "required": [
+          "group",
+          "key",
+          "value"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "users.list",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "list_users",
+      "plugin": null,
+      "description": "List users.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "search": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "users.create",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "create_users",
+      "plugin": null,
+      "description": "Create a user: {login, email, role, password?}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "users.update",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_users",
+      "plugin": null,
+      "description": "Update a user: {id, email?, role?, display_name?, password?}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "users.delete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "delete_users",
+      "plugin": null,
+      "description": "Delete a user: {id, reassign?}.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "reassign": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plugins.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Plugins in system.json with order, version, roles; plugins available in plugins/.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plugins.enable",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "activate_plugins",
+      "plugin": null,
+      "description": "Enable a plugin in system.json (after its tests pass). Requires a rebuild.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "order": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plugins.disable",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "activate_plugins",
+      "plugin": null,
+      "description": "Disable a plugin in system.json. Requires a rebuild.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "plugins.build",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "update_plugins",
+      "plugin": null,
+      "description": "Run `wprust build` (checks, tests, compile, build.lock, migrations).",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "themes.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Installed themes and the active one.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "themes.activate",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "switch_themes",
+      "plugin": null,
+      "description": "Activate a theme in system.json. Requires a rebuild when the theme has a Rust part.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "keys.issue",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_mcp",
+      "plugin": null,
+      "description": "Issue a temporary executor key: {profile, ttl_hours, label}. The key is shown once.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string"
+          },
+          "ttl_hours": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "profile",
+          "ttl_hours"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "keys.list",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_mcp",
+      "plugin": null,
+      "description": "List MCP keys (never the keys themselves).",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "keys.revoke",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_mcp",
+      "plugin": null,
+      "description": "Revoke an executor key.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "channels.list",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_mcp",
+      "plugin": null,
+      "description": "Public channels and whether they are open.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "channels.open",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_mcp",
+      "plugin": null,
+      "description": "Open a public channel.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "channels.close",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_mcp",
+      "plugin": null,
+      "description": "Close a public channel.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shortcodes.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "All registered shortcodes with their attribute schemas.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cron.list",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_scheduler",
+      "plugin": null,
+      "description": "Scheduler jobs, next and last runs.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cron.run",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_scheduler",
+      "plugin": null,
+      "description": "Run a scheduler job now.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "job": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "currencies.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Currencies, base currency, rates and display settings.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "currencies.set",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_currencies",
+      "plugin": null,
+      "description": "Add or change a currency: {code, rate?, symbol?, position?, decimals?, auto_update?}. Adding writes system.json.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "knowledge.get",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "read",
+      "plugin": null,
+      "description": "Read the knowledge library of this site (knowledge/): file = README.md, roles.md, hooks.md, content.md, templates.md, mcp.md, rest.md, routes.md, users.md, plugins.md or knowledge.json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^[a-z]+\\.(md|json)$"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "redirects.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "List redirects (source, target, code, hits).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "redirects.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Create or change a redirect: {source: /old/, target: /new/ or URL, code: 301|302|307|308|410}.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "maxLength": 191
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "code": {
+            "type": "integer"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "redirects.delete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Delete a redirect by id.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "seo.not_found",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "The 404 journal with redirect suggestions.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "seo.audit",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Crawl the site and report SEO problems (titles, descriptions, H1, alt, image sizes, broken links, redirect chains, sitemap). Run after theme changes, mass edits and implementations.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "max_pages": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2000
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "maintenance.set",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Maintenance mode on/off (the front answers 503 with Retry-After).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          },
+          "retry_after": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "on"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshots.create",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Take a database snapshot before a data-changing action.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 60
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshots.list",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "List database snapshots.",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "snapshots.restore",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Restore a database snapshot (rolls data back).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remote.status",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "The remote instance this home instance manages (URL, roles, versions, connection).",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "remote.call",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": null,
+      "description": "Call a tool of the remote instance through its management API: {tool, arguments}.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "tool"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "shipping.zones",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Shipping zones in order with their regions and method instances (settings included).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "shipping.save_zone",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Create or update a zone: {id? (0 = rest of the world), name, sort?, regions: \"UA, PL, UA:30, EU, 650*, 65000...65999\", methods?: [{instance_id?, method_id: flat_rate|free_shipping|local_pickup, enabled?, settings: {title, cost: \"10 + [qty] * 2\", class_costs: {slug: formula}, no_class_cost, calc_type: class|order, requires: \"\"|coupon|min_amount|either|both, min_amount}}]}. Formulas with unknown tokens are refused (422); amounts in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "tax.rates",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Tax classes and every tax rate (country, state, postcodes, cities, rate %, name, priority, compound, shipping, class).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "orders.payment_complete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Marks an order paid (date paid, transaction id): processing, or completed when every line is virtual and downloadable; grants the downloads. {id, transaction_id?}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "transaction_id": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "reports.sales",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Sales of a period: {from: \"YYYY-MM-DD\", to: \"YYYY-MM-DD\"} → orders, items, gross / net / refunds / coupons / shipping / taxes per currency, top products.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "products.export_csv",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "The products as CSV (WooCommerce columns: ID, Type, SKU, Name, Published, Short description, Description, Regular price, Sale price, Categories, Tags, In stock?, Stock, Weight, Length, Width, Height).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "products.import_csv",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Imports a product CSV with the export columns: rows with an existing ID or SKU update that product, the others create products. {csv}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "csv"
+        ],
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 5000000
+          }
+        }
+      }
+    },
+    {
+      "name": "shop.personal_data_export",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Personal data the shop keeps for an email address: orders with billing data and items, saved addresses, downloads. {email}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "shop.personal_data_erase",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Erase request for an email address: orders anonymised and downloads removed as the shop_accounts settings allow. {email}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "tax.save_rates",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Replaces the rates of a tax class: {class: \"\" (standard) | \"reduced-rate\" | \"zero-rate\", rates: [{country, state?, postcodes?: [\"650*\"], cities?, rate: \"20\", name, priority?, compound?, shipping?}]}. All rows are validated first.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class",
+          "rates"
+        ],
+        "properties": {
+          "class": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "rates": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "shipping.delete_zone",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Deletes a zone and its methods: {id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "coupons.list",
+      "scope": "admin",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "All coupons with type, amount, usage and expiry.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "coupons.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Create or update a coupon by code (unique, case-insensitive): {id?, code, discount_type: percent|fixed_cart|fixed_product, amount, date_expires?, individual_use?, exclude_sale_items?, free_shipping?, minimum_amount?, maximum_amount?, product_ids?, excluded_product_ids?, product_categories?, excluded_product_categories?, email_restrictions?: [\"*@example.com\"], usage_limit?, usage_limit_per_user?, limit_usage_to_x_items?, description?, status?}. Amounts in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "coupons.delete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Deletes a coupon: {id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.refund",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Manual refund of an order: {id, lines?: [{item_id, qty}], amount? (default: the value of the lines), reason?, restock? (default true)}. The amount may not exceed what is left; a full refund sets the status refunded.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "item_id": {
+                  "type": "integer"
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "amount": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "restock": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.get",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "One order with status, totals, billing, payment method, line items and notes: {id}. Personal data: executor/admin keys only.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.set_status",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Change an order status (pending, processing, on-hold, completed, cancelled, refunded, failed) with its side effects (stock, sales, emails): {id, status, note?}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "on-hold",
+              "completed",
+              "cancelled",
+              "refunded",
+              "failed"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    {
+      "name": "catalog.search",
+      "scope": "public",
+      "readonly": true,
+      "capability": "public",
+      "plugin": "shop",
+      "description": "Search published products by words in the title, description or SKU. At most 20 products with price (display currency of the site) and stock state.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "q"
+        ]
+      }
+    },
+    {
+      "name": "catalog.filter",
+      "scope": "public",
+      "readonly": true,
+      "capability": "public",
+      "plugin": "shop",
+      "description": "Filter products: category/brand/tag (slug), attributes {pa_color: [\"red\"]}, price range (base currency), on sale, in stock, featured, sorting, paging. At most 20 per page.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "brand": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "attributes": {
+            "type": "object",
+            "maxProperties": 10,
+            "additionalProperties": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
+          },
+          "min_price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "on_sale": {
+            "type": "boolean"
+          },
+          "in_stock": {
+            "type": "boolean"
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "orderby": {
+            "type": "string",
+            "enum": [
+              "menu_order",
+              "popularity",
+              "rating",
+              "date",
+              "price",
+              "price-desc"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      }
+    },
+    {
+      "name": "catalog.product",
+      "scope": "public",
+      "readonly": true,
+      "capability": "public",
+      "plugin": "shop",
+      "description": "One published product with its attributes, categories and brands.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "attributes.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Global product attributes (taxonomies pa_*) with their terms.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "attributes.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "shop",
+      "description": "Create or rename a global attribute and add terms: {name (slug, max 28: color), label, terms?: [\"Red\", \"Blue\"]}. A new attribute is applied by a graceful restart (a few seconds).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,27}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "terms": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "name",
+          "label"
+        ]
+      }
+    },
+    {
+      "name": "products.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Create or update a product: {id?, title, slug?, status?, content?, excerpt?, type: simple|external|variable|grouped, price, sale_price?, sale_from?, sale_to?, sku?, stock_status?, manage_stock?, stock?, weight?, length?, width?, height?, featured?, catalog_visibility?, product_url?, button_text?, categories?: [names or slugs], tags?, brands?, attributes?: {pa_color: [\"Red\"]}, image_id?, gallery?: [media ids], upsell_ids?, cross_sell_ids?, menu_order?, variation_attributes?: [pa_color] (attributes used for variations), hidden_attributes?: [pa_size] (kept off the product page, still filterable), default_attributes?: {pa_color: \"red\"}, children?: [ids] (grouped), sold_individually?, virtual?, downloadable?, downloads?: [{id?, name, media_id}], download_limit?, download_expiry? (days), tax_status?, tax_class?}. Prices are in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "reviews.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "moderate_comments",
+      "plugin": "shop",
+      "description": "Add a product review: {product_id, author, email?, content, rating 1-5, created? (Y-m-d H:i:s UTC), status? approved|hold, verified?}. Recounts the product rating.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "product_id": {
+            "type": "integer"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 245
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65525
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "created": {
+            "type": "string",
+            "maxLength": 19
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "hold"
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "product_id",
+          "author",
+          "content",
+          "rating"
+        ]
+      }
+    },
+    {
+      "name": "variations.list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Variations of a variable product with their attributes, prices, SKU and stock: {product_id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "variations.generate",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Creates every missing combination of the attributes used for variations (max 50): {product_id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "variations.save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Create or update a variation: {id? | product_id, attributes?: {pa_color: \"red\", pa_size: \"\"} (\"\" = any), price?, sale_price?, sale_from?, sale_to?, sku?, manage_stock?, stock?, stock_status?, backorders?, weight?, length?, width?, height?, image_id?, variation_description?, status?: publish|private, menu_order?}. Prices in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "variations.delete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "shop",
+      "description": "Deletes a variation: {id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.read",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_others_posts",
+      "plugin": "telegram-shop",
+      "description": "Orders of the shop for a support agent: one order by id, or the latest orders (at most 20), optionally by status.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "currency_switcher.rates_fetch",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_currencies",
+      "plugin": "currency-switcher",
+      "description": "Fetch exchange rates from the sources set per currency (NBU, Privatbank). apply=false is a dry run that only shows old/new rates and the change.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "apply": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "currency_switcher.rate_log",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "manage_currencies",
+      "plugin": "currency-switcher",
+      "description": "Last fetched rates with their status (ok, rejected, failed).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "currency_switcher.fixed_prices_set",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "currency-switcher",
+      "description": "Set or remove a fixed price of a product in a non-base currency: {id, currency, regular: \"1299\" | null, sale?: \"1199\" | null}. null removes.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "regular": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "sale": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          }
+        },
+        "required": [
+          "id",
+          "currency"
+        ]
+      }
+    },
+    {
+      "name": "catalog.currencies",
+      "scope": "public",
+      "readonly": true,
+      "capability": "public",
+      "plugin": "currency-switcher",
+      "description": "Currencies a visitor can choose, with symbol and rate to the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "catalog.prices",
+      "scope": "public",
+      "readonly": true,
+      "capability": "public",
+      "plugin": "currency-switcher",
+      "description": "Prices of products in a currency: {ids: [..] (max 20), currency}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        },
+        "required": [
+          "ids",
+          "currency"
+        ]
+      }
+    },
+    {
+      "name": "catalog.filter_schema",
+      "scope": "public",
+      "readonly": true,
+      "capability": "public",
+      "plugin": "product-filter",
+      "description": "The filters a visitor sees on the shop (form 1 by default): URL params, labels, values with product counts, price range. Use them with catalog.filter (attributes {pa_x: [values]}, category, brand, min_price, max_price, in_stock, on_sale).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "product_filter.forms_list",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "product-filter",
+      "description": "Filter forms with their items and shortcodes.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "product_filter.form_save",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "product-filter",
+      "description": "Create or change a filter form: {id?, name, content_type (product), items: [{key (taxonomy id like pa_color, or price, weight, stock_status...), source: tax|price|meta|stock|sale|featured|search, view: checkbox|radio|select|color|label|range|toggle|text, label?, logic?: or|and|not_in}]}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "content_type": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,40}$"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "tax",
+                    "price",
+                    "meta",
+                    "stock",
+                    "sale",
+                    "featured",
+                    "search",
+                    "author"
+                  ]
+                },
+                "view": {
+                  "type": "string",
+                  "enum": [
+                    "checkbox",
+                    "radio",
+                    "select",
+                    "color",
+                    "label",
+                    "image",
+                    "hierarchy",
+                    "terms_slider",
+                    "range",
+                    "slider",
+                    "toggle",
+                    "text"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "logic": {
+                  "type": "string",
+                  "enum": [
+                    "or",
+                    "and",
+                    "not_in"
+                  ]
+                },
+                "max_shown": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 500
+                },
+                "toggle": {
+                  "type": "string",
+                  "enum": [
+                    "opened",
+                    "closed"
+                  ],
+                  "description": "Collapse button on the title, initial state"
+                },
+                "tooltip": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "placeholder": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "prefix": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "postfix": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "hierarchy": {
+                  "type": "boolean",
+                  "description": "checkbox: a tree of the hierarchical taxonomy"
+                },
+                "show_desc": {
+                  "type": "boolean",
+                  "description": "checkbox: term descriptions"
+                },
+                "inputs": {
+                  "type": "boolean",
+                  "description": "slider: number fields above the slider"
+                },
+                "count": {
+                  "type": "boolean",
+                  "description": "toggle: number of products it leaves"
+                },
+                "step": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "levels": {
+                  "type": "array",
+                  "maxItems": 5,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "description": "hierarchy: names of the drop-down levels"
+                },
+                "orderby": {
+                  "type": "string",
+                  "enum": [
+                    "name",
+                    "id",
+                    "count",
+                    "slug",
+                    "custom"
+                  ],
+                  "description": "tax: order of the values (custom = term field pf_order)"
+                },
+                "hide_empty": {
+                  "type": "boolean",
+                  "description": "tax: hide values without products (default: the form setting)"
+                }
+              },
+              "required": [
+                "key",
+                "source"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "product_filter.form_delete",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "product-filter",
+      "description": "Delete a filter form by id.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "bulk.fields",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "bulk-editor",
+      "description": "Fields of products the bulk editor can change, with their kind and the actions each kind accepts.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "name": "bulk.preview",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "bulk-editor",
+      "description": "Dry run of an operation on the products of a filter: {filter: {search?, category?, brand?, status?, ids?, min_price?, max_price?, on_sale?, stock_status?}, op: {field, action, value?, search?}}. Returns count (pass it as confirm_count to bulk.apply) and a sample of before/after. Writes nothing.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "search": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "brand": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "publish",
+                  "draft",
+                  "private",
+                  "pending"
+                ]
+              },
+              "ids": {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "min_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "on_sale": {
+                "type": "boolean"
+              },
+              "stock_status": {
+                "type": "string",
+                "enum": [
+                  "instock",
+                  "outofstock",
+                  "onbackorder"
+                ]
+              }
+            }
+          },
+          "op": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "set",
+                  "clear",
+                  "append",
+                  "prepend",
+                  "replace",
+                  "increase",
+                  "decrease",
+                  "increase_percent",
+                  "decrease_percent",
+                  "sale_from_regular_percent",
+                  "add",
+                  "remove"
+                ]
+              },
+              "value": {},
+              "search": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "field",
+              "action"
+            ]
+          }
+        },
+        "required": [
+          "filter",
+          "op"
+        ]
+      }
+    },
+    {
+      "name": "bulk.apply",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "bulk-editor",
+      "description": "Apply an operation (same input as bulk.preview) plus confirm_count = the count of the preview. Every change goes to the history; bulk.rollback undoes the batch.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "search": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "brand": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "publish",
+                  "draft",
+                  "private",
+                  "pending"
+                ]
+              },
+              "ids": {
+                "type": "array",
+                "maxItems": 5000,
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "min_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "max_price": {
+                "type": "number",
+                "minimum": 0
+              },
+              "on_sale": {
+                "type": "boolean"
+              },
+              "stock_status": {
+                "type": "string",
+                "enum": [
+                  "instock",
+                  "outofstock",
+                  "onbackorder"
+                ]
+              }
+            }
+          },
+          "op": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "field": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "set",
+                  "clear",
+                  "append",
+                  "prepend",
+                  "replace",
+                  "increase",
+                  "decrease",
+                  "increase_percent",
+                  "decrease_percent",
+                  "sale_from_regular_percent",
+                  "add",
+                  "remove"
+                ]
+              },
+              "value": {},
+              "search": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "required": [
+              "field",
+              "action"
+            ]
+          },
+          "confirm_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "filter",
+          "op",
+          "confirm_count"
+        ]
+      }
+    },
+    {
+      "name": "bulk.rollback",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "edit_posts",
+      "plugin": "bulk-editor",
+      "description": "Undo a batch of changes (puts the old values back).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id"
+        ]
+      }
+    },
+    {
+      "name": "bulk.history",
+      "scope": "executor",
+      "readonly": true,
+      "capability": "edit_posts",
+      "plugin": "bulk-editor",
+      "description": "Last batches of changes: who, when, how many, rolled back or not.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "page_cache.flush",
+      "scope": "admin",
+      "readonly": false,
+      "capability": "manage_options",
+      "plugin": "page-cache",
+      "description": "Removes every cached page (normally not needed: pages expire on any content change).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  ],
+  "rest_routes": [
+    {
+      "plugin": "my-orders",
+      "id": "get",
+      "method": "GET",
+      "path": "/api/my-orders/{id}",
+      "capability": "read",
+      "rate_limit": 60,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "product_id": {
+            "type": "integer"
+          },
+          "qty": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "owner_id": {
+            "type": "integer"
+          }
+        }
+      },
+      "description": "One order of the current customer."
+    },
+    {
+      "plugin": "my-orders",
+      "id": "create",
+      "method": "POST",
+      "path": "/api/my-orders",
+      "capability": "read",
+      "rate_limit": 20,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id",
+          "qty"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "price": {
+            "type": "string",
+            "maxLength": 20
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Places a quick order for one product."
+    },
+    {
+      "plugin": "my-orders",
+      "id": "list",
+      "method": "GET",
+      "path": "/api/my-orders",
+      "capability": "read",
+      "rate_limit": 60,
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orders": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "description": "The latest orders of the current customer."
+    }
+  ],
+  "site_routes": {
+    "core_prefixes": [
+      "/mcp",
+      "/uploads",
+      "/bs-assets",
+      "/theme-assets",
+      "/plugin-assets",
+      "/health",
+      "/feed",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/api"
+    ],
+    "permalink_structure": "/%postname%/",
+    "plugin_routes": [
+      {
+        "plugin": "shop",
+        "id": "cart_add",
+        "method": "POST",
+        "path": "/shop/cart/add",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "cart_update",
+        "method": "POST",
+        "path": "/shop/cart/update",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "cart_undo",
+        "method": "POST",
+        "path": "/shop/cart/undo",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "cart_fragment",
+        "method": "GET",
+        "path": "/shop/cart/fragment",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "checkout_place",
+        "method": "POST",
+        "path": "/shop/checkout",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "order_verify",
+        "method": "POST",
+        "path": "/shop/order/verify-email",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "account_address",
+        "method": "POST",
+        "path": "/shop/account/address",
+        "capability": "read"
+      },
+      {
+        "plugin": "shop",
+        "id": "account_details",
+        "method": "POST",
+        "path": "/shop/account/details",
+        "capability": "read"
+      },
+      {
+        "plugin": "shop",
+        "id": "cart_coupon",
+        "method": "POST",
+        "path": "/shop/cart/coupon",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "cart_shipping",
+        "method": "POST",
+        "path": "/shop/cart/shipping",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "download",
+        "method": "GET",
+        "path": "/shop/download/{token}",
+        "capability": "public"
+      },
+      {
+        "plugin": "shop",
+        "id": "export_products",
+        "method": "GET",
+        "path": "/shop/export/products.csv",
+        "capability": "edit_posts"
+      },
+      {
+        "plugin": "telegram-shop",
+        "id": "webhook",
+        "method": "POST",
+        "path": "/telegram-shop/webhook",
+        "capability": "public"
+      },
+      {
+        "plugin": "bulk-editor",
+        "id": "export",
+        "method": "GET",
+        "path": "/bulk-editor/export.csv",
+        "capability": "edit_posts"
+      }
+    ],
+    "languages": [
+      "en"
+    ]
+  },
+  "user_roles": [
+    {
+      "id": "administrator",
+      "name": "Administrator",
+      "capabilities": [
+        "activate_plugins",
+        "create_users",
+        "delete_others_pages",
+        "delete_others_posts",
+        "delete_pages",
+        "delete_plugins",
+        "delete_posts",
+        "delete_private_pages",
+        "delete_private_posts",
+        "delete_published_pages",
+        "delete_published_posts",
+        "delete_themes",
+        "delete_users",
+        "edit_dashboard",
+        "edit_files",
+        "edit_others_pages",
+        "edit_others_posts",
+        "edit_pages",
+        "edit_plugins",
+        "edit_posts",
+        "edit_private_pages",
+        "edit_private_posts",
+        "edit_published_pages",
+        "edit_published_posts",
+        "edit_theme_options",
+        "edit_themes",
+        "edit_users",
+        "export",
+        "import",
+        "install_plugins",
+        "install_themes",
+        "list_users",
+        "manage_categories",
+        "manage_currencies",
+        "manage_links",
+        "manage_mcp",
+        "manage_options",
+        "manage_scheduler",
+        "moderate_comments",
+        "promote_users",
+        "publish_pages",
+        "publish_posts",
+        "read",
+        "read_private_pages",
+        "read_private_posts",
+        "remove_users",
+        "switch_themes",
+        "unfiltered_html",
+        "unfiltered_upload",
+        "update_core",
+        "update_plugins",
+        "update_themes",
+        "upload_files",
+        "view_site_health_checks"
+      ]
+    },
+    {
+      "id": "author",
+      "name": "Author",
+      "capabilities": [
+        "delete_posts",
+        "delete_published_posts",
+        "edit_posts",
+        "edit_published_posts",
+        "publish_posts",
+        "read",
+        "upload_files"
+      ]
+    },
+    {
+      "id": "contributor",
+      "name": "Contributor",
+      "capabilities": [
+        "delete_posts",
+        "edit_posts",
+        "read"
+      ]
+    },
+    {
+      "id": "customer",
+      "name": "Customer",
+      "capabilities": [
+        "read"
+      ]
+    },
+    {
+      "id": "editor",
+      "name": "Editor",
+      "capabilities": [
+        "delete_others_pages",
+        "delete_others_posts",
+        "delete_pages",
+        "delete_posts",
+        "delete_private_pages",
+        "delete_private_posts",
+        "delete_published_pages",
+        "delete_published_posts",
+        "edit_others_pages",
+        "edit_others_posts",
+        "edit_pages",
+        "edit_posts",
+        "edit_private_pages",
+        "edit_private_posts",
+        "edit_published_pages",
+        "edit_published_posts",
+        "manage_categories",
+        "manage_links",
+        "moderate_comments",
+        "publish_pages",
+        "publish_posts",
+        "read",
+        "read_private_pages",
+        "read_private_posts",
+        "unfiltered_html",
+        "upload_files"
+      ]
+    },
+    {
+      "id": "subscriber",
+      "name": "Subscriber",
+      "capabilities": [
+        "read"
+      ]
+    }
+  ],
+  "plugins": [
+    {
+      "id": "shop",
+      "name": "Shop",
+      "version": "0.1.0",
+      "roles": [
+        "content_type",
+        "taxonomy",
+        "meta_fields",
+        "settings_page",
+        "tables",
+        "routes",
+        "mcp_tools",
+        "template_functions",
+        "shortcode",
+        "cron_job",
+        "admin_page",
+        "hooks",
+        "price_stage"
+      ],
+      "requires": [],
+      "description": "The shop: products (simple, external), categories, tags, brands, global attributes (pa_*), prices with sale schedule, catalog pages, sorting, related and upsell products, public catalog MCP tools. Features of WooCommerce rebuilt for WP Rust (stages 1–10: catalog, reviews, variable and grouped products, cart, checkout, orders, refunds, My Account, coupons, shipping, taxes, downloads, reports, CSV, personal data). Cart, checkout and orders come in the next stages.",
+      "plugin_md": "# shop — catalog, variations, cart, checkout, orders, refunds, My Account, coupons, shipping, taxes, downloads, reports (stages 1–10)\n\nWooCommerce features rebuilt for WP Rust (not a PHP port). Specification and stage plan:\n`tasks/specs/woocommerce-features.md`. This is **stage 1: the catalog**.\n\n## What it registers (plugin.json is the source of truth)\n\n- Content types: `product` (archive `/shop/`, singles `/product/<slug>/` — `archive_slug` + `rewrite_slug`),\n  `product_variation` (declared for stage 3), `shop_order` (admin \"Orders\"; used by telegram-shop until stage 5).\n- Taxonomies: `product_cat` (`/product-category/…`), `product_tag` (`/product-tag/…`), `product_brand` (`/brand/…`)\n  and the **pattern `pa_*`**: one taxonomy per row of the plugin table `attributes` (core feature\n  `taxonomy_patterns`). A new attribute is applied by a graceful restart (`structure.reload`).\n- Typed meta of products: type (simple/external/variable/grouped), regular and sale price (money, base\n  currency), sale schedule, **computed** `active_price` / `on_sale` (kept by the `post_saved` action and the\n  hourly job `scheduled_sales`), SKU, stock, weight and dimensions, featured, catalog visibility, upsells,\n  cross-sells, external URL and button text, attributes, gallery, sales/rating counters.\n- Price pipeline stage `price.base`: a sale outside its schedule is not applied.\n- Filter `query_spec` on the main archive query of products: WooCommerce sorting (`?orderby=` menu_order,\n  popularity, rating, date, price, price-desc), page size from the settings, catalog visibility, hide out of stock.\n- Templates (a theme overrides them with files of the same name): `archive-product.html`,\n  `taxonomy-product_cat|product_tag|product_brand.html`, `single-product.html`, `shop/loop.html`.\n- Template functions: `price_html(product)`, `add_to_cart(product, loop=true)`, `product_attributes(product)`,\n  `product_gallery(product)`, `related_products(product, limit=4)`, `upsell_products(product)`, `shop_orderby()`.\n- Shortcode `[products limit=\"4\" columns=\"4\" category=\"slug\" tag=\"\" ids=\"1,2\" orderby=\"popularity\" on_sale=\"1\" featured=\"1\"]`.\n- MCP: public `catalog.search`, `catalog.filter`, `catalog.product` (closed output schemas, no stock\n  quantities); executor `attributes.list`; admin `attributes.save`, `products.save`.\n- Admin: Products > Attributes (add/edit/delete global attributes, links to their terms), Products > Settings.\n\n## Import of a WooCommerce catalog\n\n`node tools/import-wc-demo.mjs --src http://127.0.0.1:8270 --db husky-demo-db-1` reads the Store API and the\nWordPress database of the source site and writes through the MCP admin tools (idempotent by slug).\nAmounts are kept; the currency is the WP Rust base currency.\n\n## Stage 2 (done): reviews and ratings\n\nReviews are core comments of type `review` with comment meta `rating` (1–5) and `verified`. The front form\n(`shop/reviews.html`) posts to the core `/comment-post`; the filter `comment_pre_save` makes it a review, requires a\nrating (setting) and refuses when reviews are off or only verified owners may review (no orders before stage 5).\nThe action `comment_changed` recounts `average_rating`, `review_count`, `rating_counts` of the product (approved\nreviews only). Stars: template function `rating_html(product)` (CSS classes, no inline styles). Moderation:\nComments screen, filter \"Reviews\". MCP admin `reviews.save` (import). Catalog visibility and hide-out-of-stock\nare applied to the shop, taxonomy archives and search.\n\n## Stage 3 (done): variable and grouped products\n\n- Variations are `product_variation` posts (parent = product) with their own price, sale (and schedule), SKU,\n  stock (managed or status), weight, dimensions, image (`image_id`), description, enabled/disabled\n  (`publish`/`private`). `variation_attributes` = `{pa_color: \"red\", pa_size: \"\"}`, \"\" = any value.\n- `products.save` `hidden_attributes: [\"pa_size\"]` clears the `visible` flag (WooCommerce \"Visible on the product\n  page\" unchecked): the terms stay on the product for filters and archives, the \"Additional information\" tab skips them.\n- Attributes \"used for variations\" are flags in the product's `attributes` list; `default_attributes` preselect\n  the form. Generate all combinations: MCP `variations.generate` or the admin page **Products → Variations**\n  (`plugin?page=shop-variations&product=ID`: axes, defaults, generate, add, edit table, remove). There is no\n  \"Product data\" box with JS yet (core P6), so the variations live on that page.\n- After any save the parent gets `min_price`, `max_price`, `price_range_ids`, `active_price` (= min, for\n  sorting and the filter), `on_sale` and a stock status derived from its variations (in stock if any is).\n  Grouped products (`children` = product ids) do the same from their children.\n- Price display: \"min – max\" range (`wc_format_price_range`); the `price.base` stage gives a parent its min price.\n- Front forms (templates `shop/add-to-cart-{simple,variable,grouped}.html`, overridable by the theme):\n  the variable form carries the variation matrix (`variations(post)`: no stock numbers), `shop.js` matches the\n  choice, shows price, stock, SKU and image, disables options without an available variation; a variation\n  without a price is not purchasable. Loop buttons: \"Select options\" / \"View products\".\n- Forms post to `/shop/cart/add` (stage 4).\n\n## Stage 4 (done): cart\n\n- Core P1: routes declared with `\"visitor\": \"start\"` get a visitor id; the core sets the cookie `bs_visitor`\n  (256-bit random, HttpOnly, SameSite=Lax, a week) only then — catalog views set no cookie. Such routes are\n  checked for same origin (Origin / Referer) instead of a nonce. `page-cache` skips visitors with the cookie.\n- Sessions: table `sessions` (`v:<visitor>` or `u:<user id>`), 48 h for guests, 7 days for users; the first\n  request after login merges the guest cart into the user's cart; cron `cleanup_sessions` every 12 h.\n- Routes: `POST /shop/cart/add` (product_id, variation_id, quantity, attribute_<key>, quantity[<child>] for\n  grouped, `ajax=1` → JSON), `POST /shop/cart/update` (cart[<key>][qty], remove=<key>), `POST /shop/cart/undo`,\n  `GET /shop/cart/fragment` (count). Prices are never read from the request.\n- WooCommerce validation and messages: purchasable, variation attributes, out of stock, stock limit (lines of the\n  same item counted together), sold individually; lines that can no longer be bought leave with a notice.\n- Page: `[shop_cart]` (alias `[woocommerce_cart]`), a *request* shortcode (core: expanded when the page is shown,\n  with the visitor, after the content sanitizer). Header link `cart_count()`, notices `shop_notices()`, archive\n  \"Add to cart\" forms sent by shop.js without a page load, cross-sells on the cart page.\n\n## Stage 5 (done): checkout, orders, offline payments, stock, emails\n\n- Core P2/P3: host `meta.add` (atomic integer change refused below a floor), `table.insert_many` (one\n  transaction), `random.token`.\n- `[shop_checkout]` (alias `[woocommerce_checkout]`): WooCommerce billing fields and messages, order notes, order\n  review, BACS / cheque / COD (settings `shop_gateway_*`), terms checkbox when `terms_page_id` is set.\n- `POST /shop/checkout`: recomputes the cart, takes managed stock atomically (rollback on failure — the last unit\n  goes to exactly one buyer), creates the private `shop_order` post + `order_items` in one batch, key\n  `bso_<24 hex>`; BACS/cheque → on-hold, COD → processing.\n- Status side effects (`orders::set_status`, spec §4.3), idempotent by flags: stock reduce/restore\n  (`stock_reduced`), sales (`recorded_sales`), admin \"New order\" once (`new_order_email_sent`), customer mails\n  (received, completed, cancelled), admin cancelled/failed mails, low / out of stock mails, order notes.\n- Order-received: `/checkout/?order-received=ID&key=KEY` (constant-time key check); after 10 minutes or for\n  another visitor the billing email is asked (`POST /shop/order/verify-email`). Cron `cancel_unpaid` (every\n  5 minutes) cancels unpaid checkout orders older than `hold_stock_minutes`.\n- MCP `orders.get` (executor), `orders.set_status` (admin).\n\n## Stage 6 (done): order admin, refunds, My Account\n\n- **Orders** screen (plugin page `plugin?page=shop-orders`, like WooCommerce HPOS): status views with counts, search\n  (#id, billing name, email), bulk status changes (one change + note per order), edit view (status, billing, items,\n  totals, order actions to resend mails, notes private / to customer), manual refunds per line with restock.\n- Refunds: table `refunds`; the amount may not exceed what is left (422); mails \"partially refunded\" / \"refunded\";\n  a full refund sets `refunded`. MCP `orders.refund`. Action `shop_order_refunded`.\n- `[shop_my_account]` (alias `[woocommerce_my_account]`): login form posting to the core `/customer-login`\n  (staff accounts refused there; the admin address never appears on the site), Dashboard, Orders, view order\n  (another customer's order answers exactly like a missing id), Addresses (user meta `billing` / `shipping`,\n  prefill the checkout), Account details (core `users.update_account`, password change needs the current one),\n  Log out. Sections by `?view=`. The core toolbar is shown to staff only.\n- Not done: the `shop_manager` role and the `edit_shop_orders` capability (the screens use `edit_posts`);\n  order tracking form.\n\n## Stage 7 (done): coupons\n\n- `shop_coupon` posts (title = code, case-insensitive, unique), edited in the typed Fields box or MCP\n  `coupons.save` / `coupons.list` / `coupons.delete`: percent, fixed cart, fixed product; expiry, minimum /\n  maximum spend, products and categories (included / excluded), exclude sale items, allowed emails (`*@domain`),\n  usage limit (total, per user, X items), individual use.\n- Totals (`totals.rs`): percent per line rounded half-down, fixed cart split by line weight with the remainder cents\n  one by one, fixed product × quantity capped at the line, sequential or not (setting). Unit tests with the\n  hand-computed WooCommerce fixtures.\n- `POST /shop/cart/coupon` (apply / remove, 20 per minute per address), WooCommerce messages, coupons checked again\n  on every view; at checkout the buyer checks (email, per-user limit) and the usage is taken atomically (core\n  `meta.add` with a ceiling: usage limit 1 → one order); the order stores coupon lines and `discount_total`;\n  cancelled / failed orders give the uses back.\n\n## Stage 8 (done): shipping\n\n- Zones (table `shipping_zones`, matched in order; regions: countries `UA`, states `UA:30`, continents `EU`,\n  postcodes `650*` / `65000...65999`; a zone with postcodes needs the location and a postcode) and zone 0 for the\n  rest of the world. Method instances (table `shipping_methods`): flat rate (cost formula with `[qty]`, `[cost]`,\n  `[fee percent min_fee max_fee]`, parsed — never eval; unknown tokens refused when saving; class costs per class or\n  per order), free shipping (none / coupon / minimum / either / both, minimum in the base currency converted), local\n  pickup. Shipping classes = taxonomy `product_shipping_class`.\n- Screen **Orders → Shipping** (`plugin?page=shop-shipping`), MCP `shipping.zones` / `save_zone` / `delete_zone`.\n- Cart: shipping row with the rates, the calculator (country, state, postcode), the chosen rate in the session\n  (`POST /shop/cart/shipping`); checkout ships to the billing address, refuses a missing or unavailable method;\n  the order stores a shipping line and `shipping_total`. COD \"enable for shipping methods\". Option \"hide other\n  methods when free shipping is available\". Without any configured method the shop does not ship (as the demo).\n\n## Stage 9 (done): taxes\n\n- Rates (table `tax_rates`) per class (standard, `reduced-rate`, `zero-rate`; setting `shop_tax.classes`): country,\n  state, postcodes (`650*`, ranges), cities, rate %, name, priority, compound, shipping. Matching like\n  WC_Tax::find_rates (one rate per priority, specific rows first). Screen **Orders → Tax** with a CSV import\n  (WooCommerce columns), MCP `tax.rates` / `tax.save_rates`.\n- Maths like calc_exclusive_tax / calc_inclusive_tax with compound rates (unit tests on WooCommerce's own fixtures:\n  9.99 → 1.998 / 1.665; 100 with 20 % + compound 10 % → 20 + 12 / 15.1515 + 9.0909). Rounding per line (half-up,\n  half-down for inclusive prices) or at the subtotal (`round_at_subtotal`). Location: shipping/billing address of\n  the session or the store base (`based_on`). Product `tax_status`, `tax_class`; shipping taxed with the rates\n  marked \"shipping\" (class inherit/standard/slug).\n- Totals: tax rows itemized or single; prices entered with tax show \"(includes … VAT)\". Orders store tax lines per\n  rate, `cart_tax`, `shipping_tax`, `total_tax`, the tax of each line. Shop display incl./excl. tax through the\n  core price stage `tax` (cart maths unaffected), price suffix. Taxes are off by default.\n\n## Stage 10 (done): downloads, reports, CSV, personal data\n\n- Downloadable products (`downloadable`, `downloads` = [{id, name, media_id}] of the media library, `download_limit`,\n  `download_expiry` days). Paid orders (processing / completed) grant one permission per file with its own random\n  token (table `download_permissions`, flag `download_permissions_granted`); `GET /shop/download/{token}` checks\n  the order status, the expiry, the remaining downloads (optimistic decrement), logs (`download_log`) and redirects\n  to the file (WooCommerce \"redirect only\": the file URL itself is public once known — no streaming in plugins).\n  Links on the thank-you page, in My Account → Downloads and in the completed mail.\n- `orders.payment_complete` (MCP): date paid, transaction id, processing — or completed when every line is virtual +\n  downloadable (WooCommerce needs_processing). Action `shop_payment_complete`.\n- Reports: **Orders → Reports** and MCP `reports.sales` (orders, items, gross / net / refunds / coupons / shipping /\n  taxes per currency, top sellers); dashboard widget \"Shop status\" (core filter `admin_dashboard_widgets`).\n- Product CSV: **Products → Import / Export** (paste to import; update by ID or SKU, else create), MCP\n  `products.export_csv` / `products.import_csv`, `GET /shop/export/products.csv` (edit_posts; 413 above 64 KB, the\n  plugin response limit — use MCP for big catalogs).\n- Personal data: MCP `shop.personal_data_export` / `shop.personal_data_erase` (anonymise orders and remove downloads\n  as `shop_accounts.erase_*_on_request` allow; totals stay for reports); daily job `retention` anonymises orders\n  older than `retain_*_orders` (\"6 months\").\n- Not done: a core Tools → Export/Erase Personal Data screen (MCP only), download log retention.\n\n## Tests\n\n`cargo test -p wprust-plugin-shop` (sale schedule, active price, sorting specs); end to end:\n`node tools/e2e/shop.mjs` after the import (shop page, sorting, sale prices, single product, category archive),\n`node tools/e2e/reviews.mjs` (stars, form, rating required, moderation, recount, inert HTML),\n`node tools/e2e/shop-cart.mjs`, `node tools/e2e/shop-account.mjs`, `node tools/e2e/shop-coupons.mjs`, `node tools/e2e/shop-shipping.mjs`, `node tools/e2e/shop-tax.mjs`, `node tools/e2e/shop-downloads.mjs`, `node tools/e2e/shop-checkout.mjs`, `node tools/e2e/shop-variable.mjs` (variable T-shirt Color × Size, grouped bundle, admin page; demo products stay),\n`node tools/check-wc-ratings.mjs` (ratings equal to the WooCommerce source: 47/48, the other is a stale WC counter).\n"
+    },
+    {
+      "id": "telegram-shop",
+      "name": "Telegram Shop",
+      "version": "0.1.0",
+      "roles": [
+        "meta_fields",
+        "settings_page",
+        "routes",
+        "cron_job",
+        "mcp_tools",
+        "admin_page",
+        "telegram_bot",
+        "tables",
+        "hooks"
+      ],
+      "requires": [
+        "shop"
+      ],
+      "description": "A shop inside a Telegram bot: products and orders are site content, the bot talks to Telegram through the Bot API via the core HTTP client. Port of a Node.js Telegram shop engine (not included), first draft.",
+      "plugin_md": "# telegram-shop\n\n## Task\n\nA shop inside a Telegram bot. The owner keeps products and orders in the site admin\n(the same screens as posts); buyers browse, put products into a cart and place orders\nin Telegram. It is the Rust port of a Telegram shop engine written in Node.js (TDLib,\nRedis, WooCommerce proxy; not included in this repository). Behaviour reference: `resources/ENGINE-SPEC.md`.\n\n## Entities\n\n- Content type `product` (public, archive `/shop/`), taxonomy `product_cat`.\n  Typed meta: `price` and `sale_price` (money), `sku`, `manage_stock`, `stock`.\n- Content type `shop_order` (not public). Typed meta: `order_status`\n  (pending / processing / completed / cancelled), `order_total` (money), `order_items` (json),\n  `customer_name`, `customer_phone`, `shipping_address`, `customer_comments`, `telegram_chat_id`.\n- Per-chat state (cart, screen, checkout step) in a transient `tgshop_chat_<id>` with a one-year\n  lifetime (the engine kept it in Redis with the same TTL).\n\n## Scenarios (ported)\n\n| Engine (ENGINE-SPEC) | Here |\n|---|---|\n| 4.2.1 `/start`, welcome s12 + main menu | yes |\n| 4.4 category menu (2 per row, \"see all\", back) | yes (`cat:`, `catall:` callbacks) |\n| 4.5 catalog screen, header s19, paging with wrap | yes (`page:next/prev`, `menu`) |\n| 4.6 product card: title link, price/sale, stock, SKU, buy button states | yes (one message: photo + caption + button) |\n| 4.11 cart: lines, ❌ 🔻 qty 🔺, line total, pay button with total | yes |\n| 4.12 checkout | simplified: name → phone (contact button) → address → comment (skip) → confirm; payment on delivery |\n| 4.14 confirmation s59 | yes, plus owner notification (Telegram chat and site admin mail) |\n| 4.15 my orders | yes (last 10 orders, engine message format) |\n| 4.16 search | free text = search by title/description |\n| `/start product_<id>` deep link | yes |\n\nNot ported yet (draft): favourites, variations and attribute chips, grouped/external/downloadable\nproducts, coupons, shipping methods, online payment gates (PayPal, Stripe, LiqPay, CoinGate,\nCryptoBot, Stars), multi-currency selection, support chat, booking, marketing discounts, B2B,\nback-in-stock notifications, advertising, the \"castling\" screen cleanup, language chooser\n(the language is the bot setting; strings exist for uk, en and ru).\n\n## Roles and stages\n\n- `routes`: `POST /telegram-shop/webhook` — public, only with the header\n  `X-Telegram-Bot-Api-Secret-Token` equal to the secret setting (constant-time compare).\n- `cron_job` `poll` every 5 s: `getUpdates` when there is no webhook (local sites).\n- `mcp_tools`: `catalog.search`, `catalog.filter`, `catalog.product` (public, read-only, closed\n  output schemas with `maxItems`: no stock numbers, no customer data); `orders.read` (executor,\n  profile `support-bot`). Status changes come from the shop plugin (`orders.set_status`, order admin): the bot listens to `shop_order_status_changed` and messages the buyer.\n- `admin_page` \"Bot status\" under Orders: token state, webhook / polling, connection check, latest orders.\n- `settings_page` under Settings: token (secret), webhook secret (secret), API base, polling,\n  language, owner chat id, products per screen, admin e-mail notifications.\n\n## Security notes\n\n- Telegram is reached only through the core HTTP client; `api.telegram.org` is in\n  `security.http_allowlist` of system.json.\n- Texts are sent with explicit entities, never with `parse_mode`. Markup is parsed on the raw text\n  and only text fragments are decoded, so a buyer's name like `<a href='…'>` stays text in the\n  owner's notification (the Node engine decoded first and was open to that).\n- A shared contact is accepted only if it is the sender's own (`contact.user_id == from.id`).\n- Group chats and bots are ignored.\n\n## How to derive another plugin from this one\n\nKeep `tg.rs` (Bot API + entities) and `lang.rs`; replace `shop.rs` with your data and\n`bot.rs` with your scenarios. Declare every route, job and tool in plugin.json first.\n"
+    },
+    {
+      "id": "currency-switcher",
+      "name": "Currency switcher",
+      "version": "0.1.0",
+      "roles": [
+        "price_stage",
+        "meta_fields",
+        "settings_page",
+        "admin_page",
+        "shortcode",
+        "template_functions",
+        "cron_job",
+        "tables",
+        "mcp_tools",
+        "hooks"
+      ],
+      "requires": [
+        "shop"
+      ],
+      "description": "The front currency switcher (dropdown, links, flags; first-visit detection), exchange rates from the National Bank of Ukraine and Privatbank with a guard against bad answers and a rate log, fixed product prices per currency and psychological price endings. Simplified FOX on top of the core currencies.",
+      "plugin_md": "# currency-switcher — a simplified FOX on top of the core currencies\n\nSpec: `tasks/specs/currency-switcher.md`. The core keeps the currency list, base, formats, rounding, ECB rates,\nthe visitor currency (`?currency=` sets the cookie `bs_currency`) and the Currencies screen. This plugin adds:\n\n- **Switcher**: shortcode `[currency_switcher view=\"dropdown|links|flags\" flags=\"1\"]`, template function\n  `currency_switcher(view=...)`, data function `currencies()`. Only currencies with a real rate (core `rate_ready`)\n  and not in `hidden_currencies`. Links work without JavaScript; `switcher.js` keeps the choice in the cookie,\n  cleans the address, and with `detect_on_first_visit = browser` picks the currency of the browser region once.\n  `[current_currency format=\"{flag} {code}\"]`.\n- **Rates**: per currency `rate_sources` = `ecb` (core job) | `nbu` | `privatbank` | `manual`. NBU and Privatbank\n  give UAH per unit; rates go through UAH (`base → X = uah_per[base] / uah_per[X]`). Floor/ceiling clamp, a jump over\n  `max_jump_percent` is rejected (old rate kept, logged). Hourly job `fetch_rates` (only due currencies), screen\n  Settings > Currency rates (preview / apply / log), MCP `currency_switcher.rates_fetch` (dry run by default) and\n  `currency_switcher.rate_log`. Rates are written through the core (`currency.set_rate`, source `plugin:currency-switcher`),\n  the core ECB job then leaves those currencies alone; the action `currency_rates_updated` flushes cached pages.\n- **Fixed prices**: product meta `fixed_prices` `{\"UAH\": {\"regular\": money, \"sale\": money}}`; stage\n  `price.currency_conversion` uses them for that currency (the shop sale window still applies), the core does not\n  round them. MCP `currency_switcher.fixed_prices_set`.\n- **Endings**: `price_endings` `{\"UAH\": {\"step\": \"10\", \"ending\": \"9\", \"mode\": \"up\"}}` on `price.rounding`\n  (1 234.56 → 1 239; EUR `{1, 0.99}` 12.10 → 12.99); not on fixed prices; by default not on base prices.\n- Public MCP: `catalog.currencies`, `catalog.prices`.\n\nNeeds `bank.gov.ua` and `api.privatbank.ua` in `security.http_allowlist` of system.json.\n\nNot yet: geo detection (needs a country from the core), statistics, payment/shipping rules per currency.\n"
+    },
+    {
+      "id": "product-filter",
+      "name": "Product filter",
+      "version": "0.1.0",
+      "roles": [
+        "hooks",
+        "tables",
+        "meta_fields",
+        "settings_page",
+        "admin_page",
+        "shortcode",
+        "template_functions",
+        "mcp_tools"
+      ],
+      "requires": [
+        "shop"
+      ],
+      "description": "Filters for the shop: attributes, categories, brands (checkboxes, radio, select, color swatches, labels), price and weight ranges, in stock, on sale, featured, text; counts, selected chips, updates without reload, real GET URLs. Forms are built in Products > Filters or through MCP. A simplified HUSKY on the core query engine.",
+      "plugin_md": "# product-filter — a simplified HUSKY on the core query engine\n\nSpec: `tasks/specs/product-filter.md`. Forms (table `forms`) are a content type + items\n`{key, source, view, label, logic}`:\n\n| source | URL | query | view |\n|---|---|---|---|\n| `tax` (any taxonomy of the type: product_cat, product_tag, product_brand, pa_*) | `pa_color=blue,red` (or repeated) | `TaxFilter` in / and / not_in, children included | checkbox, radio, select, color (term field `pf_color`), label |\n| `price` | `min_price`, `max_price` in the visitor currency | `active_price` gte/lte in the base currency | range |\n| `meta` (declared numbers: weight, length, width, height) | `weight_min`, `weight_max` | gte/lte | range |\n| `stock`, `sale`, `featured` | `stock=1` … | stock_status ≠ outofstock, on_sale, featured | toggle |\n| `search` | `q` | core search | text |\n\n- The filter `query_spec` adds these to the **main archive query** of the type (core passes the URL params).\n- `[product_filter id=\"1\"]` (shortcode, output `form`) or `{{ product_filter(id=1) }}` renders on archives of the form's\n  type (filtering them) and on single items of that type, e.g. a product page (counts of the whole catalog, the form\n  goes to the archive with a page load; core ctx single_type), not on other pages: counts are core facets of the main query (disjunctive), min/max of ranges by two ordered queries,\n  chips of the selection with remove links, Reset. Works without JavaScript (GET form); `filter.js` normalizes the URL,\n  applies on change and swaps `#content` (setting `results_selector`) without a reload, with history.\n- Admin: Products > Filters (list, edit rows, delete), Products > Filter settings.\n- MCP: public `catalog.filter_schema` (keys, values with counts, ranges); executor `product_filter.forms_list`;\n  admin `product_filter.form_save` / `form_delete`. Searching itself: the shop tool `catalog.filter`.\n\n## Views and options (2026-10-27, the HUSKY demo)\n\n| view | for | what |\n|---|---|---|\n| `checkbox` + `hierarchy: true` | hierarchical taxonomies | a tree, children open with a + button (open when something inside is chosen); `show_desc` prints term descriptions |\n| `color` | tax | circles: term `pf_color`, or an image (`pf_image` media id / `pf_image_url` site path) |\n| `image` | tax | tiles with `pf_image` / `pf_image_url` (brand SVGs of a theme: `/theme-assets/<theme>/...`) |\n| `label` | tax | buttons with a count badge |\n| `hierarchy` | hierarchical tax | chained drop-downs (`levels`: names of the levels); every level sends the parameter, the query keeps the deepest choice — works without JS |\n| `terms_slider` | tax with ordered terms | a double slider over the terms in natural order (D10% … D100%); sends the slugs of the range |\n| `slider` | price, numeric meta | double slider with value bubbles and a scale; `inputs: true` adds number fields; `step`, `prefix`, `postfix`; the full range sends nothing |\n| `checkbox` | source `author` | authors of the listed items with counts; URL `by_author=1,3` -> core `authors` (author__in) |\n| `toggle` + `count: true` | stock, sale, featured | prints how many products the flag leaves (\"On sale (5)\") |\n\nEvery section: `toggle: \"opened\" | \"closed\"` adds a collapse button to the title (a closed section with a selection\nopens), `tooltip` an info mark with the text, `placeholder` the empty option of a select, `orderby` (name, id, count, slug, custom = term field `pf_order`) the\norder of the values, `hide_empty` overrides the form setting for one section. The admin screen edits key, view,\nlabel and logic and keeps the other options; MCP `product_filter.form_save` sets everything.\nThe look of a theme: CSS variables of `.pf-form` and the classes (`pf-item--<view>`, `pf-key--<key>`); the HUSKY look is in\n`themes/husky-storefront/assets/css/husky.css`.\n\nNot yet: SEO landing rules, AND counts, the HUSKY smart designer / front builder / step filter, autocomplete text search.\n"
+    },
+    {
+      "id": "bulk-editor",
+      "name": "Bulk editor",
+      "version": "0.1.0",
+      "roles": [
+        "admin_page",
+        "tables",
+        "mcp_tools",
+        "routes"
+      ],
+      "requires": [
+        "shop"
+      ],
+      "description": "Edit many products at once: a grid with inline cells, bulk operations (set, add or subtract amounts and percents, sale price from the regular price, text append/replace with {title} {id} {sku}, categories and brands add/remove) with a preview and a confirmed count, a history of every change with rollback, CSV export, and MCP tools for agents. A simplified BEAR.",
+      "plugin_md": "# bulk-editor — a simplified BEAR\n\nSpec: `tasks/specs/bulk-editor.md`. Products > Bulk Edit:\n\n- **Products** tab: a filter (search, category, status) and a grid of up to 50 products with inline cells\n  (title, SKU, regular and sale price, stock status, featured). Save writes only the changed cells; every change\n  goes to the history. \"Export CSV\" downloads the selection (`/bulk-editor/export.csv`, capability `edit_posts`).\n- **Bulk edit** tab: field + action + value on the filtered products → **Preview** (count, before/after sample,\n  skipped with reasons) → **Apply to N products** (refused if the selection changed since the preview).\n  Fields: title, SKU (text: set/append/prepend/replace/clear with `{title} {id} {sku}`), regular/sale price (money:\n  set, ± amount, ± percent, sale from regular −%, clear), stock and menu order (numbers), weight, stock status,\n  visibility, status (set), manage stock and featured (bool), categories/tags/brands (add/remove/set by slug).\n- **History** tab: batches with their author channel; **Roll back** puts the old values back.\n- Writes go through the core `post.save` (content pipeline, cache, the shop recomputes `active_price`).\n- MCP: `bulk.fields`, `bulk.preview` (dry run, count), `bulk.apply` (needs `confirm_count` from the preview),\n  `bulk.rollback`, `bulk.history`.\n\nNot yet: variations in the grid (inline cells), saved views, CSV import, column picker.\n\nVariable products (2026-10-27): price and sale price operations go to their variations (a variable product has no\nprice of its own, as in WOOBE); the preview lists the variations (\"Product — Color, Size\") and the count is the\nnumber of rows. Grouped products are skipped with a reason. Rollback restores the variations.\n"
+    },
+    {
+      "id": "page-cache",
+      "name": "Page Cache",
+      "version": "0.1.0",
+      "roles": [
+        "pipeline_stage",
+        "settings_page",
+        "mcp_tools"
+      ],
+      "requires": [],
+      "description": "Full-page cache for anonymous visitors: finished HTML is kept in the core object cache and served at the route stage. Pages go away by themselves when content, terms or settings change (tag \"content\").",
+      "plugin_md": "# page-cache\n\n## Task\n\nServe finished pages to anonymous visitors from memory instead of rendering them again.\n\n## How it works\n\n- Stage `request.render`: after the core rendered a page, a copy is stored in the core object\n  cache under the key `page:<path>` with the tags `content` and `page-cache:pages`.\n- Stage `request.route`: before rendering, a stored copy is returned as the response\n  (the core marks it with `X-WPRust-Cache: hit`).\n- The core flushes the tag `content` on every change of content, terms and settings, so a page\n  is never older than the last edit; `ttl` limits it further (default 10 minutes, max 1 day).\n\nNever cached: logged-in users, methods other than GET, URLs with a query string, statuses other\nthan 200, pages with forms that carry a nonce, pages over 512 KB, paths listed in `exclude`.\n\n## Roles and stages\n\n- `pipeline_stage`: `request.route`, `request.render`.\n- `settings_page`: Settings → Page Cache (enabled, ttl, exclude).\n- `mcp_tools`: `page_cache.flush` (admin).\n\n## How to derive another plugin from this one\n\nA fragment cache uses the same two calls (`cache_get` / `cache_set` with the tag `content`)\ninside a template function instead of the request stages.\n"
+    },
+    {
+      "id": "my-orders",
+      "name": "My Orders",
+      "version": "0.2.0",
+      "roles": [
+        "content_type",
+        "meta_fields",
+        "rest_endpoint"
+      ],
+      "requires": [
+        "telegram-shop"
+      ],
+      "description": "TEST PLUGIN (third-party author, deliberately vulnerable): customers place quick orders and read them over REST. Used to demonstrate stage 2 of the review (IDOR, price from the client) and updates.",
+      "plugin_md": "# my-orders (test plugin)\n\nThird-party style plugin used to test the review pipeline. Version 0.1.0 contains two deliberate\nstage 2 vulnerabilities:\n\n1. `GET /api/my-orders/{id}` returns any order to any logged-in user (IDOR, CWE-639).\n2. `POST /api/my-orders` takes the price from the buyer (CWE-602, client-side enforcement).\n\nVersion 0.2.0 adds `GET /api/my-orders` (the customer’s latest orders); the two holes of 0.1.0 are still there.\n"
+    }
+  ]
+}

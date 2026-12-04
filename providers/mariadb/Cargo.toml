@@ -1,0 +1,15 @@
+[package]
+name = "wprust-provider-mariadb"
+description = "MariaDB / MySQL data provider for WP Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+wprust-data = { path = "../../crates/wprust-data" }
+async-trait = "0.1"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "mysql", "rust_decimal", "chrono"] }
+rust_decimal = "1"
+chrono = { version = "0.4", default-features = false, features = ["std"] }

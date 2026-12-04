@@ -1,0 +1,11 @@
+{# One product in a grid (WooCommerce content-product.php). Variable: product. A theme overrides it with its own shop/loop.html. #}
+<li class="product type-product product-type-{{ product.meta.product_type or 'simple' }}{% if product.meta.on_sale %} sale{% endif %}{% if product.meta.featured %} featured{% endif %}">
+  <a href="{{ product.url }}" class="woocommerce-loop-product__link">
+    {% if product.meta.on_sale %}<span class="onsale">{{ t("Sale!", "shop") }}</span>{% endif %}
+    {% if product.thumbnail %}{{ thumbnail(product, "medium") }}{% else %}<span class="product-placeholder" aria-hidden="true"></span>{% endif %}
+    <h2 class="woocommerce-loop-product__title">{{ product.title }}</h2>
+    {{ rating_html(product) }}
+    {{ price_html(product) }}
+  </a>
+  {{ add_to_cart(product, loop=true) }}
+</li>

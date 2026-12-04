@@ -1,0 +1,17 @@
+[package]
+name = "wprust-provider-sqlite"
+description = "SQLite data provider for WP Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+wprust-data = { path = "../../crates/wprust-data" }
+async-trait = "0.1"
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite"] }
+rust_decimal = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

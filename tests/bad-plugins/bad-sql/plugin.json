@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "bad-sql",
+  "name": "bad-sql",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "BAD PLUGIN FIXTURE: must be refused (cargo-deny failed).",
+  "requires": [],
+  "roles": [
+    "hooks"
+  ],
+  "hooks": {
+    "actions": [],
+    "filters": [
+      "the_title"
+    ]
+  }
+}

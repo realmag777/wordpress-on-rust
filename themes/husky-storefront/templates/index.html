@@ -1,0 +1,23 @@
+{# Blog, archives and search (Storefront index.php / archive.php / search.php). #}
+{% extends "layout.html" %}
+{% block content %}
+<header class="page-header">
+  <h1 class="page-title">{% if search %}{{ t("Search Results for: ") }}<span>{{ search }}</span>{% elif archive %}{{ archive.title }}{% else %}{{ t("Latest posts") }}{% endif %}</h1>
+  {% if term and term.description %}<div class="taxonomy-description">{{ term.description }}</div>{% endif %}
+</header>
+{% if posts %}
+{% for post in posts %}
+<article id="post-{{ post.id }}" class="post-{{ post.id }} {{ post.type }} type-{{ post.type }} hentry">
+  <header class="entry-header">
+    <h2 class="alpha entry-title"><a href="{{ post.url }}" rel="bookmark">{{ post.title }}</a></h2>
+    {% if post.type != "page" %}<span class="posted-on"><time class="entry-date published" datetime="{{ post.date }}">{{ post.date | date }}</time></span>{% endif %}
+  </header>
+  {% if post.thumbnail %}<a href="{{ post.url }}" tabindex="-1" aria-hidden="true">{{ thumbnail(post, "medium") }}</a>{% endif %}
+  <div class="entry-content">{{ post.excerpt }}</div>
+</article>
+{% endfor %}
+{% include "parts/pagination.html" %}
+{% else %}
+<div class="no-results not-found"><header class="page-header"><h1 class="page-title">{{ t("Nothing Found") }}</h1></header><div class="page-content"><p>{{ t("Sorry, but nothing matched your search terms. Please try again with some different keywords.") }}</p></div></div>
+{% endif %}
+{% endblock %}

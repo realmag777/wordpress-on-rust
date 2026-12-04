@@ -1,0 +1,4782 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "shop",
+  "name": "Shop",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "The shop: products (simple, external), categories, tags, brands, global attributes (pa_*), prices with sale schedule, catalog pages, sorting, related and upsell products, public catalog MCP tools. Features of WooCommerce rebuilt for WP Rust (stages 1–10: catalog, reviews, variable and grouped products, cart, checkout, orders, refunds, My Account, coupons, shipping, taxes, downloads, reports, CSV, personal data). Cart, checkout and orders come in the next stages.",
+  "crate": "wprust-plugin-shop",
+  "text_domain": "shop",
+  "requires": [],
+  "roles": [
+    "content_type",
+    "taxonomy",
+    "meta_fields",
+    "settings_page",
+    "tables",
+    "routes",
+    "mcp_tools",
+    "template_functions",
+    "shortcode",
+    "cron_job",
+    "admin_page",
+    "hooks",
+    "price_stage"
+  ],
+  "permissions": {
+    "data": [
+      "content",
+      "orders",
+      "customers"
+    ],
+    "mail": true
+  },
+  "content_types": [
+    {
+      "id": "product",
+      "label": "Products",
+      "singular": "Product",
+      "public": true,
+      "has_archive": true,
+      "rewrite_slug": "product",
+      "archive_slug": "shop",
+      "supports": [
+        "title",
+        "editor",
+        "excerpt",
+        "thumbnail",
+        "revisions",
+        "comments",
+        "custom-fields"
+      ],
+      "taxonomies": [
+        "product_cat",
+        "product_tag",
+        "product_brand",
+        "product_shipping_class"
+      ],
+      "menu_icon": "dashicons-archive",
+      "menu_position": 26
+    },
+    {
+      "id": "product_variation",
+      "label": "Variations",
+      "singular": "Variation",
+      "public": false,
+      "has_archive": false,
+      "show_in_menu": false,
+      "supports": [
+        "title"
+      ],
+      "taxonomies": []
+    },
+    {
+      "id": "shop_order",
+      "label": "Orders",
+      "singular": "Order",
+      "public": false,
+      "has_archive": false,
+      "supports": [
+        "title"
+      ],
+      "taxonomies": [],
+      "menu_icon": "dashicons-cart",
+      "menu_position": 27,
+      "show_in_menu": false
+    },
+    {
+      "id": "shop_coupon",
+      "label": "Coupons",
+      "singular": "Coupon",
+      "public": false,
+      "has_archive": false,
+      "supports": [
+        "title",
+        "excerpt"
+      ],
+      "taxonomies": [],
+      "menu_icon": "dashicons-tickets-alt",
+      "menu_position": 28
+    }
+  ],
+  "taxonomies": [
+    {
+      "id": "product_cat",
+      "label": "Categories",
+      "singular": "Category",
+      "object_types": [
+        "product"
+      ],
+      "hierarchical": true,
+      "public": true,
+      "rewrite_slug": "product-category",
+      "show_admin_column": true
+    },
+    {
+      "id": "product_tag",
+      "label": "Tags",
+      "singular": "Tag",
+      "object_types": [
+        "product"
+      ],
+      "hierarchical": false,
+      "public": true,
+      "rewrite_slug": "product-tag",
+      "show_admin_column": true
+    },
+    {
+      "id": "product_brand",
+      "label": "Brands",
+      "singular": "Brand",
+      "object_types": [
+        "product"
+      ],
+      "hierarchical": true,
+      "public": true,
+      "rewrite_slug": "brand",
+      "show_admin_column": true
+    },
+    {
+      "id": "product_shipping_class",
+      "label": "Shipping classes",
+      "singular": "Shipping class",
+      "object_types": [
+        "product"
+      ],
+      "hierarchical": false,
+      "public": false,
+      "rewrite_slug": "shipping-class",
+      "show_admin_column": false
+    }
+  ],
+  "taxonomy_patterns": [
+    {
+      "prefix": "pa_",
+      "table": "attributes",
+      "name_column": "name",
+      "label_column": "label",
+      "object_types": [
+        "product",
+        "product_variation"
+      ],
+      "hierarchical": false,
+      "public": true,
+      "show_admin_column": false
+    }
+  ],
+  "meta_fields": [
+    {
+      "object": "product",
+      "key": "product_type",
+      "type": "string",
+      "label": "Product type (simple, external, variable, grouped)",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "price",
+      "type": "money",
+      "label": "Regular price"
+    },
+    {
+      "object": "product",
+      "key": "sale_price",
+      "type": "money",
+      "label": "Sale price"
+    },
+    {
+      "object": "product",
+      "key": "sale_from",
+      "type": "datetime",
+      "label": "Sale from"
+    },
+    {
+      "object": "product",
+      "key": "sale_to",
+      "type": "datetime",
+      "label": "Sale to"
+    },
+    {
+      "object": "product",
+      "key": "active_price",
+      "type": "money",
+      "label": "Active price (computed)",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "on_sale",
+      "type": "bool",
+      "label": "On sale (computed)",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "sku",
+      "type": "string",
+      "label": "SKU",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "manage_stock",
+      "type": "bool",
+      "label": "Manage stock"
+    },
+    {
+      "object": "product",
+      "key": "stock",
+      "type": "int",
+      "label": "Stock quantity",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "stock_status",
+      "type": "string",
+      "label": "Stock status (instock, outofstock, onbackorder)",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "backorders",
+      "type": "string",
+      "label": "Backorders (no, notify, yes)"
+    },
+    {
+      "object": "product",
+      "key": "weight",
+      "type": "decimal",
+      "label": "Weight",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "length",
+      "type": "decimal",
+      "label": "Length"
+    },
+    {
+      "object": "product",
+      "key": "width",
+      "type": "decimal",
+      "label": "Width"
+    },
+    {
+      "object": "product",
+      "key": "height",
+      "type": "decimal",
+      "label": "Height"
+    },
+    {
+      "object": "product",
+      "key": "featured",
+      "type": "bool",
+      "label": "Featured",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "catalog_visibility",
+      "type": "string",
+      "label": "Catalog visibility (visible, catalog, search, hidden)",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "upsell_ids",
+      "type": "json",
+      "label": "Upsells (product ids)"
+    },
+    {
+      "object": "product",
+      "key": "cross_sell_ids",
+      "type": "json",
+      "label": "Cross-sells (product ids)"
+    },
+    {
+      "object": "product",
+      "key": "product_url",
+      "type": "string",
+      "label": "Product URL (external products)"
+    },
+    {
+      "object": "product",
+      "key": "button_text",
+      "type": "string",
+      "label": "Button text (external products)"
+    },
+    {
+      "object": "product",
+      "key": "attributes",
+      "type": "json",
+      "label": "Attributes [{taxonomy|name, values, visible, variation}]"
+    },
+    {
+      "object": "product",
+      "key": "gallery",
+      "type": "json",
+      "label": "Gallery (media ids)"
+    },
+    {
+      "object": "product",
+      "key": "reviews_allowed",
+      "type": "bool",
+      "label": "Allow reviews"
+    },
+    {
+      "object": "product",
+      "key": "total_sales",
+      "type": "int",
+      "label": "Total sales",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "average_rating",
+      "type": "decimal",
+      "label": "Average rating",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "review_count",
+      "type": "int",
+      "label": "Review count"
+    },
+    {
+      "object": "product_variation",
+      "key": "price",
+      "type": "money",
+      "label": "Regular price"
+    },
+    {
+      "object": "product_variation",
+      "key": "sale_price",
+      "type": "money",
+      "label": "Sale price"
+    },
+    {
+      "object": "product_variation",
+      "key": "sku",
+      "type": "string",
+      "label": "SKU",
+      "indexed": true
+    },
+    {
+      "object": "product_variation",
+      "key": "stock",
+      "type": "int",
+      "label": "Stock quantity"
+    },
+    {
+      "object": "product_variation",
+      "key": "variation_attributes",
+      "type": "json",
+      "label": "Variation attributes"
+    },
+    {
+      "object": "comment",
+      "key": "rating",
+      "type": "int",
+      "label": "Rating (1-5) of a product review",
+      "indexed": true
+    },
+    {
+      "object": "comment",
+      "key": "verified",
+      "type": "bool",
+      "label": "Review by a verified owner"
+    },
+    {
+      "object": "shop_order",
+      "key": "order_status",
+      "type": "string",
+      "label": "Order status",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "order_total",
+      "type": "money",
+      "label": "Total"
+    },
+    {
+      "object": "product",
+      "key": "min_price",
+      "type": "money",
+      "label": "Lowest price of the variations / children",
+      "indexed": true
+    },
+    {
+      "object": "product",
+      "key": "max_price",
+      "type": "money",
+      "label": "Highest price of the variations / children"
+    },
+    {
+      "object": "product",
+      "key": "price_range_ids",
+      "type": "json",
+      "label": "Ids of the cheapest and the dearest part (range display)"
+    },
+    {
+      "object": "product",
+      "key": "default_attributes",
+      "type": "json",
+      "label": "Default form values of a variable product {pa_color: \"red\"}"
+    },
+    {
+      "object": "product",
+      "key": "children",
+      "type": "json",
+      "label": "Products of a grouped product (ids)"
+    },
+    {
+      "object": "product",
+      "key": "sold_individually",
+      "type": "bool",
+      "label": "Sold individually (one per order)"
+    },
+    {
+      "object": "product_variation",
+      "key": "sale_from",
+      "type": "datetime",
+      "label": "Sale from"
+    },
+    {
+      "object": "product_variation",
+      "key": "sale_to",
+      "type": "datetime",
+      "label": "Sale to"
+    },
+    {
+      "object": "product_variation",
+      "key": "manage_stock",
+      "type": "bool",
+      "label": "Manage stock"
+    },
+    {
+      "object": "product_variation",
+      "key": "stock_status",
+      "type": "string",
+      "label": "Stock status (instock, outofstock, onbackorder)"
+    },
+    {
+      "object": "product_variation",
+      "key": "backorders",
+      "type": "string",
+      "label": "Backorders (no, notify, yes)"
+    },
+    {
+      "object": "product_variation",
+      "key": "weight",
+      "type": "decimal",
+      "label": "Weight"
+    },
+    {
+      "object": "product_variation",
+      "key": "length",
+      "type": "decimal",
+      "label": "Length"
+    },
+    {
+      "object": "product_variation",
+      "key": "width",
+      "type": "decimal",
+      "label": "Width"
+    },
+    {
+      "object": "product_variation",
+      "key": "height",
+      "type": "decimal",
+      "label": "Height"
+    },
+    {
+      "object": "product_variation",
+      "key": "active_price",
+      "type": "money",
+      "label": "Active price (computed)",
+      "indexed": true
+    },
+    {
+      "object": "product_variation",
+      "key": "on_sale",
+      "type": "bool",
+      "label": "On sale (computed)"
+    },
+    {
+      "object": "product_variation",
+      "key": "variation_description",
+      "type": "string",
+      "label": "Variation description"
+    },
+    {
+      "object": "shop_order",
+      "key": "order_key",
+      "type": "string",
+      "label": "Order key (bso_…, secret)",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_id",
+      "type": "int",
+      "label": "Customer (user id, 0 = guest)",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "visitor",
+      "type": "string",
+      "label": "Visitor session that placed the order"
+    },
+    {
+      "object": "shop_order",
+      "key": "currency",
+      "type": "string",
+      "label": "Order currency"
+    },
+    {
+      "object": "shop_order",
+      "key": "base_currency",
+      "type": "string",
+      "label": "Base currency at checkout"
+    },
+    {
+      "object": "shop_order",
+      "key": "subtotal",
+      "type": "money",
+      "label": "Subtotal"
+    },
+    {
+      "object": "shop_order",
+      "key": "billing",
+      "type": "json",
+      "label": "Billing address"
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping",
+      "type": "json",
+      "label": "Shipping address"
+    },
+    {
+      "object": "shop_order",
+      "key": "billing_email",
+      "type": "string",
+      "label": "Billing email",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "billing_name",
+      "type": "string",
+      "label": "Billing name",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "payment_method",
+      "type": "string",
+      "label": "Payment method id"
+    },
+    {
+      "object": "shop_order",
+      "key": "payment_method_title",
+      "type": "string",
+      "label": "Payment method"
+    },
+    {
+      "object": "shop_order",
+      "key": "transaction_id",
+      "type": "string",
+      "label": "Transaction id",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "created_via",
+      "type": "string",
+      "label": "Created via (checkout, admin, mcp, telegram)"
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_note",
+      "type": "string",
+      "label": "Customer note"
+    },
+    {
+      "object": "shop_order",
+      "key": "stock_reduced",
+      "type": "bool",
+      "label": "Stock reduced (flag)"
+    },
+    {
+      "object": "shop_order",
+      "key": "recorded_sales",
+      "type": "bool",
+      "label": "Sales recorded (flag)"
+    },
+    {
+      "object": "shop_order",
+      "key": "new_order_email_sent",
+      "type": "bool",
+      "label": "New order email sent (flag)"
+    },
+    {
+      "object": "shop_order",
+      "key": "prices_include_tax",
+      "type": "bool",
+      "label": "Prices include tax (snapshot)"
+    },
+    {
+      "object": "shop_order",
+      "key": "date_paid",
+      "type": "datetime",
+      "label": "Date paid",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "date_completed",
+      "type": "datetime",
+      "label": "Date completed",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "refunded_total",
+      "type": "money",
+      "label": "Refunded total"
+    },
+    {
+      "object": "user",
+      "key": "billing",
+      "type": "json",
+      "label": "Billing address (shop)"
+    },
+    {
+      "object": "user",
+      "key": "shipping",
+      "type": "json",
+      "label": "Shipping address (shop)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "discount_type",
+      "type": "string",
+      "label": "Discount type (percent, fixed_cart, fixed_product)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "amount",
+      "type": "string",
+      "label": "Coupon amount (percent or base-currency amount)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "date_expires",
+      "type": "datetime",
+      "label": "Coupon expiry date",
+      "indexed": true
+    },
+    {
+      "object": "shop_coupon",
+      "key": "individual_use",
+      "type": "bool",
+      "label": "Individual use only"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "exclude_sale_items",
+      "type": "bool",
+      "label": "Exclude sale items"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "free_shipping",
+      "type": "bool",
+      "label": "Allow free shipping"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "minimum_amount",
+      "type": "string",
+      "label": "Minimum spend (base currency)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "maximum_amount",
+      "type": "string",
+      "label": "Maximum spend (base currency)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "product_ids",
+      "type": "json",
+      "label": "Products (ids)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "excluded_product_ids",
+      "type": "json",
+      "label": "Exclude products (ids)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "product_categories",
+      "type": "json",
+      "label": "Product categories (term ids)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "excluded_product_categories",
+      "type": "json",
+      "label": "Exclude categories (term ids)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "email_restrictions",
+      "type": "json",
+      "label": "Allowed emails (*@domain wildcards)"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "usage_limit",
+      "type": "int",
+      "label": "Usage limit per coupon"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "usage_limit_per_user",
+      "type": "int",
+      "label": "Usage limit per user"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "limit_usage_to_x_items",
+      "type": "int",
+      "label": "Limit usage to X items"
+    },
+    {
+      "object": "shop_coupon",
+      "key": "usage_count",
+      "type": "int",
+      "label": "Usage count",
+      "indexed": true
+    },
+    {
+      "object": "shop_order",
+      "key": "discount_total",
+      "type": "money",
+      "label": "Discount total"
+    },
+    {
+      "object": "shop_order",
+      "key": "recorded_coupon_usage",
+      "type": "bool",
+      "label": "Coupon usage recorded (flag)"
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping_total",
+      "type": "money",
+      "label": "Shipping total"
+    },
+    {
+      "object": "product",
+      "key": "virtual",
+      "type": "bool",
+      "label": "Virtual (no shipping)"
+    },
+    {
+      "object": "product_variation",
+      "key": "virtual",
+      "type": "bool",
+      "label": "Virtual (no shipping)"
+    },
+    {
+      "object": "product",
+      "key": "tax_status",
+      "type": "string",
+      "label": "Tax status (taxable, shipping, none)"
+    },
+    {
+      "object": "product",
+      "key": "tax_class",
+      "type": "string",
+      "label": "Tax class (empty = standard, reduced-rate, zero-rate)"
+    },
+    {
+      "object": "product_variation",
+      "key": "tax_class",
+      "type": "string",
+      "label": "Tax class (parent = as the product)"
+    },
+    {
+      "object": "shop_order",
+      "key": "cart_tax",
+      "type": "money",
+      "label": "cart tax"
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping_tax",
+      "type": "money",
+      "label": "shipping tax"
+    },
+    {
+      "object": "shop_order",
+      "key": "total_tax",
+      "type": "money",
+      "label": "total tax"
+    },
+    {
+      "object": "product",
+      "key": "downloadable",
+      "type": "bool",
+      "label": "Downloadable"
+    },
+    {
+      "object": "product",
+      "key": "downloads",
+      "type": "json",
+      "label": "Downloadable files [{id, name, media_id}]"
+    },
+    {
+      "object": "product",
+      "key": "download_limit",
+      "type": "int",
+      "label": "Download limit (empty = unlimited)"
+    },
+    {
+      "object": "product",
+      "key": "download_expiry",
+      "type": "int",
+      "label": "Download expiry in days (empty = never)"
+    },
+    {
+      "object": "product_variation",
+      "key": "downloadable",
+      "type": "bool",
+      "label": "Downloadable"
+    },
+    {
+      "object": "product_variation",
+      "key": "downloads",
+      "type": "json",
+      "label": "Downloadable files [{id, name, media_id}]"
+    },
+    {
+      "object": "product_variation",
+      "key": "download_limit",
+      "type": "int",
+      "label": "Download limit (empty = unlimited)"
+    },
+    {
+      "object": "product_variation",
+      "key": "download_expiry",
+      "type": "int",
+      "label": "Download expiry in days (empty = never)"
+    },
+    {
+      "object": "shop_order",
+      "key": "download_permissions_granted",
+      "type": "bool",
+      "label": "Download permissions granted (flag)"
+    },
+    {
+      "object": "shop_order",
+      "key": "anonymized",
+      "type": "bool",
+      "label": "Personal data removed",
+      "indexed": true
+    }
+  ],
+  "tables": [
+    {
+      "name": "attributes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "name",
+          "type": {
+            "varchar": 28
+          }
+        },
+        {
+          "name": "label",
+          "type": {
+            "varchar": 200
+          }
+        },
+        {
+          "name": "type",
+          "type": {
+            "varchar": 20
+          },
+          "default": "'select'"
+        },
+        {
+          "name": "orderby",
+          "type": {
+            "varchar": 20
+          },
+          "default": "'menu_order'"
+        },
+        {
+          "name": "public",
+          "type": "bool",
+          "default": "1"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "name",
+          "columns": [
+            "name"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "sessions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "session_key",
+          "type": {
+            "varchar": 80
+          }
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "nullable": true
+        },
+        {
+          "name": "data",
+          "type": "json"
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "session_key",
+          "columns": [
+            "session_key"
+          ],
+          "unique": true
+        },
+        {
+          "name": "expires_at",
+          "columns": [
+            "expires_at"
+          ]
+        },
+        {
+          "name": "user_id",
+          "columns": [
+            "user_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "order_items",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "order_id",
+          "type": "bigint"
+        },
+        {
+          "name": "item_type",
+          "type": {
+            "varchar": 20
+          },
+          "default": "'line_item'"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "variation_id",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "quantity",
+          "type": "int",
+          "default": "1"
+        },
+        {
+          "name": "subtotal",
+          "type": "decimal",
+          "default": "0"
+        },
+        {
+          "name": "total",
+          "type": "decimal",
+          "default": "0"
+        },
+        {
+          "name": "meta",
+          "type": "json",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "order_id",
+          "columns": [
+            "order_id"
+          ]
+        },
+        {
+          "name": "product_id",
+          "columns": [
+            "product_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "order_notes",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "order_id",
+          "type": "bigint"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "to_customer",
+          "type": "bool",
+          "default": "0"
+        },
+        {
+          "name": "added_by",
+          "type": {
+            "varchar": 60
+          }
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "order_id",
+          "columns": [
+            "order_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "refunds",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "order_id",
+          "type": "bigint"
+        },
+        {
+          "name": "amount",
+          "type": "decimal"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "refunded_by",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "lines",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "restocked",
+          "type": "bool",
+          "default": "0"
+        },
+        {
+          "name": "created_at",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "order_id",
+          "columns": [
+            "order_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "coupon_usage",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "coupon_id",
+          "type": "bigint"
+        },
+        {
+          "name": "order_id",
+          "type": "bigint"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "email",
+          "type": {
+            "varchar": 200
+          }
+        },
+        {
+          "name": "used_at",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "coupon_email",
+          "columns": [
+            "coupon_id",
+            "email"
+          ]
+        },
+        {
+          "name": "coupon_user",
+          "columns": [
+            "coupon_id",
+            "user_id"
+          ]
+        },
+        {
+          "name": "order_id",
+          "columns": [
+            "order_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "shipping_zones",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "name",
+          "type": {
+            "varchar": 200
+          }
+        },
+        {
+          "name": "sort",
+          "type": "int",
+          "default": "0"
+        },
+        {
+          "name": "regions",
+          "type": "json",
+          "nullable": true
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "name": "shipping_methods",
+      "columns": [
+        {
+          "name": "instance_id",
+          "type": "id"
+        },
+        {
+          "name": "zone_id",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "method_id",
+          "type": {
+            "varchar": 64
+          }
+        },
+        {
+          "name": "sort",
+          "type": "int",
+          "default": "0"
+        },
+        {
+          "name": "enabled",
+          "type": "bool",
+          "default": "1"
+        },
+        {
+          "name": "settings",
+          "type": "json",
+          "nullable": true
+        }
+      ],
+      "indexes": [
+        {
+          "name": "zone_id",
+          "columns": [
+            "zone_id"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "tax_rates",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "country",
+          "type": {
+            "varchar": 2
+          },
+          "default": "''"
+        },
+        {
+          "name": "state",
+          "type": {
+            "varchar": 200
+          },
+          "default": "''"
+        },
+        {
+          "name": "postcodes",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "cities",
+          "type": "json",
+          "nullable": true
+        },
+        {
+          "name": "rate",
+          "type": {
+            "varchar": 20
+          }
+        },
+        {
+          "name": "name",
+          "type": {
+            "varchar": 200
+          }
+        },
+        {
+          "name": "priority",
+          "type": "int",
+          "default": "1"
+        },
+        {
+          "name": "compound",
+          "type": "bool",
+          "default": "0"
+        },
+        {
+          "name": "shipping",
+          "type": "bool",
+          "default": "1"
+        },
+        {
+          "name": "sort",
+          "type": "int",
+          "default": "0"
+        },
+        {
+          "name": "tax_class",
+          "type": {
+            "varchar": 200
+          },
+          "default": "''"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "country",
+          "columns": [
+            "country"
+          ]
+        },
+        {
+          "name": "tax_class",
+          "columns": [
+            "tax_class(100)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "download_permissions",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "download_id",
+          "type": {
+            "varchar": 64
+          }
+        },
+        {
+          "name": "product_id",
+          "type": "bigint"
+        },
+        {
+          "name": "order_id",
+          "type": "bigint"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "email",
+          "type": {
+            "varchar": 200
+          }
+        },
+        {
+          "name": "token",
+          "type": {
+            "char": 64
+          }
+        },
+        {
+          "name": "downloads_remaining",
+          "type": "int",
+          "nullable": true
+        },
+        {
+          "name": "granted_at",
+          "type": "datetime"
+        },
+        {
+          "name": "expires_at",
+          "type": "datetime",
+          "nullable": true
+        },
+        {
+          "name": "download_count",
+          "type": "int",
+          "default": "0"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "token",
+          "columns": [
+            "token"
+          ],
+          "unique": true
+        },
+        {
+          "name": "order_id",
+          "columns": [
+            "order_id"
+          ]
+        },
+        {
+          "name": "email",
+          "columns": [
+            "email"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "download_log",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "permission_id",
+          "type": "bigint"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint",
+          "default": "0"
+        },
+        {
+          "name": "at",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "permission_id",
+          "columns": [
+            "permission_id"
+          ]
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "group": "shop_products",
+      "key": "per_page",
+      "type": "int",
+      "default": 12,
+      "label": "Products per page",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "columns",
+      "type": "int",
+      "default": 3,
+      "label": "Columns in the shop",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "default_orderby",
+      "type": "string",
+      "default": "menu_order",
+      "label": "Default sorting",
+      "control": "select",
+      "choices": {
+        "menu_order": "Default sorting (custom ordering + name)",
+        "popularity": "Popularity (sales)",
+        "rating": "Average rating",
+        "date": "Sort by most recent",
+        "price": "Sort by price (asc)",
+        "price-desc": "Sort by price (desc)"
+      }
+    },
+    {
+      "group": "shop_products",
+      "key": "weight_unit",
+      "type": "string",
+      "default": "kg",
+      "label": "Weight unit",
+      "control": "select",
+      "choices": {
+        "kg": "kg",
+        "g": "g",
+        "lbs": "lbs",
+        "oz": "oz"
+      }
+    },
+    {
+      "group": "shop_products",
+      "key": "dimension_unit",
+      "type": "string",
+      "default": "cm",
+      "label": "Dimensions unit",
+      "control": "select",
+      "choices": {
+        "m": "m",
+        "cm": "cm",
+        "mm": "mm",
+        "in": "in",
+        "yd": "yd"
+      }
+    },
+    {
+      "group": "shop_products",
+      "key": "hide_out_of_stock",
+      "type": "bool",
+      "default": false,
+      "label": "Hide out of stock items from the catalog",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_products",
+      "key": "external_button_text",
+      "type": "string",
+      "default": "Buy product",
+      "label": "Default button text of external products"
+    },
+    {
+      "group": "shop_products",
+      "key": "enable_reviews",
+      "type": "bool",
+      "default": true,
+      "label": "Enable product reviews",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_products",
+      "key": "review_rating_required",
+      "type": "bool",
+      "default": true,
+      "label": "Star rating should be required, not optional",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_products",
+      "key": "review_verified_required",
+      "type": "bool",
+      "default": false,
+      "label": "Reviews can only be left by verified owners",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_products",
+      "key": "cart_page_id",
+      "type": "int",
+      "default": 0,
+      "label": "Cart page (page id)",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "checkout_page_id",
+      "type": "int",
+      "default": 0,
+      "label": "Checkout page (page id)",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "myaccount_page_id",
+      "type": "int",
+      "default": 0,
+      "label": "My account page (page id)",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "terms_page_id",
+      "type": "int",
+      "default": 0,
+      "label": "Terms and conditions page (page id)",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "cart_redirect_after_add",
+      "type": "bool",
+      "default": false,
+      "label": "Redirect to the cart page after successful addition",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_products",
+      "key": "ajax_add_to_cart",
+      "type": "bool",
+      "default": true,
+      "label": "Enable AJAX add to cart buttons on archives",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_products",
+      "key": "manage_stock",
+      "type": "bool",
+      "default": true,
+      "label": "Enable stock management",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_products",
+      "key": "hold_stock_minutes",
+      "type": "int",
+      "default": 60,
+      "label": "Hold stock (minutes) for unpaid orders",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "low_stock_amount",
+      "type": "int",
+      "default": 2,
+      "label": "Low stock threshold",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "no_stock_amount",
+      "type": "int",
+      "default": 0,
+      "label": "Out of stock threshold",
+      "control": "number"
+    },
+    {
+      "group": "shop_products",
+      "key": "stock_format",
+      "type": "string",
+      "default": "",
+      "label": "Stock display format (\"\", \"low_amount\", \"no_amount\")",
+      "control": "text"
+    },
+    {
+      "group": "shop_general",
+      "key": "default_country",
+      "type": "string",
+      "default": "UA",
+      "label": "Default customer country (ISO code)",
+      "control": "text"
+    },
+    {
+      "group": "shop_emails",
+      "key": "admin_recipient",
+      "type": "string",
+      "default": "",
+      "label": "New order recipient (empty = administration email)",
+      "control": "email"
+    },
+    {
+      "group": "shop_gateway_bacs",
+      "key": "enabled",
+      "type": "bool",
+      "default": true,
+      "label": "Enable Direct bank transfer",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_gateway_bacs",
+      "key": "title",
+      "type": "string",
+      "default": "Direct bank transfer",
+      "label": "Title",
+      "control": "text"
+    },
+    {
+      "group": "shop_gateway_bacs",
+      "key": "description",
+      "type": "string",
+      "default": "Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account.",
+      "label": "Description",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_gateway_bacs",
+      "key": "instructions",
+      "type": "string",
+      "default": "Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account.",
+      "label": "Instructions (thank-you page and emails)",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_gateway_cheque",
+      "key": "enabled",
+      "type": "bool",
+      "default": true,
+      "label": "Enable Check payments",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_gateway_cheque",
+      "key": "title",
+      "type": "string",
+      "default": "Check payments",
+      "label": "Title",
+      "control": "text"
+    },
+    {
+      "group": "shop_gateway_cheque",
+      "key": "description",
+      "type": "string",
+      "default": "Please send a check to Store Name, Store Street, Store Town, Store State / County, Store Postcode.",
+      "label": "Description",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_gateway_cheque",
+      "key": "instructions",
+      "type": "string",
+      "default": "Please send a check to Store Name, Store Street, Store Town, Store State / County, Store Postcode.",
+      "label": "Instructions (thank-you page and emails)",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_gateway_cod",
+      "key": "enabled",
+      "type": "bool",
+      "default": true,
+      "label": "Enable Cash on delivery",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_gateway_cod",
+      "key": "title",
+      "type": "string",
+      "default": "Cash on delivery",
+      "label": "Title",
+      "control": "text"
+    },
+    {
+      "group": "shop_gateway_cod",
+      "key": "description",
+      "type": "string",
+      "default": "Pay with cash upon delivery.",
+      "label": "Description",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_gateway_cod",
+      "key": "instructions",
+      "type": "string",
+      "default": "Pay with cash upon delivery.",
+      "label": "Instructions (thank-you page and emails)",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_general",
+      "key": "enable_coupons",
+      "type": "bool",
+      "default": true,
+      "label": "Enable the use of coupon codes",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_general",
+      "key": "calc_discounts_sequentially",
+      "type": "bool",
+      "default": false,
+      "label": "Calculate coupon discounts sequentially",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_shipping",
+      "key": "calculator_on_cart",
+      "type": "bool",
+      "default": true,
+      "label": "Enable the shipping calculator on the cart page",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_shipping",
+      "key": "hide_rates_when_free",
+      "type": "bool",
+      "default": false,
+      "label": "Hide other shipping methods when free shipping is available",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_gateway_cod",
+      "key": "enable_for_methods",
+      "type": "json",
+      "default": [],
+      "label": "Enable COD only for these shipping methods (method ids; empty = all)",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_tax",
+      "key": "enabled",
+      "type": "bool",
+      "default": false,
+      "label": "Enable tax rates and calculations",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_tax",
+      "key": "prices_include_tax",
+      "type": "bool",
+      "default": false,
+      "label": "Prices entered with tax",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_tax",
+      "key": "based_on",
+      "type": "string",
+      "default": "shipping",
+      "label": "Calculate tax based on (shipping, billing, base)",
+      "control": "text"
+    },
+    {
+      "group": "shop_tax",
+      "key": "shipping_tax_class",
+      "type": "string",
+      "default": "inherit",
+      "label": "Shipping tax class (inherit, standard or a class slug)",
+      "control": "text"
+    },
+    {
+      "group": "shop_tax",
+      "key": "round_at_subtotal",
+      "type": "bool",
+      "default": false,
+      "label": "Round tax at subtotal level, instead of rounding per line",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_tax",
+      "key": "display_shop",
+      "type": "string",
+      "default": "excl",
+      "label": "Display prices in the shop (incl, excl)",
+      "control": "text"
+    },
+    {
+      "group": "shop_tax",
+      "key": "display_cart",
+      "type": "string",
+      "default": "excl",
+      "label": "Display prices during cart and checkout (incl, excl)",
+      "control": "text"
+    },
+    {
+      "group": "shop_tax",
+      "key": "price_suffix",
+      "type": "string",
+      "default": "",
+      "label": "Price display suffix",
+      "control": "text"
+    },
+    {
+      "group": "shop_tax",
+      "key": "total_display",
+      "type": "string",
+      "default": "itemized",
+      "label": "Display tax totals (itemized, single)",
+      "control": "text"
+    },
+    {
+      "group": "shop_tax",
+      "key": "classes",
+      "type": "json",
+      "default": [
+        "Reduced rate",
+        "Zero rate"
+      ],
+      "label": "Additional tax classes",
+      "control": "textarea"
+    },
+    {
+      "group": "shop_general",
+      "key": "store_country",
+      "type": "string",
+      "default": "UA",
+      "label": "Store country (base location for taxes)",
+      "control": "text"
+    },
+    {
+      "group": "shop_products",
+      "key": "downloads_require_login",
+      "type": "bool",
+      "default": false,
+      "label": "Downloads require login",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_accounts",
+      "key": "erase_orders_on_request",
+      "type": "bool",
+      "default": false,
+      "label": "Remove personal data from orders on request",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_accounts",
+      "key": "erase_downloads_on_request",
+      "type": "bool",
+      "default": false,
+      "label": "Remove access to downloads on request",
+      "control": "checkbox"
+    },
+    {
+      "group": "shop_accounts",
+      "key": "retain_pending_orders",
+      "type": "string",
+      "default": "",
+      "label": "Retain pending orders (e.g. \"6 months\", empty = keep)",
+      "control": "text"
+    },
+    {
+      "group": "shop_accounts",
+      "key": "retain_failed_orders",
+      "type": "string",
+      "default": "",
+      "label": "Retain failed orders (e.g. \"6 months\", empty = keep)",
+      "control": "text"
+    },
+    {
+      "group": "shop_accounts",
+      "key": "retain_cancelled_orders",
+      "type": "string",
+      "default": "",
+      "label": "Retain cancelled orders (e.g. \"6 months\", empty = keep)",
+      "control": "text"
+    },
+    {
+      "group": "shop_accounts",
+      "key": "retain_completed_orders",
+      "type": "string",
+      "default": "",
+      "label": "Retain completed orders (e.g. \"6 months\", empty = keep)",
+      "control": "text"
+    }
+  ],
+  "settings_page": {
+    "id": "shop",
+    "title": "Shop settings",
+    "menu_title": "Settings",
+    "parent": "edit?post_type=product",
+    "capability": "manage_options",
+    "sections": [
+      {
+        "id": "products",
+        "title": "Products",
+        "fields": [
+          "shop_products.per_page",
+          "shop_products.columns",
+          "shop_products.default_orderby",
+          "shop_products.weight_unit",
+          "shop_products.dimension_unit",
+          "shop_products.hide_out_of_stock",
+          "shop_products.external_button_text",
+          "shop_products.enable_reviews",
+          "shop_products.review_rating_required",
+          "shop_products.review_verified_required"
+        ]
+      }
+    ]
+  },
+  "hooks": {
+    "actions": [
+      "comment_changed",
+      "post_saved"
+    ],
+    "filters": [
+      "comment_pre_save",
+      "query_spec",
+      "admin_dashboard_widgets"
+    ],
+    "defines": [
+      {
+        "name": "shop_order_status_changed",
+        "kind": "action",
+        "payload": "object",
+        "description": "After every order status change: {order_id, from, to, by}."
+      },
+      {
+        "name": "shop_order_refunded",
+        "kind": "action",
+        "payload": "object",
+        "description": "After a refund: {order_id, refund_id, amount}."
+      },
+      {
+        "name": "shop_payment_complete",
+        "kind": "action",
+        "payload": "object",
+        "description": "After a payment: {order_id, transaction_id}."
+      }
+    ]
+  },
+  "stages": [
+    {
+      "pipeline": "price",
+      "stage": "base"
+    },
+    {
+      "pipeline": "price",
+      "stage": "tax"
+    }
+  ],
+  "cron": [
+    {
+      "id": "scheduled_sales",
+      "schedule": "0 5 * * * *",
+      "retries": 1
+    },
+    {
+      "id": "cleanup_sessions",
+      "schedule": "0 15 */12 * * *",
+      "retries": 1
+    },
+    {
+      "id": "cancel_unpaid",
+      "schedule": "0 */5 * * * *",
+      "retries": 1
+    },
+    {
+      "id": "retention",
+      "schedule": "0 30 3 * * *",
+      "retries": 1
+    }
+  ],
+  "template_functions": [
+    "add_to_cart",
+    "add_to_cart_state",
+    "cart_count",
+    "grouped_children",
+    "price_html",
+    "product_attributes",
+    "product_gallery",
+    "rating_html",
+    "related_products",
+    "shop_notices",
+    "shop_orderby",
+    "shop_url",
+    "upsell_products",
+    "variations"
+  ],
+  "shortcodes": [
+    {
+      "name": "products",
+      "description": "A grid of products: [products limit=\"4\" columns=\"4\" category=\"slug\" orderby=\"popularity\" on_sale=\"1\" featured=\"1\" ids=\"1,2\"]",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 48,
+            "default": 4
+          },
+          "columns": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6,
+            "default": 4
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "ids": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "orderby": {
+            "type": "string",
+            "enum": [
+              "menu_order",
+              "popularity",
+              "rating",
+              "date",
+              "price",
+              "price-desc",
+              "rand"
+            ],
+            "default": "menu_order"
+          },
+          "on_sale": {
+            "type": "boolean"
+          },
+          "featured": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output": "form"
+    },
+    {
+      "name": "shop_cart",
+      "description": "The cart page: lines, quantities, totals, proceed to checkout.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": "form",
+      "request": true
+    },
+    {
+      "name": "woocommerce_cart",
+      "description": "Alias of [shop_cart] for pages imported from WooCommerce.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": "form",
+      "request": true
+    },
+    {
+      "name": "shop_checkout",
+      "description": "The checkout page: billing details, order review, payment methods, place order; also the order-received page (?order-received=ID&key=).",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": "form",
+      "request": true
+    },
+    {
+      "name": "woocommerce_checkout",
+      "description": "Alias of [shop_checkout] for pages imported from WooCommerce.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": "form",
+      "request": true
+    },
+    {
+      "name": "shop_my_account",
+      "description": "My Account: login, dashboard, orders, view order, addresses, account details (?view=…).",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": "form",
+      "request": true
+    },
+    {
+      "name": "woocommerce_my_account",
+      "description": "Alias of [shop_my_account] for pages imported from WooCommerce.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": "form",
+      "request": true
+    }
+  ],
+  "mcp_tools": [
+    {
+      "name": "catalog.search",
+      "scope": "public",
+      "capability": "public",
+      "readonly": true,
+      "description": "Search published products by words in the title, description or SKU. At most 20 products with price (display currency of the site) and stock state.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "q"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "found": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "products": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string"
+                },
+                "regular_price": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "on_sale": {
+                  "type": "boolean"
+                },
+                "in_stock": {
+                  "type": "boolean"
+                },
+                "excerpt": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "review_count": {
+                  "type": "integer"
+                },
+                "categories": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "brands": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "attributes": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "values": {
+                        "type": "array",
+                        "maxItems": 50,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "buy_url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "catalog.filter",
+      "scope": "public",
+      "capability": "public",
+      "readonly": true,
+      "description": "Filter products: category/brand/tag (slug), attributes {pa_color: [\"red\"]}, price range (base currency), on sale, in stock, featured, sorting, paging. At most 20 per page.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "brand": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "tag": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "attributes": {
+            "type": "object",
+            "maxProperties": 10,
+            "additionalProperties": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "maxLength": 100
+              }
+            }
+          },
+          "min_price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "on_sale": {
+            "type": "boolean"
+          },
+          "in_stock": {
+            "type": "boolean"
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "orderby": {
+            "type": "string",
+            "enum": [
+              "menu_order",
+              "popularity",
+              "rating",
+              "date",
+              "price",
+              "price-desc"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "found": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "products": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "sku": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string"
+                },
+                "regular_price": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "on_sale": {
+                  "type": "boolean"
+                },
+                "in_stock": {
+                  "type": "boolean"
+                },
+                "excerpt": {
+                  "type": "string"
+                },
+                "image": {
+                  "type": "string"
+                },
+                "rating": {
+                  "type": "number"
+                },
+                "review_count": {
+                  "type": "integer"
+                },
+                "categories": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "brands": {
+                  "type": "array",
+                  "maxItems": 20,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "attributes": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "values": {
+                        "type": "array",
+                        "maxItems": 50,
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "buy_url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "catalog.product",
+      "scope": "public",
+      "capability": "public",
+      "readonly": true,
+      "description": "One published product with its attributes, categories and brands.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "regular_price": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "on_sale": {
+            "type": "boolean"
+          },
+          "in_stock": {
+            "type": "boolean"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "review_count": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string"
+            }
+          },
+          "brands": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string"
+            }
+          },
+          "attributes": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "values": {
+                  "type": "array",
+                  "maxItems": 50,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "buy_url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "attributes.list",
+      "scope": "executor",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "Global product attributes (taxonomies pa_*) with their terms.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attributes": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "taxonomy": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "terms": {
+                  "type": "array",
+                  "maxItems": 500,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "type": "integer"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "attributes.save",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Create or rename a global attribute and add terms: {name (slug, max 28: color), label, terms?: [\"Red\", \"Blue\"]}. A new attribute is applied by a graceful restart (a few seconds).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,27}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "terms": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "name",
+          "label"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "taxonomy": {
+            "type": "string"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "terms": {
+            "type": "integer"
+          },
+          "restart": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "reviews.save",
+      "scope": "admin",
+      "capability": "moderate_comments",
+      "readonly": false,
+      "description": "Add a product review: {product_id, author, email?, content, rating 1-5, created? (Y-m-d H:i:s UTC), status? approved|hold, verified?}. Recounts the product rating.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "product_id": {
+            "type": "integer"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 245
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "content": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65525
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "created": {
+            "type": "string",
+            "maxLength": 19
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "approved",
+              "hold"
+            ]
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "product_id",
+          "author",
+          "content",
+          "rating"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "average_rating": {
+            "type": "string"
+          },
+          "review_count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "products.save",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Create or update a product: {id?, title, slug?, status?, content?, excerpt?, type: simple|external|variable|grouped, price, sale_price?, sale_from?, sale_to?, sku?, stock_status?, manage_stock?, stock?, weight?, length?, width?, height?, featured?, catalog_visibility?, product_url?, button_text?, categories?: [names or slugs], tags?, brands?, attributes?: {pa_color: [\"Red\"]}, image_id?, gallery?: [media ids], upsell_ids?, cross_sell_ids?, menu_order?, variation_attributes?: [pa_color] (attributes used for variations), hidden_attributes?: [pa_size] (kept off the product page, still filterable), default_attributes?: {pa_color: \"red\"}, children?: [ids] (grouped), sold_individually?, virtual?, downloadable?, downloads?: [{id?, name, media_id}], download_limit?, download_expiry? (days), tax_status?, tax_class?}. Prices are in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "variations.list",
+      "scope": "executor",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "Variations of a variable product with their attributes, prices, SKU and stock: {product_id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "variations": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "variations.generate",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Creates every missing combination of the attributes used for variations (max 50): {product_id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "product_id"
+        ],
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "variations.save",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Create or update a variation: {id? | product_id, attributes?: {pa_color: \"red\", pa_size: \"\"} (\"\" = any), price?, sale_price?, sale_from?, sale_to?, sku?, manage_stock?, stock?, stock_status?, backorders?, weight?, length?, width?, height?, image_id?, variation_description?, status?: publish|private, menu_order?}. Prices in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "variations.delete",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Deletes a variation: {id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.get",
+      "scope": "executor",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "One order with status, totals, billing, payment method, line items and notes: {id}. Personal data: executor/admin keys only.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          },
+          "subtotal": {
+            "type": "string"
+          },
+          "payment_method": {
+            "type": "string"
+          },
+          "billing": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "stock_reduced": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "product_id": {
+                  "type": "integer"
+                },
+                "variation_id": {
+                  "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "total": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "notes": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "note": {
+                  "type": "string"
+                },
+                "to_customer": {
+                  "type": "boolean"
+                },
+                "added_by": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.set_status",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Change an order status (pending, processing, on-hold, completed, cancelled, refunded, failed) with its side effects (stock, sales, emails): {id, status, note?}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "processing",
+              "on-hold",
+              "completed",
+              "cancelled",
+              "refunded",
+              "failed"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.refund",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Manual refund of an order: {id, lines?: [{item_id, qty}], amount? (default: the value of the lines), reason?, restock? (default true)}. The amount may not exceed what is left; a full refund sets the status refunded.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "item_id": {
+                  "type": "integer"
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "amount": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "restock": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "refund_id": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "remaining": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "coupons.list",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "All coupons with type, amount, usage and expiry.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "coupons": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "code": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "status": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "discount_type": {
+                  "type": "string",
+                  "maxLength": 20
+                },
+                "amount": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "usage_count": {
+                  "type": "integer"
+                },
+                "usage_limit": {
+                  "type": "integer"
+                },
+                "date_expires": {
+                  "type": "string",
+                  "maxLength": 30
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "coupons.save",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Create or update a coupon by code (unique, case-insensitive): {id?, code, discount_type: percent|fixed_cart|fixed_product, amount, date_expires?, individual_use?, exclude_sale_items?, free_shipping?, minimum_amount?, maximum_amount?, product_ids?, excluded_product_ids?, product_categories?, excluded_product_categories?, email_restrictions?: [\"*@example.com\"], usage_limit?, usage_limit_per_user?, limit_usage_to_x_items?, description?, status?}. Amounts in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "coupons.delete",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Deletes a coupon: {id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "shipping.zones",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": true,
+      "description": "Shipping zones in order with their regions and method instances (settings included).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "zones": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "shipping.save_zone",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Create or update a zone: {id? (0 = rest of the world), name, sort?, regions: \"UA, PL, UA:30, EU, 650*, 65000...65999\", methods?: [{instance_id?, method_id: flat_rate|free_shipping|local_pickup, enabled?, settings: {title, cost: \"10 + [qty] * 2\", class_costs: {slug: formula}, no_class_cost, calc_type: class|order, requires: \"\"|coupon|min_amount|either|both, min_amount}}]}. Formulas with unknown tokens are refused (422); amounts in the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "methods": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "shipping.delete_zone",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Deletes a zone and its methods: {id}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "tax.rates",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": true,
+      "description": "Tax classes and every tax rate (country, state, postcodes, cities, rate %, name, priority, compound, shipping, class).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "classes": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "rates": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "tax.save_rates",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Replaces the rates of a tax class: {class: \"\" (standard) | \"reduced-rate\" | \"zero-rate\", rates: [{country, state?, postcodes?: [\"650*\"], cities?, rate: \"20\", name, priority?, compound?, shipping?}]}. All rows are validated first.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class",
+          "rates"
+        ],
+        "properties": {
+          "class": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "rates": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "class": {
+            "type": "string"
+          },
+          "rates": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "orders.payment_complete",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Marks an order paid (date paid, transaction id): processing, or completed when every line is virtual and downloadable; grants the downloads. {id, transaction_id?}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "transaction_id": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "reports.sales",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "Sales of a period: {from: \"YYYY-MM-DD\", to: \"YYYY-MM-DD\"} → orders, items, gross / net / refunds / coupons / shipping / taxes per currency, top products.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 10
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "orders": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "integer"
+          },
+          "totals": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "maxLength": 3
+                },
+                "gross": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "refunds": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "coupons": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "shipping": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "taxes": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "net": {
+                  "type": "string",
+                  "maxLength": 30
+                }
+              }
+            }
+          },
+          "top_products": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "product_id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "total": {
+                  "type": "string",
+                  "maxLength": 30
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "products.export_csv",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "The products as CSV (WooCommerce columns: ID, Type, SKU, Name, Published, Short description, Description, Regular price, Sale price, Categories, Tags, In stock?, Stock, Weight, Length, Width, Height).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 5000000
+          }
+        }
+      }
+    },
+    {
+      "name": "products.import_csv",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Imports a product CSV with the export columns: rows with an existing ID or SKU update that product, the others create products. {csv}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "csv"
+        ],
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 5000000
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "created": {
+            "type": "integer"
+          },
+          "updated": {
+            "type": "integer"
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "shop.personal_data_export",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": true,
+      "description": "Personal data the shop keeps for an email address: orders with billing data and items, saved addresses, downloads. {email}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "name": "shop.personal_data_erase",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Erase request for an email address: orders anonymised and downloads removed as the shop_accounts settings allow. {email}",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orders_anonymized": {
+            "type": "integer"
+          },
+          "orders_retained": {
+            "type": "integer"
+          },
+          "downloads_removed": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  ],
+  "admin_pages": [
+    {
+      "id": "shop-attributes",
+      "title": "Attributes",
+      "menu_title": "Attributes",
+      "parent": "edit?post_type=product",
+      "capability": "manage_options",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "save",
+              "delete"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 28
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "orderby": {
+            "type": "string",
+            "enum": [
+              "menu_order",
+              "name",
+              "name_num",
+              "id"
+            ]
+          },
+          "edit": {
+            "type": "integer"
+          },
+          "_wpnonce": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "shop-variations",
+      "title": "Variations",
+      "menu_title": "Variations",
+      "parent": "edit?post_type=product",
+      "capability": "edit_posts",
+      "input": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "properties": {
+          "product": {
+            "type": "integer"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "save",
+              "axes",
+              "generate",
+              "add",
+              "delete"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "axes": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "default_key": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "default_value": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "variation_id": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "price": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "sale_price": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "sku": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "stock": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "stock_status": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "manage_stock": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "enabled": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "weight": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "length": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "width": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "height": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "description": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "delete_id": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "shop-orders",
+      "title": "Orders",
+      "menu_title": "Orders",
+      "capability": "edit_posts",
+      "icon": "dashicons-cart",
+      "position": 27,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "edit",
+              "list"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "s": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "paged": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bulk_action": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "do": {
+            "type": "string",
+            "enum": [
+              "save",
+              "refund",
+              "note"
+            ]
+          },
+          "order_status": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "wc_order_action": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "save": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "order_note": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "order_note_type": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "refund_amount": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "refund_reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "restock_refunded_items": {
+            "type": "string",
+            "maxLength": 5
+          },
+          "refund_item": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "refund_qty": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "billing_first_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_last_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_company": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_country": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_address_1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_address_2": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_city": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_state": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_postcode": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_phone": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_email": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "id": {
+            "type": "integer"
+          },
+          "order_ids": {
+            "type": "array",
+            "maxItems": 200,
+            "items": {
+              "type": "string",
+              "maxLength": 20
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "shop-shipping",
+      "title": "Shipping zones",
+      "menu_title": "Shipping",
+      "parent": "plugin?page=shop-orders",
+      "capability": "manage_options",
+      "input": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "properties": {
+          "do": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "zone": {
+            "type": "integer"
+          },
+          "zone_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "zone_regions": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "zone_sort": {
+            "type": "integer"
+          },
+          "method_id": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "instance_id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "cost": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "no_class_cost": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "calc_type": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "requires": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "min_amount": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "enabled": {
+            "type": "string",
+            "maxLength": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "shop-tax",
+      "title": "Tax rates",
+      "menu_title": "Tax",
+      "parent": "plugin?page=shop-orders",
+      "capability": "manage_options",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "section": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "do": {
+            "type": "string",
+            "enum": [
+              "save",
+              "import"
+            ]
+          },
+          "csv": {
+            "type": "string",
+            "maxLength": 200000
+          },
+          "country": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "state": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "postcode": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "city": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "rate": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "name": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "priority": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "compound": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          },
+          "shipping": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string",
+              "maxLength": 500
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "shop-reports",
+      "title": "Reports",
+      "menu_title": "Reports",
+      "parent": "plugin?page=shop-orders",
+      "capability": "edit_posts",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "shop-csv",
+      "title": "Import / Export products",
+      "menu_title": "Import / Export",
+      "parent": "edit?post_type=product",
+      "capability": "edit_posts",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "csv": {
+            "type": "string",
+            "maxLength": 5000000
+          }
+        }
+      }
+    }
+  ],
+  "assets": {
+    "styles": [
+      {
+        "handle": "shop",
+        "src": "shop.css"
+      }
+    ],
+    "scripts": [
+      {
+        "handle": "shop",
+        "src": "shop.js",
+        "pages": [
+          "*"
+        ]
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "cart_add",
+      "method": "POST",
+      "path": "/shop/cart/add",
+      "capability": "public",
+      "visitor": "start",
+      "rate_limit": 30,
+      "input": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "properties": {
+          "product_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "variation_id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9999
+          },
+          "add-to-cart": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "ajax": {
+            "type": "string",
+            "enum": [
+              "1"
+            ]
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "cart_url": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    {
+      "id": "cart_update",
+      "method": "POST",
+      "path": "/shop/cart/update",
+      "capability": "public",
+      "visitor": "start",
+      "rate_limit": 60,
+      "input": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "properties": {
+          "remove": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "update_cart": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    {
+      "id": "cart_undo",
+      "method": "POST",
+      "path": "/shop/cart/undo",
+      "capability": "public",
+      "visitor": "start",
+      "rate_limit": 60,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "maxLength": 32
+          }
+        }
+      }
+    },
+    {
+      "id": "cart_fragment",
+      "method": "GET",
+      "path": "/shop/cart/fragment",
+      "capability": "public",
+      "visitor": "read",
+      "rate_limit": 120,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "checkout_place",
+      "method": "POST",
+      "path": "/shop/checkout",
+      "capability": "public",
+      "visitor": "start",
+      "rate_limit": 10,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "billing_first_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_last_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_company": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_country": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_address_1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_address_2": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_city": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_state": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_postcode": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_phone": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_email": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "order_comments": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "payment_method": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "terms": {
+            "type": "string",
+            "maxLength": 5
+          },
+          "woocommerce_checkout_place_order": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "shipping_method": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      }
+    },
+    {
+      "id": "order_verify",
+      "method": "POST",
+      "path": "/shop/order/verify-email",
+      "capability": "public",
+      "visitor": "start",
+      "rate_limit": 5,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "key": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "verify": {
+            "type": "string",
+            "maxLength": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "account_address",
+      "method": "POST",
+      "path": "/shop/account/address",
+      "capability": "read",
+      "visitor": "read",
+      "rate_limit": 20,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "billing",
+              "shipping"
+            ]
+          },
+          "save_address": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "billing_first_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_last_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_company": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_country": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_address_1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_address_2": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_city": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_state": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_postcode": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_phone": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "billing_email": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_first_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_last_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_company": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_country": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_address_1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_address_2": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_city": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_state": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_postcode": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_phone": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "shipping_email": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    {
+      "id": "account_details",
+      "method": "POST",
+      "path": "/shop/account/details",
+      "capability": "read",
+      "visitor": "read",
+      "rate_limit": 10,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account_first_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "account_last_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "account_display_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "account_email": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "password_current": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "password_1": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "password_2": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "save_account_details": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    {
+      "id": "cart_coupon",
+      "method": "POST",
+      "path": "/shop/cart/coupon",
+      "capability": "public",
+      "visitor": "start",
+      "rate_limit": 20,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "coupon_code": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "remove_coupon": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "apply_coupon": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "cart",
+              "checkout"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "cart_shipping",
+      "method": "POST",
+      "path": "/shop/cart/shipping",
+      "capability": "public",
+      "visitor": "start",
+      "rate_limit": 60,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "shipping_method": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "calc_shipping": {
+            "type": "string",
+            "maxLength": 5
+          },
+          "calc_shipping_country": {
+            "type": "string",
+            "maxLength": 2
+          },
+          "calc_shipping_state": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "calc_shipping_postcode": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "cart",
+              "checkout"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "download",
+      "method": "GET",
+      "path": "/shop/download/{token}",
+      "capability": "public",
+      "rate_limit": 30,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "id": "export_products",
+      "method": "GET",
+      "path": "/shop/export/products.csv",
+      "capability": "edit_posts",
+      "rate_limit": 10,
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+[workspace]
+resolver = "2"
+members = [
+  "plugins/bulk-editor",
+  "plugins/currency-switcher",
+  "plugins/my-orders",
+  "plugins/page-cache",
+  "plugins/product-filter",
+  "plugins/shop",
+  "plugins/telegram-shop",
+  "core",
+  "crates/wprust-types",
+  "crates/wprust-data",
+  "crates/wprust-sdk",
+  "providers/mariadb",
+  "providers/sqlite",
+  "themes/news-basic",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Rostislav Sofronov <realmag777@gmail.com>"]
+
+[profile.release]
+opt-level = 3
+debug = false

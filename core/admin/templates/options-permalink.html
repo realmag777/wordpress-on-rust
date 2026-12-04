@@ -1,0 +1,26 @@
+<div class="wrap">
+<h1>{{ __("Permalink Settings") }}</h1>
+<form name="form" action="options-permalink" method="post">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<p>{{ __("WordPress offers you the ability to create a custom URL structure for your permalinks and archives. Custom URL structures can improve the aesthetics, usability, and forward-compatibility of your links.") | replace("WordPress", "WP Rust") }}</p>
+<h2 class="title">{{ __("Permalink structure") }}</h2>
+<table class="form-table permalink-structure" role="presentation">
+<tr><th scope="row">{{ __("Permalink structure") }}</th><td><fieldset class="structure-selection"><legend class="screen-reader-text">{{ __("Permalink structure") }}</legend>
+{% for st in structures %}<div class="row"><input id="permalink-input-{{ loop.index }}" name="selection" aria-describedby="permalink-desc-{{ loop.index }}" type="radio" value="{{ st.key }}"{% if st.key == structure and not is_custom %} checked='checked'{% endif %} />
+<div><label for="permalink-input-{{ loop.index }}">{{ st.label }}</label><p><code id="permalink-desc-{{ loop.index }}">{{ st.example }}</code></p></div></div>{% endfor %}
+<div class="row"><input id="custom_selection" name="selection" type="radio" value="custom"{% if is_custom %} checked='checked'{% endif %} />
+<div><label for="custom_selection">{{ __("Custom Structure") }}</label><p><span class="code"><code id="permalink-custom-structure">{{ site_url }}</code><input name="permalink_structure" id="permalink_structure" type="text" value="{{ structure }}" aria-describedby="permalink-custom-structure" class="regular-text code" /></span></p>
+<div class="available-structure-tags hide-if-no-js"><div id="custom_selection_updated" aria-live="assertive" class="screen-reader-text"></div><fieldset><legend>{{ __("Available tags:") }}</legend><ul role="list">
+{% for t in structure_tags %}<li><button type="button" class="button button-secondary" aria-label="{{ t.label }}" data-added="{{ t.added }}" data-removed="{{ t.removed }}" data-used="{{ t.used }}">%{{ t.tag }}%</button></li>
+{% endfor %}</ul></fieldset></div></div></div>
+</fieldset></td></tr>
+</table>
+<h2 class="title">{{ __("Optional") }}</h2>
+<p>{{ __("If you like, you may enter custom structures for your category and tag URLs here. For example, using <code>topics</code> as your category base would make your category links like <code>https://example.org/topics/uncategorized/</code>. If you leave these blank the defaults will be used.") | safe }}</p>
+<table class="form-table" role="presentation">
+<tr><th><label for="category_base">{{ __("Category base") }}</label></th><td><input name="category_base" id="category_base" type="text" value="{{ s.category_base }}" class="regular-text code" /></td></tr>
+<tr><th><label for="tag_base">{{ __("Tag base") }}</label></th><td><input name="tag_base" id="tag_base" type="text" value="{{ s.tag_base }}" class="regular-text code" /></td></tr>
+</table>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Save Changes") }}" /></p>
+</form>
+</div>

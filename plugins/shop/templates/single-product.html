@@ -1,0 +1,41 @@
+{# One product (WooCommerce single-product.php + content-single-product.php). #}
+{% extends "layout.html" %}
+{% block content %}
+{{ breadcrumbs() }}
+{{ shop_notices() }}
+<div id="product-{{ post.id }}" class="product type-product product-type-{{ post.meta.product_type or 'simple' }}{% if post.meta.on_sale %} sale{% endif %}">
+  <div class="woocommerce-product-gallery">
+    {% if post.meta.on_sale %}<span class="onsale">{{ t("Sale!", "shop") }}</span>{% endif %}
+    {% if post.thumbnail %}<figure class="woocommerce-product-gallery__image">{{ thumbnail(post, "large", priority=true) }}</figure>{% endif %}
+    {% set gallery = product_gallery(post) %}
+    {% if gallery %}<div class="woocommerce-product-gallery__thumbs">{% for img in gallery %}<a href="{{ img.url }}"><img src="{{ img.sizes.thumbnail.url if img.sizes and img.sizes.thumbnail else img.url }}" alt="{{ img.alt }}" loading="lazy" width="100" height="100"></a>{% endfor %}</div>{% endif %}
+  </div>
+  <div class="summary entry-summary">
+    <h1 class="product_title entry-title">{{ post.title }}</h1>
+    {{ rating_html(post) }}
+    <p class="price">{{ price_html(post) }}</p>
+    {% if post.excerpt %}<div class="woocommerce-product-details__short-description">{{ post.excerpt }}</div>{% endif %}
+    {% set ptype = post.meta.product_type or "simple" %}
+    {% if ptype == "variable" %}{% include "shop/add-to-cart-variable.html" %}{% elif ptype == "grouped" %}{% include "shop/add-to-cart-grouped.html" %}{% elif ptype == "simple" %}{% include "shop/add-to-cart-simple.html" %}{% else %}{{ add_to_cart(post) }}{% endif %}
+    <div class="product_meta">
+      {% if post.meta.sku %}<span class="sku_wrapper">{{ t("SKU:", "shop") }} <span class="sku">{{ post.meta.sku }}</span></span>{% endif %}
+      {% if post.terms.product_cat %}<span class="posted_in">{{ t("Categories:", "shop") }} {% for c in post.terms.product_cat %}<a href="{{ c.url }}" rel="tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+      {% if post.terms.product_tag %}<span class="tagged_as">{{ t("Tags:", "shop") }} {% for c in post.terms.product_tag %}<a href="{{ c.url }}" rel="tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+      {% if post.terms.product_brand %}<span class="posted_in brands">{{ t("Brand:", "shop") }} {% for c in post.terms.product_brand %}<a href="{{ c.url }}" rel="tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    </div>
+  </div>
+  {% set attrs = product_attributes(post) %}
+  <div class="woocommerce-tabs">
+    {% if post.content %}<section class="woocommerce-Tabs-panel" id="tab-description"><h2>{{ t("Description", "shop") }}</h2>{{ post.content }}</section>{% endif %}
+    {% if attrs %}<section class="woocommerce-Tabs-panel" id="tab-additional_information"><h2>{{ t("Additional information", "shop") }}</h2>
+      <table class="woocommerce-product-attributes shop_attributes"><tbody>
+      {% for a in attrs %}<tr class="woocommerce-product-attributes-item"><th scope="row">{{ t(a.label, "shop") }}</th><td>{% if a.terms %}{% for v in a.terms %}<a href="{{ v.url }}" rel="tag">{{ v.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% else %}{{ a["values"] | join(", ") }}{% endif %}</td></tr>{% endfor %}
+      </tbody></table></section>{% endif %}
+    {% include "shop/reviews.html" %}
+  </div>
+  {% set ups = upsell_products(post) %}
+  {% if ups %}<section class="up-sells upsells products"><h2>{{ t("You may also like&hellip;", "shop") | safe }}</h2><ul class="products columns-4">{% for product in ups %}{% include "shop/loop.html" %}{% endfor %}</ul></section>{% endif %}
+  {% set rel = related_products(post, limit=4) %}
+  {% if rel %}<section class="related products"><h2>{{ t("Related products", "shop") }}</h2><ul class="products columns-4">{% for product in rel %}{% include "shop/loop.html" %}{% endfor %}</ul></section>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+<div class="wrap">
+<h1>{{ heading }}</h1>
+<form method="post" action="plugin-settings?page={{ page }}">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+{% for sec in sections %}
+<h2 class="title">{{ sec.title }}</h2>
+{% if sec.description %}<p>{{ sec.description }}</p>{% endif %}
+<table class="form-table" role="presentation">
+{% for f in sec.fields %}<tr><th scope="row"><label for="{{ f.name }}">{{ f.label }}</label></th><td>
+{% if f.control == "checkbox" %}<label for="{{ f.name }}"><input type="checkbox" name="{{ f.name }}" id="{{ f.name }}" value="1"{% if f.checked %} checked="checked"{% endif %} /> {{ f.description }}</label>
+{% elif f.control == "select" %}<select name="{{ f.name }}" id="{{ f.name }}">{% for ch in f.choices %}<option value="{{ ch.k }}"{% if ch.k == f.value %} selected{% endif %}>{{ ch.v }}</option>{% endfor %}</select>
+{% elif f.control == "textarea" %}<textarea name="{{ f.name }}" id="{{ f.name }}" rows="5" class="large-text code">{{ f.value }}</textarea>
+{% elif f.control == "password" %}<input type="password" name="{{ f.name }}" id="{{ f.name }}" value="" class="regular-text" autocomplete="new-password" placeholder="{{ '••••••••' if f.is_set else '' }}" />{% if f.is_set %} <span class="description">{{ __("Leave empty to keep the current value.") }}</span>{% endif %}
+{% elif f.control == "number" %}<input type="number" name="{{ f.name }}" id="{{ f.name }}" value="{{ f.value }}" class="small-text" />
+{% else %}<input type="text" name="{{ f.name }}" id="{{ f.name }}" value="{{ f.value }}" class="regular-text" />{% endif %}
+{% if f.description and f.control != "checkbox" %}<p class="description">{{ f.description }}</p>{% endif %}
+</td></tr>{% endfor %}
+</table>
+{% endfor %}
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Save Changes") }}" /></p>
+</form>
+</div>

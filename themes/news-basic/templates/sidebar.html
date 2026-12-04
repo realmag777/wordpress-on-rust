@@ -1,0 +1,19 @@
+<aside class="sidebar" aria-label="{{ t("Sidebar") }}">
+  {% set areas = widgets("sidebar") %}
+  {% if areas %}
+    {% for w in areas %}
+    {% if w.html %}<section id="{{ w.id }}" class="widget {{ w.class }}">{% if w.title %}<h2 class="widget-title">{{ w.title }}</h2>{% endif %}{{ w.html }}</section>{% endif %}
+    {% endfor %}
+  {% else %}
+    <section class="widget">
+      <h2 class="widget-title">{{ t("Latest news") }}</h2>
+      {{ shortcode("latest_posts", type="news", count=5) }}
+    </section>
+    <section class="widget">
+      <h2 class="widget-title">{{ t("Categories") }}</h2>
+      <ul class="cat-list">
+        {% for c in terms("category", hide_empty=true) %}<li><a href="{{ c.url }}">{{ c.name }}</a> <span class="count">{{ c.count }}</span></li>{% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</aside>

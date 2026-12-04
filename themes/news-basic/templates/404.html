@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="error-404">
+  <h1 class="page-title">{{ t("Oops! That page can’t be found.") }}</h1>
+  <p>{{ t("It looks like nothing was found at this location. Maybe try a search?") }}</p>
+  <form class="search-form big" role="search" method="get" action="{{ url() }}">
+    <label class="screen-reader-text" for="s404">{{ t("Search for:") }}</label>
+    <input type="search" id="s404" name="s">
+    <button type="submit">{{ t("Search") }}</button>
+  </form>
+  <h2 class="section-title">{{ t("Latest news") }}</h2>
+  {{ shortcode("latest_posts", type="news", count=5) }}
+</section>
+{% endblock %}

@@ -1,0 +1,182 @@
+{
+  "$schema": "../../schemas/theme.schema.json",
+  "id": "husky-storefront",
+  "name": "HUSKY Storefront",
+  "version": "0.1.0",
+  "description": "The shop theme of the HUSKY Products Filter demo (WordPress Storefront + the storefront-child theme of products-filter.com) rebuilt for WP Rust: top bar, logo with text search, blue mega menu, breadcrumbs, left sidebar with the product filter, Storefront product grid, product page, cart, checkout and account in Storefront style. Storefront CSS (GPL) and the child theme CSS are used as they are; fonts are self-hosted.",
+  "author": "WP Rust",
+  "kind": "classic",
+  "menus": {
+    "primary": "Main menu (mega menu: second level = columns)",
+    "compatible": "Compatible (drop-down left of the main menu)",
+    "mobile": "Mobile menu"
+  },
+  "widget_areas": {
+    "sidebar": "Sidebar",
+    "footer": "Footer"
+  },
+  "supports": [
+    "thumbnails",
+    "menus",
+    "widgets"
+  ],
+  "customizer": [
+    {
+      "group": "theme_husky-storefront",
+      "key": "topbar_text",
+      "type": "string",
+      "default": "HUSKY Products Filter – flexible and easy professional filter for products in your woocommerce store [former WOOF]",
+      "label": "Top bar text"
+    },
+    {
+      "group": "theme_husky-storefront",
+      "key": "search_placeholder",
+      "type": "string",
+      "default": "text search by: title, content, sku, taxonomies title, meta fields",
+      "label": "Header search placeholder"
+    },
+    {
+      "group": "theme_husky-storefront",
+      "key": "search_notes",
+      "type": "string",
+      "default": "Enter: dress, sku-1755, man, wooman",
+      "label": "Header search hint"
+    },
+    {
+      "group": "theme_husky-storefront",
+      "key": "support_url",
+      "type": "string",
+      "default": "https://pluginus.net/support/forum/woof-woocommerce-products-filter/",
+      "label": "Top bar support link"
+    },
+    {
+      "group": "theme_husky-storefront",
+      "key": "download_url",
+      "type": "string",
+      "default": "https://products-filter.com/downloads",
+      "label": "Top bar download link"
+    },
+    {
+      "group": "theme_husky-storefront",
+      "key": "banner_url",
+      "type": "string",
+      "default": "https://github.com/realmag777/wordpress-on-rust",
+      "label": "Banner link (empty = no banner)"
+    },
+    {
+      "group": "theme_husky-storefront",
+      "key": "copyright",
+      "type": "string",
+      "default": "© WOOF - WooCommerce Products Filter, 2015 - 2026 | All rights reserved.",
+      "label": "Footer text"
+    }
+  ],
+  "content_types": [
+    {
+      "id": "news",
+      "label": "News",
+      "singular": "News item",
+      "public": true,
+      "has_archive": true,
+      "rewrite_slug": "news",
+      "supports": [
+        "title",
+        "editor",
+        "excerpt",
+        "thumbnail",
+        "author",
+        "revisions"
+      ],
+      "taxonomies": [
+        "category",
+        "post_tag"
+      ],
+      "menu_icon": "dashicons-megaphone",
+      "menu_position": 6
+    }
+  ],
+  "meta_fields": [
+    {
+      "object": "news",
+      "key": "source_url",
+      "type": "string",
+      "label": "Source URL"
+    },
+    {
+      "object": "news",
+      "key": "breaking",
+      "type": "bool",
+      "indexed": true,
+      "label": "Breaking news"
+    }
+  ],
+  "assets": {
+    "styles": [
+      {
+        "handle": "storefront-fonts",
+        "src": "css/fonts.css"
+      },
+      {
+        "handle": "storefront-gutenberg-blocks",
+        "src": "css/storefront/base/gutenberg-blocks.css"
+      },
+      {
+        "handle": "storefront-style",
+        "src": "css/storefront/style.css"
+      },
+      {
+        "handle": "storefront-icons",
+        "src": "css/storefront/base/icons.css"
+      },
+      {
+        "handle": "storefront-woocommerce-style",
+        "src": "css/storefront/woocommerce/woocommerce.css"
+      },
+      {
+        "handle": "storefront-woocommerce-brands-style",
+        "src": "css/storefront/woocommerce/extensions/brands.css"
+      },
+      {
+        "handle": "storefront-customizer",
+        "src": "css/storefront-inline.css"
+      },
+      {
+        "handle": "storefront-child-style",
+        "src": "css/child.css"
+      },
+      {
+        "handle": "storefront-child-customstyle",
+        "src": "css/customstyle.css"
+      },
+      {
+        "handle": "storefront-child-style-2",
+        "src": "css/child.css"
+      },
+      {
+        "handle": "storefront-child-fontello",
+        "src": "css/fontello.css"
+      },
+      {
+        "handle": "storefront-child-bages",
+        "src": "css/bages.css"
+      },
+      {
+        "handle": "husky-storefront",
+        "src": "css/husky.css"
+      }
+    ],
+    "scripts": [
+      {
+        "handle": "husky-storefront",
+        "src": "js/theme.js"
+      }
+    ],
+    "fonts": [
+      "fonts/fontello.woff2",
+      "fonts/sourcesanspro-400-latin.woff2"
+    ],
+    "replace_plugin_styles": [
+      "shop"
+    ]
+  }
+}

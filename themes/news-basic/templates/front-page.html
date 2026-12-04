@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1 class="screen-reader-text">{{ site.name }}</h1>
+{# Five latest news (constitution 8.3 example), count from the theme settings. #}
+{% set count = option("theme_news-basic.front_news_count") or 5 %}
+{% set latest = query(type="news", limit=count, order="date_desc") %}
+{% if latest.total > 0 %}
+<section class="lead-grid" aria-label="{{ t("Latest news") }}">
+  {% for post in latest %}
+    {% if loop.first %}
+    <article class="lead">
+      {% if post.thumbnail %}<a class="lead-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true">{{ thumbnail(post, "large", priority=true) }}</a>{% endif %}
+      <div class="lead-body">
+        {% if post.meta.breaking %}<span class="badge">{{ t("Breaking") }}</span>{% endif %}
+        <h2 class="lead-title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+        <p class="meta"><time datetime="{{ post.date }}">{{ post.date | date }}</time> · {{ post.author.name }} · {{ reading_time(post) }}</p>
+        <div class="excerpt">{{ post.excerpt }}</div>
+      </div>
+    </article>
+    <div class="lead-list">
+    {% else %}
+      {% include "parts/card.html" %}
+    {% endif %}
+    {% if loop.last %}</div>{% endif %}
+  {% endfor %}
+</section>
+<p class="more"><a class="button" href="{{ url(type="news") }}">{{ t("All news") }} &rarr;</a></p>
+{% else %}
+<section class="empty"><h2>{{ t("No news yet") }}</h2><p>{{ t("Add the first news item in the admin.") }}</p></section>
+{% endif %}
+{% set blog = query(type="post", limit=4) %}
+{% if blog.total > 0 %}
+<section class="blog-strip">
+  <h2 class="section-title">{{ t("From the blog") }}</h2>
+  <div class="cards">{% for post in blog %}{% include "parts/card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

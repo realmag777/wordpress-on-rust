@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+{{ breadcrumbs() }}
+<article class="entry entry-page">
+  <header class="entry-header"><h1 class="entry-title">{{ post.title }}</h1></header>
+  {% if post.thumbnail %}<figure class="entry-thumb">{{ thumbnail(post, "large", priority=true) }}</figure>{% endif %}
+  <div class="entry-content">{{ post.content }}</div>
+</article>
+{% include "parts/comments.html" %}
+{% endblock %}

@@ -1,0 +1,30 @@
+<div class="wrap">
+<h1>{{ __("Export") }}</h1>
+<p>{{ __("When you click the button below WP Rust will create an XML file for you to save to your computer.") }}</p>
+<p>{{ __("This format, which is called WordPress eXtended RSS or WXR, will contain your posts, pages, comments, custom fields, categories, and tags.") }}</p>
+<p>{{ __("Once you’ve saved the download file, you can use the Import function in another WP Rust or WordPress installation to import the content from this site.") }}</p>
+<h2>{{ __("Choose what to export") }}</h2>
+{% macro dates(prefix, months) %}<li><fieldset><legend class="screen-reader-text">{{ __("Date range:") }}</legend>
+<label for="{{ prefix }}-start-date" class="label-responsive">{{ __("Start date:") }}</label> <select name="{{ prefix }}_start_date" id="{{ prefix }}-start-date"><option value="0">&mdash; {{ __("Select") }} &mdash;</option>{% for m in months %}<option value="{{ m.value }}">{{ m.label }}</option>{% endfor %}</select>
+<label for="{{ prefix }}-end-date" class="label-responsive">{{ __("End date:") }}</label> <select name="{{ prefix }}_end_date" id="{{ prefix }}-end-date"><option value="0">&mdash; {{ __("Select") }} &mdash;</option>{% for m in months %}<option value="{{ m.value }}">{{ m.label }}</option>{% endfor %}</select></fieldset></li>{% endmacro %}
+{% macro author_status(prefix) %}<li><label><span class="label-responsive">{{ __("Authors:") }}</span> <select name="{{ prefix }}_author"><option value="0">{{ __("All") }}</option>{% for a in authors %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</select></label></li>{% endmacro %}
+{% macro status(prefix) %}<li><label for="{{ prefix }}-status" class="label-responsive">{{ __("Status:") }}</label> <select name="{{ prefix }}_status" id="{{ prefix }}-status"><option value="0">{{ __("All") }}</option><option value="publish">{{ __("Published") }}</option><option value="future">{{ __("Scheduled") }}</option><option value="draft">{{ __("Draft") }}</option><option value="pending">{{ __("Pending") }}</option><option value="private">{{ __("Private") }}</option></select></li>{% endmacro %}
+<form method="get" id="export-filters">
+<fieldset><legend class="screen-reader-text">{{ __("Content to export") }}</legend>
+<input type="hidden" name="download" value="true" />
+<p><label><input type="radio" name="content" value="all" checked="checked" aria-describedby="all-content-desc" /> {{ __("All content") }}</label></p>
+<p class="description" id="all-content-desc">{{ __("This will contain all of your posts, pages, comments, custom fields, terms, navigation menus, and custom posts.") }}</p>
+<p><label><input type="radio" name="content" value="post" /> {{ __("Posts") }}</label></p>
+<ul id="post-filters" class="export-filters">
+<li><label><span class="label-responsive">{{ __("Categories:") }}</span> <select name="cat" id="cat" class="postform"><option value="0" selected="selected">{{ __("All") }}</option>{% for t in cats %}<option class="level-0" value="{{ t.id }}">{{ t.name }}</option>{% endfor %}</select></label></li>
+{{ author_status("post") }}{{ dates("post", post_months) }}{{ status("post") }}
+</ul>
+<p><label><input type="radio" name="content" value="page" /> {{ __("Pages") }}</label></p>
+<ul id="page-filters" class="export-filters">{{ author_status("page") }}{{ dates("page", page_months) }}{{ status("page") }}</ul>
+{% for o in others %}<p><label><input type="radio" name="content" value="{{ o.id }}" /> {{ o.label }}</label></p>{% endfor %}
+<p><label><input type="radio" name="content" value="attachment" /> {{ __("Media") }}</label></p>
+<ul id="attachment-filters" class="export-filters">{{ dates("attachment", attachment_months) }}</ul>
+</fieldset>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Download Export File") }}" /></p>
+</form>
+</div>

@@ -1,0 +1,841 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/realmag777/wordpress-on-rust/blob/main/schemas/plugin.schema.json",
+  "title": "WP Rust plugin.json",
+  "description": "Everything a plugin registers must be declared here (law 4).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "version",
+    "wprust"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "valueType": {
+      "enum": [
+        "string",
+        "int",
+        "decimal",
+        "bool",
+        "datetime",
+        "json",
+        "money"
+      ]
+    },
+    "payloadType": {
+      "enum": [
+        "string",
+        "html",
+        "int",
+        "bool",
+        "money",
+        "post",
+        "price",
+        "object",
+        "json"
+      ]
+    },
+    "role": {
+      "enum": [
+        "price_stage",
+        "pipeline_stage",
+        "hooks",
+        "admin_page",
+        "settings_page",
+        "cron_job",
+        "mcp_tools",
+        "content_type",
+        "taxonomy",
+        "meta_fields",
+        "template_functions",
+        "routes",
+        "tables",
+        "page_builder",
+        "builder_element",
+        "data_provider",
+        "telegram_bot",
+        "shortcode",
+        "cache_backend",
+        "mail_transport",
+        "rest_endpoint",
+        "schema_provider"
+      ]
+    },
+    "setting": {
+      "type": "object",
+      "required": [
+        "group",
+        "key",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/valueType"
+        },
+        "default": {},
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "control": {
+          "enum": [
+            "text",
+            "textarea",
+            "checkbox",
+            "select",
+            "password",
+            "number",
+            "url",
+            "email"
+          ]
+        },
+        "choices": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "secret": {
+          "type": "boolean"
+        }
+      }
+    },
+    "column": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z_][a-z0-9_]*$"
+        },
+        "type": {
+          "oneOf": [
+            {
+              "enum": [
+                "id",
+                "bigint",
+                "int",
+                "bool",
+                "decimal",
+                "datetime",
+                "text",
+                "longtext",
+                "json"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "varchar": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "varchar"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "char": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "char"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "default": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "shortcode": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "attributes": {
+          "type": "object"
+        },
+        "content": {
+          "type": "boolean"
+        },
+        "request": {
+          "type": "boolean",
+          "description": "Rendered per request with the visitor context (cart, account): kept out of the cached content"
+        },
+        "output": {
+          "enum": [
+            "text",
+            "html",
+            "form"
+          ]
+        },
+        "capability": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+"
+    },
+    "wprust": {
+      "type": "string",
+      "description": "Compatible core version range, e.g. \">=0.1.0 <0.2.0\""
+    },
+    "description": {
+      "type": "string"
+    },
+    "crate": {
+      "type": "string"
+    },
+    "text_domain": {
+      "type": "string"
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "roles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/role"
+      },
+      "uniqueItems": true
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pipeline",
+          "stage"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "pipeline": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "pipelines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "stages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "payload": {
+            "$ref": "#/$defs/payloadType"
+          }
+        }
+      }
+    },
+    "hooks": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "filters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "defines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "action",
+                  "filter"
+                ]
+              },
+              "payload": {
+                "$ref": "#/$defs/payloadType"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "meta_fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "object",
+          "key",
+          "type"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "object": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z_][a-z0-9_]*$"
+          },
+          "type": {
+            "$ref": "#/$defs/valueType"
+          },
+          "indexed": {
+            "type": "boolean"
+          },
+          "translatable": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "multiple": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "content_types": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label"
+        ]
+      }
+    },
+    "taxonomies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "object_types"
+        ]
+      }
+    },
+    "taxonomy_patterns": {
+      "description": "Taxonomies made at run time from rows of a plugin table: id = prefix + row name (WooCommerce pa_*).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["prefix", "table", "object_types"],
+        "additionalProperties": false,
+        "properties": {
+          "prefix": {"type": "string", "pattern": "^[a-z][a-z0-9]{0,6}_$"},
+          "table": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}$"},
+          "name_column": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}$"},
+          "label_column": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,40}$"},
+          "object_types": {"type": "array", "items": {"type": "string"}},
+          "hierarchical": {"type": "boolean"},
+          "public": {"type": "boolean"},
+          "show_admin_column": {"type": "boolean"}
+        }
+      }
+    },
+    "settings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/setting"
+      }
+    },
+    "settings_page": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "menu_title",
+        "sections"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "menu_title": {
+          "type": "string"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capability": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "title",
+              "fields"
+            ]
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cap",
+          "roles"
+        ]
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "method",
+          "path",
+          "capability"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "DELETE",
+              "PATCH"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Capability checked by the core before the plugin is called; \"public\" for open endpoints"
+          },
+          "input": {
+            "type": "object",
+            "description": "JSON Schema of the input"
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "rate_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "visitor": {
+            "type": "string",
+            "enum": ["start", "read"],
+            "description": "Visitor session: start = create the bs_visitor cookie, read = pass it when present; same-origin check instead of a nonce"
+          },
+          "output": {
+            "type": "object",
+            "description": "JSON Schema of a JSON response; undeclared fields are cut out (security law 12)"
+          }
+        }
+      }
+    },
+    "cron": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "schedule"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "schedule": {
+            "type": "string"
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "mcp_tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "scope",
+          "capability",
+          "output"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)+$"
+          },
+          "scope": {
+            "enum": [
+              "admin",
+              "executor",
+              "public"
+            ]
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object"
+          },
+          "output": {
+            "type": "object",
+            "description": "JSON Schema of the result; undeclared fields are cut out (security law 12)"
+          }
+        }
+      }
+    },
+    "template_functions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z_][a-z0-9_]*$"
+      }
+    },
+    "admin_pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "menu_title",
+          "capability"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "menu_title": {
+            "type": "string"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capability": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer"
+          },
+          "input": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "columns"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/column"
+            },
+            "minItems": 1
+          },
+          "primary_key": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "indexes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "columns"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "unique": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^\\d+[dh]$"
+      }
+    },
+    "shortcodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/shortcode"
+      }
+    },
+    "rest": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "method",
+          "path",
+          "capability",
+          "output",
+          "rate_limit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PUT",
+              "DELETE",
+              "PATCH"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/api/"
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "input": {
+            "type": "object"
+          },
+          "output": {
+            "type": "object"
+          },
+          "rate_limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "styles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "handle",
+              "src"
+            ]
+          }
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "handle",
+              "src"
+            ]
+          }
+        },
+        "fonts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the plugin may do outside its own data; checked at runtime (26.10)",
+      "properties": {
+        "http": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "content",
+              "orders",
+              "customers",
+              "users",
+              "payments",
+              "settings"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "mail": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

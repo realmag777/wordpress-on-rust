@@ -1,0 +1,10 @@
+<article class="card card-{{ post.type }}{% if post.meta.breaking %} is-breaking{% endif %}">
+  {% if post.thumbnail %}<a class="card-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true">{{ thumbnail(post, "medium") }}</a>{% endif %}
+  <div class="card-body">
+    {% if post.meta.breaking %}<span class="badge">{{ t("Breaking") }}</span>{% endif %}
+    {% if post.terms.category %}<a class="kicker" href="{{ post.terms.category[0].url }}">{{ post.terms.category[0].name }}</a>{% endif %}
+    <h2 class="card-title"><a href="{{ post.url }}">{{ post.title }}</a></h2>
+    <p class="meta"><time datetime="{{ post.date }}">{{ post.date | date }}</time> · {{ reading_time(post) }}</p>
+    <div class="excerpt">{{ post.excerpt }}</div>
+  </div>
+</article>

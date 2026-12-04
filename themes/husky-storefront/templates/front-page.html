@@ -1,0 +1,15 @@
+{# The home page: the page chosen in Settings > Reading, full width like the demo (template-fullwidth). #}
+{% extends "layout.html" %}
+{% block body_extra %} page-template-template-fullwidth-php{% endblock %}
+{% block content %}
+{% if post %}
+<article id="post-{{ post.id }}" class="post-{{ post.id }} page type-page status-publish hentry">
+  <div class="entry-content">{{ post.content }}</div>
+</article>
+{% else %}
+<h1 class="screen-reader-text">{{ site.name }}</h1>
+{% set latest = query(type="product", limit=8, order="date_desc") %}
+{% if latest.total > 0 %}<section class="storefront-product-section storefront-recent-products"><h2 class="section-title">{{ t("New In", "shop") }}</h2><div class="woocommerce columns-4"><ul class="products columns-4">{% for product in latest %}{% include "shop/loop.html" %}{% endfor %}</ul></div></section>{% endif %}
+{% endif %}
+{% endblock %}
+{% block sidebar %}{% endblock %}

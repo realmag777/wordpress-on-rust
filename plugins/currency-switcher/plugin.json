@@ -1,0 +1,673 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "currency-switcher",
+  "name": "Currency switcher",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "The front currency switcher (dropdown, links, flags; first-visit detection), exchange rates from the National Bank of Ukraine and Privatbank with a guard against bad answers and a rate log, fixed product prices per currency and psychological price endings. Simplified FOX on top of the core currencies.",
+  "crate": "wprust-plugin-currency-switcher",
+  "text_domain": "currency-switcher",
+  "requires": [
+    "shop"
+  ],
+  "roles": [
+    "price_stage",
+    "meta_fields",
+    "settings_page",
+    "admin_page",
+    "shortcode",
+    "template_functions",
+    "cron_job",
+    "tables",
+    "mcp_tools",
+    "hooks"
+  ],
+  "permissions": {
+    "http": [
+      "bank.gov.ua",
+      "api.privatbank.ua"
+    ],
+    "data": [
+      "content",
+      "settings"
+    ]
+  },
+  "stages": [
+    {
+      "pipeline": "price",
+      "stage": "currency_conversion"
+    },
+    {
+      "pipeline": "price",
+      "stage": "rounding"
+    }
+  ],
+  "hooks": {
+    "actions": [
+      "currency_rates_updated"
+    ],
+    "filters": []
+  },
+  "meta_fields": [
+    {
+      "object": "product",
+      "key": "fixed_prices",
+      "type": "json",
+      "label": "Fixed prices per currency: {\"UAH\": {\"regular\": {\"amount\": \"1299\", \"currency\": \"UAH\"}, \"sale\": {...}}}"
+    },
+    {
+      "object": "product_variation",
+      "key": "fixed_prices",
+      "type": "json",
+      "label": "Fixed prices per currency"
+    }
+  ],
+  "settings": [
+    {
+      "group": "currency_switcher",
+      "key": "switcher_view",
+      "type": "string",
+      "default": "dropdown",
+      "label": "Switcher look",
+      "control": "select",
+      "choices": {
+        "dropdown": "Dropdown",
+        "links": "Links",
+        "flags": "Flags only"
+      }
+    },
+    {
+      "group": "currency_switcher",
+      "key": "show_flags",
+      "type": "bool",
+      "default": true,
+      "label": "Show flags (emoji, no images)",
+      "control": "checkbox"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "hidden_currencies",
+      "type": "json",
+      "default": [],
+      "label": "Hidden currencies (codes, enabled but not offered), e.g. [\"USD\"]",
+      "control": "textarea"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "detect_on_first_visit",
+      "type": "string",
+      "default": "none",
+      "label": "Detect the currency on the first visit",
+      "control": "select",
+      "choices": {
+        "none": "No",
+        "browser": "From the browser language and region"
+      }
+    },
+    {
+      "group": "currency_switcher",
+      "key": "rate_sources",
+      "type": "json",
+      "default": {},
+      "label": "Rate source per currency: {\"UAH\": \"nbu\"} (ecb, nbu, privatbank, manual)",
+      "control": "textarea"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "privatbank_kind",
+      "type": "string",
+      "default": "sale",
+      "label": "Privatbank rate",
+      "control": "select",
+      "choices": {
+        "buy": "Buy",
+        "sale": "Sale",
+        "mid": "Middle"
+      }
+    },
+    {
+      "group": "currency_switcher",
+      "key": "update_every_hours",
+      "type": "int",
+      "default": 6,
+      "label": "Update rates every (hours)",
+      "control": "number"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "rate_floor",
+      "type": "json",
+      "default": {},
+      "label": "Lowest accepted rate per currency: {\"UAH\": \"40\"}",
+      "control": "textarea"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "rate_ceiling",
+      "type": "json",
+      "default": {},
+      "label": "Highest accepted rate per currency: {\"UAH\": \"60\"}",
+      "control": "textarea"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "max_jump_percent",
+      "type": "string",
+      "default": "10",
+      "label": "Reject a fetched rate that differs from the current one by more than (%)"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "fixed_prices_enabled",
+      "type": "bool",
+      "default": true,
+      "label": "Use fixed prices of products in other currencies",
+      "control": "checkbox"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "price_endings",
+      "type": "json",
+      "default": {},
+      "label": "Price endings: {\"UAH\": {\"step\": \"10\", \"ending\": \"9\", \"mode\": \"up\"}, \"EUR\": {\"step\": \"1\", \"ending\": \"0.99\", \"mode\": \"up\"}}",
+      "control": "textarea"
+    },
+    {
+      "group": "currency_switcher",
+      "key": "endings_apply_to",
+      "type": "string",
+      "default": "converted",
+      "label": "Apply endings to",
+      "control": "select",
+      "choices": {
+        "converted": "Converted prices only",
+        "all": "All prices, base currency too"
+      }
+    }
+  ],
+  "settings_page": {
+    "id": "currency-switcher",
+    "title": "Currency switcher",
+    "menu_title": "Currency switcher",
+    "parent": "options-general",
+    "capability": "manage_currencies",
+    "sections": [
+      {
+        "id": "switcher",
+        "title": "Switcher",
+        "fields": [
+          "currency_switcher.switcher_view",
+          "currency_switcher.show_flags",
+          "currency_switcher.hidden_currencies",
+          "currency_switcher.detect_on_first_visit"
+        ]
+      },
+      {
+        "id": "rates",
+        "title": "Rates",
+        "fields": [
+          "currency_switcher.rate_sources",
+          "currency_switcher.privatbank_kind",
+          "currency_switcher.update_every_hours",
+          "currency_switcher.rate_floor",
+          "currency_switcher.rate_ceiling",
+          "currency_switcher.max_jump_percent"
+        ]
+      },
+      {
+        "id": "prices",
+        "title": "Prices",
+        "fields": [
+          "currency_switcher.fixed_prices_enabled",
+          "currency_switcher.price_endings",
+          "currency_switcher.endings_apply_to"
+        ]
+      }
+    ]
+  },
+  "tables": [
+    {
+      "name": "rate_log",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "code",
+          "type": {
+            "char": 3
+          }
+        },
+        {
+          "name": "source",
+          "type": {
+            "varchar": 20
+          }
+        },
+        {
+          "name": "old_rate",
+          "type": {
+            "varchar": 30
+          },
+          "default": "''"
+        },
+        {
+          "name": "rate",
+          "type": {
+            "varchar": 30
+          },
+          "default": "''"
+        },
+        {
+          "name": "status",
+          "type": {
+            "varchar": 10
+          }
+        },
+        {
+          "name": "reason",
+          "type": {
+            "varchar": 200
+          },
+          "default": "''"
+        },
+        {
+          "name": "created",
+          "type": "datetime"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "code_created",
+          "columns": [
+            "code",
+            "created"
+          ]
+        }
+      ]
+    }
+  ],
+  "retention": {
+    "rate_log": "90d"
+  },
+  "cron": [
+    {
+      "id": "fetch_rates",
+      "schedule": "0 5 * * * *",
+      "retries": 2
+    }
+  ],
+  "template_functions": [
+    "currencies",
+    "currency_switcher"
+  ],
+  "shortcodes": [
+    {
+      "name": "currency_switcher",
+      "description": "The currency switcher: [currency_switcher view=\"dropdown|links|flags\"]",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "dropdown",
+              "links",
+              "flags"
+            ]
+          },
+          "flags": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output": "html"
+    },
+    {
+      "name": "current_currency",
+      "description": "The visitor's currency: [current_currency format=\"{flag} {code}\"] ({flag} {code} {symbol} {description})",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "type": "string",
+            "maxLength": 40
+          }
+        }
+      },
+      "output": "text"
+    }
+  ],
+  "mcp_tools": [
+    {
+      "name": "currency_switcher.rates_fetch",
+      "scope": "admin",
+      "capability": "manage_currencies",
+      "readonly": false,
+      "description": "Fetch exchange rates from the sources set per currency (NBU, Privatbank). apply=false is a dry run that only shows old/new rates and the change.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "codes": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "apply": {
+            "type": "boolean"
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "old_rate": {
+                  "type": "string"
+                },
+                "new_rate": {
+                  "type": "string"
+                },
+                "change_percent": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "currency_switcher.rate_log",
+      "scope": "executor",
+      "capability": "manage_currencies",
+      "readonly": true,
+      "description": "Last fetched rates with their status (ok, rejected, failed).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "entries": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "old_rate": {
+                  "type": "string"
+                },
+                "rate": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "currency_switcher.fixed_prices_set",
+      "scope": "admin",
+      "capability": "edit_posts",
+      "readonly": false,
+      "description": "Set or remove a fixed price of a product in a non-base currency: {id, currency, regular: \"1299\" | null, sale?: \"1199\" | null}. null removes.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "regular": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          },
+          "sale": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d+(\\.\\d{1,4})?$"
+          }
+        },
+        "required": [
+          "id",
+          "currency"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "prices": {
+            "type": "object",
+            "maxProperties": 30,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "regular": {
+                  "type": "string"
+                },
+                "sale": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "catalog.currencies",
+      "scope": "public",
+      "capability": "public",
+      "readonly": true,
+      "description": "Currencies a visitor can choose, with symbol and rate to the base currency.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "type": "string"
+          },
+          "currencies": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "rate": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "catalog.prices",
+      "scope": "public",
+      "capability": "public",
+      "readonly": true,
+      "description": "Prices of products in a currency: {ids: [..] (max 20), currency}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "integer"
+            }
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        },
+        "required": [
+          "ids",
+          "currency"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "price": {
+                  "type": "string"
+                },
+                "regular": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "display": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "admin_pages": [
+    {
+      "id": "currency-rates",
+      "title": "Currency rates",
+      "menu_title": "Currency rates",
+      "parent": "options-general",
+      "capability": "manage_currencies",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "preview",
+              "apply"
+            ]
+          },
+          "_wpnonce": {
+            "type": "string"
+          },
+          "page": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "assets": {
+    "styles": [
+      {
+        "handle": "currency-switcher",
+        "src": "switcher.css"
+      }
+    ],
+    "scripts": [
+      {
+        "handle": "currency-switcher",
+        "src": "switcher.js"
+      }
+    ]
+  }
+}

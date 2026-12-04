@@ -1,0 +1,22 @@
+<div class="wrap">
+<h1>{{ __("Edit") }} {{ singular }}</h1>
+<div id="ajax-response"></div>
+<form name="edittag" id="edittag" method="post" action="term?taxonomy={{ tax }}" class="validate">
+<input type="hidden" name="action" value="editedtag"/>
+<input type="hidden" name="tag_ID" value="{{ term.id }}"/>
+<input type="hidden" name="taxonomy" value="{{ tax }}"/>
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<table class="form-table" role="presentation">
+<tr class="form-field form-required term-name-wrap"><th scope="row"><label for="name">{{ _x("Name", "term name") }}</label></th><td><input name="name" id="name" type="text" value="{{ term.name }}" size="40" aria-required="true" aria-describedby="name-description" /><p class="description" id="name-description">{{ __("The name is how it appears on your site.") }}</p></td></tr>
+<tr class="form-field term-slug-wrap"><th scope="row"><label for="slug">{{ __("Slug") }}</label></th><td><input name="slug" id="slug" type="text" value="{{ term.slug }}" size="40" aria-describedby="slug-description" /><p class="description" id="slug-description">{{ __("The &#8220;slug&#8221; is the URL-friendly version of the name. It is usually all lowercase and contains only letters, numbers, and hyphens.") | safe }}</p></td></tr>
+{% if hierarchical %}<tr class="form-field term-parent-wrap"><th scope="row"><label for="parent">{{ __("Parent Category") }}</label></th><td><select name='parent' id='parent' class='postform'><option value='-1'>{{ __("None") }}</option>{% for p in parents %}<option value="{{ p.id }}"{% if p.id == term.parent_id %} selected="selected"{% endif %}>{{ p.name | safe }}</option>{% endfor %}</select></td></tr>{% endif %}
+<tr class="form-field term-description-wrap"><th scope="row"><label for="description">{{ __("Description") }}</label></th><td><textarea name="description" id="description" rows="5" cols="50" class="large-text" aria-describedby="description-description">{{ term.description }}</textarea><p class="description" id="description-description">{{ __("The description is not prominent by default; however, some themes may show it.") }}</p></td></tr>
+<tr class="form-field"><th scope="row"><label for="bs_seo_title">{{ __("SEO title") }}</label></th><td><input type="hidden" name="bs_seo_present" value="1" /><input name="bs_seo_title" id="bs_seo_title" type="text" value="{{ seo.title }}" size="40" /></td></tr>
+<tr class="form-field"><th scope="row"><label for="bs_seo_description">{{ __("Meta description") }}</label></th><td><textarea name="bs_seo_description" id="bs_seo_description" rows="2" class="large-text">{{ seo.description }}</textarea><p><label><input type="checkbox" name="bs_seo_noindex" value="1"{% if seo.noindex %} checked{% endif %} /> noindex</label></p></td></tr>
+</table>
+<div class="edit-tag-actions">
+<input type="submit" class="button button-primary" value="{{ __("Update") }}" />
+<span id="delete-link"><a class="delete" href="{{ delete }}">{{ __("Delete") }}</a></span>
+</div>
+</form>
+</div>

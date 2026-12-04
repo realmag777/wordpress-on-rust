@@ -1,0 +1,46 @@
+{
+  "$comment": "User roles and capabilities, same as WordPress. Plugins add capabilities through `capabilities` in plugin.json. Edited by the agent or by hand.",
+  "roles": {
+    "administrator": {
+      "name": "Administrator",
+      "capabilities": [
+        "switch_themes", "edit_themes", "activate_plugins", "edit_plugins", "edit_users", "edit_files", "manage_options",
+        "moderate_comments", "manage_categories", "manage_links", "upload_files", "import", "unfiltered_html",
+        "edit_posts", "edit_others_posts", "edit_published_posts", "publish_posts", "edit_pages", "read",
+        "edit_others_pages", "edit_published_pages", "publish_pages", "delete_pages", "delete_others_pages",
+        "delete_published_pages", "delete_posts", "delete_others_posts", "delete_published_posts",
+        "delete_private_posts", "edit_private_posts", "read_private_posts", "delete_private_pages",
+        "edit_private_pages", "read_private_pages", "delete_users", "create_users", "unfiltered_upload",
+        "edit_dashboard", "view_site_health_checks", "update_plugins", "delete_plugins", "install_plugins", "update_themes", "install_themes",
+        "update_core", "list_users", "remove_users", "promote_users", "edit_theme_options", "delete_themes", "export",
+        "manage_currencies", "manage_scheduler", "manage_mcp"
+      ]
+    },
+    "editor": {
+      "name": "Editor",
+      "capabilities": [
+        "moderate_comments", "manage_categories", "manage_links", "upload_files", "unfiltered_html", "edit_posts",
+        "edit_others_posts", "edit_published_posts", "publish_posts", "edit_pages", "read", "edit_others_pages",
+        "edit_published_pages", "publish_pages", "delete_pages", "delete_others_pages", "delete_published_pages",
+        "delete_posts", "delete_others_posts", "delete_published_posts", "delete_private_posts", "edit_private_posts",
+        "read_private_posts", "delete_private_pages", "edit_private_pages", "read_private_pages"
+      ]
+    },
+    "author": {
+      "name": "Author",
+      "capabilities": ["upload_files", "edit_posts", "edit_published_posts", "publish_posts", "read", "delete_posts", "delete_published_posts"]
+    },
+    "contributor": {
+      "name": "Contributor",
+      "capabilities": ["edit_posts", "read", "delete_posts"]
+    },
+    "subscriber": {
+      "name": "Subscriber",
+      "capabilities": ["read"]
+    },
+    "customer": {
+      "name": "Customer",
+      "capabilities": ["read"]
+    }
+  }
+}

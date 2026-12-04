@@ -1,0 +1,71 @@
+{# Comments block of a post (WordPress comments.php). Data: comments(post) — see core comments::thread. #}
+{% set cm = comments(post) %}
+{% if cm and (cm.open or cm.count > 0) %}
+<section id="comments" class="comments-area">
+  {% if cm.count > 0 %}
+  <h2 class="comments-title">{% if cm.count == 1 %}{{ t("One comment") }}{% else %}{{ cm.count }} {{ t("comments") }}{% endif %}</h2>
+  {% endif %}
+  {% if cm["items"] %}
+  <ol class="comment-list">
+    {% for c in cm["items"] recursive %}
+    <li id="comment-{{ c.id }}" class="comment depth-{{ c.depth }}{% if c.by_post_author %} bypostauthor{% endif %}{% if c.children %} parent{% endif %}">
+      <article id="div-comment-{{ c.id }}" class="comment-body">
+        <footer class="comment-meta">
+          <div class="comment-author vcard">
+            {% if cm.form.show_avatars %}<span class="avatar" aria-hidden="true">{{ c.initials }}</span>{% endif %}
+            <b class="fn">{% if c.author_url %}<a href="{{ c.author_url }}" rel="external nofollow ugc" class="url">{{ c.author }}</a>{% else %}{{ c.author }}{% endif %}</b>
+          </div>
+          <div class="comment-metadata"><a href="#comment-{{ c.id }}"><time datetime="{{ c.date }}">{{ c.date_text }}</time></a></div>
+          {% if c.pending %}<em class="comment-awaiting-moderation">{{ t("Your comment is awaiting moderation.") }}</em>{% endif %}
+        </footer>
+        <div class="comment-content">{{ c.content | safe }}</div>
+        {% if cm.open and not c.pending and c.depth < cm.form.max_depth %}
+        <div class="reply"><a rel="nofollow" class="comment-reply-link" href="#respond" data-commentid="{{ c.id }}" data-belowelement="div-comment-{{ c.id }}" aria-label="{{ t('Reply to') }} {{ c.author }}">{{ t("Reply") }}</a></div>
+        {% endif %}
+      </article>
+      {% if c.children %}<ol class="children">{{ loop(c.children) }}</ol>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  {% if cm.pages %}
+  <nav class="navigation comments-pagination" aria-label="{{ t('Comments pagination') }}"><h2 class="screen-reader-text">{{ t("Comments pagination") }}</h2><div class="nav-links">
+    {% if cm.pages.prev %}<a class="prev page-numbers" href="{{ cm.pages.prev }}">&laquo; {{ t("Older comments") }}</a>{% endif %}
+    {% for p in cm.pages.links %}{% if p.current %}<span aria-current="page" class="page-numbers current">{{ p.n }}</span>{% else %}<a class="page-numbers" href="{{ p.url }}">{{ p.n }}</a>{% endif %} {% endfor %}
+    {% if cm.pages.next %}<a class="next page-numbers" href="{{ cm.pages.next }}">{{ t("Newer comments") }} &raquo;</a>{% endif %}
+  </div></nav>
+  {% endif %}
+  {% if not cm.open and cm.count > 0 %}<p class="no-comments">{{ t("Comments are closed.") }}</p>{% endif %}
+  {% if cm.open %}
+  <div id="respond" class="comment-respond">
+    <h3 id="reply-title" class="comment-reply-title">{{ t("Leave a Reply") }} <small><a rel="nofollow" id="cancel-comment-reply-link" href="#respond" hidden>{{ t("Cancel reply") }}</a></small></h3>
+    {% if cm.form.must_log_in %}
+    <p class="must-log-in">{{ t("You must be") }} <a href="{{ cm.form.login_url }}">{{ t("logged in") }}</a> {{ t("to post a comment.") }}</p>
+    {% else %}
+    <form action="{{ cm.form.action }}" method="post" id="commentform" class="comment-form">
+      {% if cm.form.user %}
+      <p class="logged-in-as">{{ t("Logged in as") }} {{ cm.form.user.name }}.</p>
+      {% else %}
+      <p class="comment-notes"><span id="email-notes">{{ t("Your email address will not be published.") }}</span>{% if cm.form.require_name_email %} {{ t("Required fields are marked") }} <span class="required">*</span>{% endif %}</p>
+      {% endif %}
+      <p class="comment-form-comment"><label for="comment">{{ t("Comment") }} <span class="required">*</span></label><textarea id="comment" name="comment" cols="45" rows="6" maxlength="65525" required></textarea></p>
+      {% if not cm.form.user %}
+      <p class="comment-form-author"><label for="author">{{ t("Name") }}{% if cm.form.require_name_email %} <span class="required">*</span>{% endif %}</label><input id="author" name="author" type="text" maxlength="245" autocomplete="name"{% if cm.form.require_name_email %} required{% endif %} /></p>
+      <p class="comment-form-email"><label for="email">{{ t("Email") }}{% if cm.form.require_name_email %} <span class="required">*</span>{% endif %}</label><input id="email" name="email" type="email" maxlength="100" aria-describedby="email-notes" autocomplete="email"{% if cm.form.require_name_email %} required{% endif %} /></p>
+      <p class="comment-form-url"><label for="url">{{ t("Website") }}</label><input id="url" name="url" type="url" maxlength="200" autocomplete="url" /></p>
+      {% if cm.form.cookies_opt_in %}<p class="comment-form-cookies-consent"><input id="wp-comment-cookies-consent" name="wp-comment-cookies-consent" type="checkbox" value="yes" /> <label for="wp-comment-cookies-consent">{{ t("Save my name, email, and website in this browser for the next time I comment.") }}</label></p>{% endif %}
+      {% endif %}
+      <p class="comment-form-hp" aria-hidden="true"><label for="bs_hp">Leave this field empty</label><input id="bs_hp" name="bs_hp" type="text" tabindex="-1" autocomplete="off" /></p>
+      <p class="form-submit">
+        <input name="submit" type="submit" id="submit" class="button" value="{{ t('Post Comment') }}" />
+        <input type="hidden" name="comment_post_ID" value="{{ cm.form.post_id }}" id="comment_post_ID" />
+        <input type="hidden" name="comment_parent" id="comment_parent" value="0" />
+        <input type="hidden" name="bs_token" value="{{ cm.form.token }}" />
+        {% if cm.form.lang %}<input type="hidden" name="lang" value="{{ cm.form.lang }}" />{% endif %}
+      </p>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}

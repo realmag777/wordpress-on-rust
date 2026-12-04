@@ -1,0 +1,31 @@
+{% extends "layout.html" %}
+{% block content %}
+{{ breadcrumbs() }}
+<article class="entry entry-{{ post.type }}">
+  <header class="entry-header">
+    {% if post.meta.breaking %}<span class="badge">{{ t("Breaking") }}</span>{% endif %}
+    {% if post.terms.category %}<a class="kicker" href="{{ post.terms.category[0].url }}">{{ post.terms.category[0].name }}</a>{% endif %}
+    <h1 class="entry-title">{{ post.title }}</h1>
+    <p class="meta">
+      <time datetime="{{ post.date }}">{{ post.date | date }}</time>
+      · <a href="{{ post.author.url }}">{{ post.author.name }}</a>
+      · {{ reading_time(post) }}
+    </p>
+  </header>
+  {% if post.thumbnail %}<figure class="entry-thumb">{{ thumbnail(post, "large", priority=true) }}</figure>{% endif %}
+  <div class="entry-content">{{ post.content }}</div>
+  {% if post.meta.source_url %}<p class="source">{{ t("Source") }}: <a href="{{ post.meta.source_url }}" rel="nofollow noopener">{{ post.meta.source_url }}</a></p>{% endif %}
+  {% if post.terms.post_tag %}
+  <footer class="entry-footer"><span class="tags-label">{{ t("Tags") }}:</span>
+    {% for tag in post.terms.post_tag %}<a class="tag" href="{{ tag.url }}" rel="tag">{{ tag.name }}</a>{% endfor %}
+  </footer>
+  {% endif %}
+</article>
+{% include "parts/comments.html" %}
+{% set related = query(type=post.type, limit=3, exclude=[post.id]) %}
+{% if related.total > 0 %}
+<section class="related"><h2 class="section-title">{{ t("Read also") }}</h2>
+  <div class="cards">{% for post in related %}{% include "parts/card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

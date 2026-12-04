@@ -1,0 +1,21 @@
+<footer id="colophon" class="site-footer">
+  <div class="footer-main-section">
+    <div class="col-full footer-container">
+      {% set fw = widgets("footer") %}
+      {% if fw %}<div class="footer-widgets">{% for w in fw %}{% if w.html %}<div id="{{ w.id }}" class="widget {{ w.class }}">{% if w.title %}<span class="gamma widget-title">{{ w.title }}</span>{% endif %}{{ w.html }}</div>{% endif %}{% endfor %}</div>{% endif %}
+      <div class="storefront-handheld-footer-bar">
+        <ul class="columns-3">
+          <li class="my-account"><a href="{{ shop_url('myaccount') if shop_url is defined else url() }}">{{ t("My Account", "shop") }}</a></li>
+          <li class="search"><a href="#husky-header-search">{{ t("Search") }}</a></li>
+          <li class="cart"><a class="footer-cart-contents" href="{{ shop_url('cart') if shop_url is defined else url() }}">{{ t("Cart", "shop") }} <span class="count">{{ cart_count() if cart_count is defined else 0 }}</span></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="subfooter-credits">
+    <div class="col-full footer-credits-container">
+      <div class="subfooter-col-1">{{ option("theme_husky-storefront.copyright") or ("© " ~ site.name) }}</div>
+      <div class="subfooter-col-2"></div>
+    </div>
+  </div>
+</footer>

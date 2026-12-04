@@ -1,0 +1,85 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ label }}</h1>
+ <a href="{{ new_href }}" class="page-title-action">{{ add_label }}</a>
+{% if search %}<span class="subtitle">{{ __("Search results for:") }} <strong>{{ search }}</strong></span>{% endif %}
+<hr class="wp-header-end">
+<h2 class='screen-reader-text'>{{ __("Filter posts list") }}</h2><ul class='subsubsub'>
+{% for v in views %}	<li class='{{ v.key }}'><a href="{{ v.href }}"{% if v.current %} class="current" aria-current="page"{% endif %}>{{ v.label }} <span class="count">({{ v.count }})</span></a>{% if not loop.last %} |{% endif %}</li>
+{% endfor %}</ul>
+<form id="posts-filter" method="get">
+<p class="search-box">
+	<label class="screen-reader-text" for="post-search-input">{{ search_label }}:</label>
+	<input type="search" id="post-search-input" name="s" value="{{ search or '' }}" />
+	<input type="submit" id="search-submit" class="button button-compact" value="{{ search_label }}" /></p>
+<input type="hidden" name="post_status" class="post_status_page" value="{{ status }}" />
+<input type="hidden" name="post_type" class="post_type_page" value="{{ ptype }}" />
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ bulk_nonce }}" />
+<div class="tablenav top">
+	<div class="alignleft actions bulkactions">
+		<label for="bulk-action-selector-top" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action" id="bulk-action-selector-top">
+<option value="-1">{{ __("Bulk actions") }}</option>
+{% if is_trash %}	<option value="untrash">{{ __("Restore") }}</option>
+	<option value="delete">{{ __("Delete permanently") }}</option>
+{% else %}	<option value="edit" class="hide-if-no-js">{{ __("Edit") }}</option>
+	<option value="trash">{{ __("Move to Trash") }}</option>
+{% endif %}</select>
+<input type="submit" name="bulk_action" id="doaction" class="button action button-compact" value="{{ __("Apply") }}" />
+	</div>
+	<div class="alignleft actions">
+	{% if months %}<label for="filter-by-date" class="screen-reader-text">{{ __("Filter by date") }}</label>
+	<select name="m" id="filter-by-date">
+		<option value="0">{{ __("All dates") }}</option>
+		{% for mo in months %}<option {% if mo.value == m %}selected='selected' {% endif %}value='{{ mo.value }}'>{{ mo.label }}</option>{% endfor %}
+	</select>{% endif %}
+	{% if cats %}<label class="screen-reader-text" for="cat">{{ __("Filter by category") }}</label><select name='cat' id='cat' class='postform'>
+	<option value='0'>{{ __("All Categories") }}</option>
+	{% for ct in cats %}<option class="level-{{ ct.level }}" value="{{ ct.id }}"{% if ct.id|string == cat %} selected="selected"{% endif %}>{{ ct.name | safe }}</option>{% endfor %}
+</select>{% endif %}
+	<input type="submit" name="filter_action" id="post-query-submit" class="button button-compact" value="{{ __("Filter") }}" />
+	{% if is_trash and rows %}<input type="submit" name="delete_all" id="delete_all" class="button apply button-compact" value="{{ __("Empty Trash") }}" />{% endif %}
+	</div>
+	<div class='tablenav-pages{% if pages <= 1 %} one-page{% endif %}'><span class="displaying-num">{{ items_label }}</span>
+	<span class='pagination-links'>{% if prev %}<a class="first-page button" href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}paged=1"><span aria-hidden="true">&laquo;</span></a>
+	<a class="prev-page button" href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}paged={{ prev }}"><span aria-hidden="true">&lsaquo;</span></a>{% else %}<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&laquo;</span>
+	<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&lsaquo;</span>{% endif %}
+	<span class="paging-input"><label for="current-page-selector" class="screen-reader-text">{{ __("Current Page") }}</label><input class='current-page' id='current-page-selector' type='text' name='paged' value='{{ paged }}' size='1' aria-describedby='table-paging' /><span class='tablenav-paging-text'> {{ __("of") }} <span class='total-pages'>{{ pages }}</span></span></span>
+	{% if next %}<a class="next-page button" href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}paged={{ next }}"><span aria-hidden="true">&rsaquo;</span></a>
+	<a class="last-page button" href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}paged={{ pages }}"><span aria-hidden="true">&raquo;</span></a>{% else %}<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&rsaquo;</span>
+	<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&raquo;</span>{% endif %}</span></div>
+	<br class="clear" />
+</div>
+<h2 class='screen-reader-text'>{{ __("Posts list") }}</h2>
+<table class="wp-list-table widefat fixed striped table-view-list {{ 'pages' if hierarchical else 'posts' }}">
+<thead>
+<tr>
+	<td id='cb' class='manage-column column-cb check-column'><input id="cb-select-all-1" type="checkbox" /><label for="cb-select-all-1"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td><th scope="col" id='title' class='manage-column column-title column-primary sortable {{ "asc" if orderby == "title" and order == "asc" else "desc" }}'><a href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}orderby=title&amp;order={{ 'desc' if orderby == 'title' and order == 'asc' else 'asc' }}"><span>{{ __("Title") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th><th scope="col" id='author' class='manage-column column-author'>{{ __("Author") }}</th>{% for t in taxes %}<th scope="col" id='{{ "categories" if t.id == "category" else ("tags" if t.id == "post_tag" else "taxonomy-" ~ t.id) }}' class='manage-column column-{{ "categories" if t.id == "category" else ("tags" if t.id == "post_tag" else "taxonomy-" ~ t.id) }}'>{{ t.label }}</th>{% endfor %}{% if with_comments %}<th scope="col" id='comments' class='manage-column column-comments num'><span class="vers comment-grey-bubble" title="{{ __("Comments") }}" aria-hidden="true"></span><span class="screen-reader-text">{{ __("Comments") }}</span></th>{% endif %}<th scope="col" id='date' class='manage-column column-date sortable {% if orderby == "date" %}sorted {{ order }}{% else %}asc{% endif %}'><a href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}orderby=date&amp;order={{ 'asc' if orderby == 'date' and order == 'desc' else 'desc' }}"><span>{{ __("Date") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+</tr>
+</thead>
+<tbody id="the-list">
+{% for r in rows %}{% include "post-row.html" %}
+{% else %}
+<tr class="no-items"><td class="colspanchange" colspan="{{ 3 + taxes|length }}">{{ __("No posts found.") if not is_trash else __("No posts found in Trash.") }}</td></tr>
+{% endfor %}
+</tbody>
+<tfoot>
+<tr>
+	<td class='manage-column column-cb check-column'><input id="cb-select-all-2" type="checkbox" /><label for="cb-select-all-2"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td><th scope="col" class='manage-column column-title column-primary sortable {{ "asc" if orderby == "title" and order == "asc" else "desc" }}'><a href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}orderby=title&amp;order={{ 'desc' if orderby == 'title' and order == 'asc' else 'asc' }}"><span>{{ __("Title") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th><th scope="col" class='manage-column column-author'>{{ __("Author") }}</th>{% for t in taxes %}<th scope="col" id='{{ "categories" if t.id == "category" else ("tags" if t.id == "post_tag" else "taxonomy-" ~ t.id) }}' class='manage-column column-{{ "categories" if t.id == "category" else ("tags" if t.id == "post_tag" else "taxonomy-" ~ t.id) }}'>{{ t.label }}</th>{% endfor %}{% if with_comments %}<th scope="col" class='manage-column column-comments num'><span class="vers comment-grey-bubble" title="{{ __("Comments") }}" aria-hidden="true"></span><span class="screen-reader-text">{{ __("Comments") }}</span></th>{% endif %}<th scope="col" class='manage-column column-date sortable {% if orderby == "date" %}sorted {{ order }}{% else %}asc{% endif %}'><a href="{{ base_href }}{% if ptype == 'post' %}?{% else %}&amp;{% endif %}orderby=date&amp;order={{ 'asc' if orderby == 'date' and order == 'desc' else 'desc' }}"><span>{{ __("Date") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+</tr>
+</tfoot>
+</table>
+<div class="tablenav bottom">
+	<div class="alignleft actions bulkactions">
+		<label for="bulk-action-selector-bottom" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action2" id="bulk-action-selector-bottom">
+<option value="-1">{{ __("Bulk actions") }}</option>
+{% if is_trash %}<option value="untrash">{{ __("Restore") }}</option><option value="delete">{{ __("Delete permanently") }}</option>{% else %}<option value="edit" class="hide-if-no-js">{{ __("Edit") }}</option><option value="trash">{{ __("Move to Trash") }}</option>{% endif %}
+</select>
+<input type="submit" name="bulk_action" id="doaction2" class="button action button-compact" value="{{ __("Apply") }}" />
+	</div>
+	<div class='tablenav-pages{% if pages <= 1 %} one-page{% endif %}'><span class="displaying-num">{{ items_label }}</span></div>
+	<br class="clear" />
+</div>
+</form>
+{% include "inline-edit-post.html" %}
+<div id="ajax-response"></div>
+<div class="clear"></div>
+</div>

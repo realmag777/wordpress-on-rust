@@ -1,0 +1,70 @@
+<form name="post" action="comment" method="post" id="post">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<div class="wrap">
+<h1>{{ __("Edit Comment") }}</h1>
+<div id="poststuff">
+<input type="hidden" name="action" value="editedcomment" />
+<input type="hidden" name="comment_ID" value="{{ c.id }}" />
+<input type="hidden" name="comment_post_ID" value="{{ c.post_id }}" />
+<div id="post-body" class="metabox-holder columns-2">
+<div id="post-body-content" class="edit-form-section edit-comment-section">
+{% if status == "approved" and c.post_link %}<div class="inside"><div id="comment-link-box"><strong>{{ __("Permalink:") }}</strong> <span id="sample-permalink"><a href="{{ c.post_link }}#comment-{{ c.id }}">{{ c.post_link }}#comment-{{ c.id }}</a></span></div></div>{% endif %}
+<div id="namediv" class="stuffbox">
+<div class="inside">
+<h2 class="edit-comment-author">{{ __("Author") }}</h2>
+<fieldset><legend class="screen-reader-text">{{ __("Comment Author") }}</legend>
+<table class="form-table editcomment" role="presentation"><tbody>
+<tr><td class="first"><label for="name">{{ __("Name") }}</label></td><td><input type="text" name="newcomment_author" size="30" value="{{ c.author }}" id="name" /></td></tr>
+<tr><td class="first"><label for="email">{{ __("Email") }}</label></td><td><input type="text" name="newcomment_author_email" size="30" class="code" value="{{ c.author_email }}" id="email" /></td></tr>
+<tr><td class="first"><label for="newcomment_author_url">{{ __("URL") }}</label></td><td><input type="text" id="newcomment_author_url" name="newcomment_author_url" size="30" class="code" value="{{ c.author_url }}" /></td></tr>
+</tbody></table>
+</fieldset>
+</div>
+</div>
+<div id="postdiv" class="postarea">
+<label for="content" class="screen-reader-text">{{ __("Comment") }}</label>
+<div id="wp-content-wrap" class="wp-core-ui wp-editor-wrap html-active"><div id="wp-content-editor-container" class="wp-editor-container"><div id="qt_content_toolbar" class="quicktags-toolbar hide-if-no-js"></div><textarea class="wp-editor-area" rows="20" cols="40" name="content" id="content">{{ c.content_raw }}</textarea></div></div>
+</div>
+</div>
+<div id="postbox-container-1" class="postbox-container">
+<div id="submitdiv" class="stuffbox">
+<h2>{{ __("Save") }}</h2>
+<div class="inside">
+<div class="submitbox" id="submitcomment">
+<div id="minor-publishing">
+<div id="misc-publishing-actions">
+<div class="misc-pub-section misc-pub-comment-status" id="comment-status">
+{{ __("Status:") }} <span id="comment-status-display">{% if status == "approved" %}{{ __("Approved") }}{% elif status == "spam" %}{{ __("Spam") }}{% elif status == "trash" %}{{ __("Trash") }}{% else %}{{ __("Pending") }}{% endif %}</span>
+<fieldset id="comment-status-radio"><legend class="screen-reader-text">{{ __("Comment status") }}</legend>
+<label><input type="radio"{% if status == "approved" %} checked='checked'{% endif %} name="comment_status" value="1" />{{ __("Approved") }}</label><br />
+<label><input type="radio"{% if status == "hold" %} checked='checked'{% endif %} name="comment_status" value="0" />{{ __("Pending") }}</label><br />
+<label><input type="radio"{% if status == "spam" %} checked='checked'{% endif %} name="comment_status" value="spam" />{{ __("Spam") }}</label>
+</fieldset>
+</div>
+<div class="misc-pub-section curtime misc-pub-curtime">
+<span id="timestamp">{{ __("Submitted on:") }} <b>{{ date_text }}</b></span>
+<a href="#edit_timestamp" class="edit-timestamp hide-if-no-js"><span aria-hidden="true">{{ __("Edit") }}</span> <span class="screen-reader-text">{{ __("Edit date and time") }}</span></a>
+<fieldset id='timestampdiv' class='hide-if-js'><legend class="screen-reader-text">{{ __("Date and time") }}</legend>
+<div class="timestamp-wrap"><label><span class="screen-reader-text">{{ __("Month") }}</span><select class="form-required" id="mm" name="mm">{% for m in months %}<option value="{{ m.value }}" data-text="{{ m.label[3:] }}"{% if m.value == mm %} selected='selected'{% endif %}>{{ m.label }}</option>{% endfor %}</select></label> <label><span class="screen-reader-text">{{ __("Day") }}</span><input type="text" id="jj" name="jj" value="{{ jj }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label>, <label><span class="screen-reader-text">{{ __("Year") }}</span><input type="text" id="aa" name="aa" value="{{ aa }}" size="4" maxlength="4" autocomplete="off" class="form-required" inputmode="numeric" /></label> {{ __("at") }} <label><span class="screen-reader-text">{{ __("Hour") }}</span><input type="text" id="hh" name="hh" value="{{ hh }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label>:<label><span class="screen-reader-text">{{ __("Minute") }}</span><input type="text" id="mn" name="mn" value="{{ mn }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label></div><input type="hidden" id="ss" name="ss" value="{{ ss }}" />
+<input type="hidden" id="hidden_mm" name="hidden_mm" value="{{ mm }}" /><input type="hidden" id="hidden_jj" name="hidden_jj" value="{{ jj }}" /><input type="hidden" id="hidden_aa" name="hidden_aa" value="{{ aa }}" /><input type="hidden" id="hidden_hh" name="hidden_hh" value="{{ hh }}" /><input type="hidden" id="hidden_mn" name="hidden_mn" value="{{ mn }}" />
+<p><a href="#edit_timestamp" class="save-timestamp hide-if-no-js button">{{ __("OK") }}</a> <a href="#edit_timestamp" class="cancel-timestamp hide-if-no-js button-cancel">{{ __("Cancel") }}</a></p>
+</fieldset>
+</div>
+<div class="misc-pub-section misc-pub-response-to">{{ __("In response to:") }} <b><a href='{{ c.post_edit }}'>{{ c.post_title }}</a></b></div>
+<div class="misc-pub-section misc-pub-reply-to"><span id="comment-parent-display">{{ __("In reply to:") }} <b>{% if in_reply_to %}<a href="{{ c.post_link }}#comment-{{ parent_id }}">{{ in_reply_to }}</a>{% else %}{{ __("None") }}{% endif %}</b></span></div>
+</div>
+<div class="clear"></div>
+</div>
+<div id="major-publishing-actions">
+<div id="delete-action">{% if status == "trash" %}<a class='submitdelete deletion' href='{{ c.delete_url }}'>{{ __("Delete Permanently") }}</a>{% else %}<a class='submitdelete deletion' href='{{ c.trash_url }}'>{{ __("Move to Trash") }}</a>{% endif %}</div>
+<div id="publishing-action"><input type="submit" name="save" id="save" class="button button-primary button-large" value="{{ __("Update") }}" /></div>
+<div class="clear"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</form>

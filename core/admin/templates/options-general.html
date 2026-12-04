@@ -1,0 +1,37 @@
+<div class="wrap">
+<h1>{{ __("General Settings") }}</h1>
+<form method="post" action="options-general" novalidate="novalidate">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<table class="form-table" role="presentation">
+<tr><th scope="row"><label for="blogname">{{ __("Site Title") }}</label></th><td><input name="blogname" type="text" id="blogname" value="{{ s.blogname }}" class="regular-text" /></td></tr>
+<tr><th scope="row"><label for="blogdescription">{{ __("Tagline") }}</label></th><td><input name="blogdescription" type="text" id="blogdescription" aria-describedby="tagline-description" value="{{ s.blogdescription }}" class="regular-text" /><p class="description" id="tagline-description">{{ __("In a few words, explain what this site is about. Example: &#8220;Just another WordPress site.&#8221;") | replace("WordPress", "WP Rust") | safe }}</p></td></tr>
+<tr class="hide-if-no-js site-icon-section"><th scope="row">{{ __("Site Icon") }}</th><td>
+<style>:root { --site-icon-url: url( '{{ icon.url or '' }}' ); }</style>
+<div id="site-icon-preview" class="site-icon-preview settings{% if not icon.id %} hidden{% endif %}"><div class="direction-wrap"><img id="app-icon-preview" src="{{ icon.url or '' }}" class="app-icon-preview" alt="" />
+<div class="site-icon-preview-browser"><svg role="img" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" class="browser-buttons"><path fill-rule="evenodd" clip-rule="evenodd" d="M0 20a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm18 0a6 6 0 1 1 12 0 6 6 0 0 1-12 0Zm24-6a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z" /></svg>
+<div class="site-icon-preview-tab"><img id="browser-icon-preview" src="{{ icon.url or '' }}" class="browser-icon-preview" alt="" /><div class="site-icon-preview-site-title" id="site-icon-preview-site-title" aria-hidden="true">{{ s.blogname }}</div>
+<svg role="img" aria-hidden="true" fill="none" xmlns="http://www.w3.org/2000/svg" class="close-button"><path d="M12 13.0607L15.7123 16.773L16.773 15.7123L13.0607 12L16.773 8.28772L15.7123 7.22706L12 10.9394L8.28771 7.22705L7.22705 8.28771L10.9394 12L7.22706 15.7123L8.28772 16.773L12 13.0607Z" /></svg></div></div></div></div>
+<input type="hidden" name="site_icon" id="site_icon_hidden_field" value="{{ icon.id }}" />
+<div class="site-icon-action-buttons"><button type="button" id="choose-from-library-button" class="{% if icon.id %}button{% else %}upload-button button-hero button{% endif %}" data-alt-classes="{% if icon.id %}upload-button button-hero button{% else %}button{% endif %}" data-size="512" data-choose-text="{{ __("Choose a Site Icon") }}" data-update-text="{{ __("Change Site Icon") }}" data-update="{{ __("Set as Site Icon") }}" data-state="{{ 1 if icon.id else '' }}">{{ __("Change Site Icon") if icon.id else __("Choose a Site Icon") }}</button>
+<button id="js-remove-site-icon" type="button" class="button button-secondary reset remove-site-icon{% if not icon.id %} hidden{% endif %}">{{ __("Remove Site Icon") }}</button></div>
+<p class="description">{{ __("The Site Icon is what you see in browser tabs, bookmark bars, and within the WordPress mobile apps. It should be square and at least <strong>512 by 512</strong> pixels.") | replace("WordPress", "WP Rust") | safe }}</p>
+</td></tr>
+<tr><th scope="row"><label for="siteurl">{{ __("Site Address (URL)") }}</label></th><td><input name="home" type="url" id="home" value="{{ site_url }}" class="regular-text code disabled" disabled="disabled" /><p class="description">site.url — system.json</p></td></tr>
+<tr><th scope="row"><label for="new_admin_email">{{ __("Administration Email Address") }}</label></th><td><input name="new_admin_email" type="email" id="new_admin_email" aria-describedby="new-admin-email-description" value="{{ s.admin_email }}" class="regular-text ltr" /><p class="description" id="new-admin-email-description">{{ __("This address is used for admin purposes.") }}</p></td></tr>
+<tr><th scope="row">{{ __("Membership") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("Membership") }}</span></legend><label for="users_can_register"><input name="users_can_register" type="checkbox" id="users_can_register" value="1"{% if s.users_can_register %} checked='checked'{% endif %} /> {{ __("Anyone can register") }}</label></fieldset></td></tr>
+<tr><th scope="row"><label for="default_role">{{ __("New User Default Role") }}</label></th><td><select name="default_role" id="default_role">{% for r in roles %}<option{% if r.id == s.default_role %} selected='selected'{% endif %} value='{{ r.id }}'>{{ r.name }}</option>{% endfor %}</select></td></tr>
+<tr><th scope="row"><label for="WPLANG">{{ __("Site Language") }}<span class="dashicons dashicons-translation" aria-hidden="true"></span></label></th><td><select name="WPLANG" id="WPLANG">{% for l in langs %}<option value="{{ l.id }}"{% if l.id == site_locale %} selected{% endif %}>{{ l.name }}</option>{% endfor %}</select></td></tr>
+<tr><th scope="row"><label for="timezone_string">{{ __("Timezone") }}</label></th><td><select id="timezone_string" name="timezone_string">{% for t in timezones %}<option value="{{ t }}"{% if t == s.timezone_string %} selected="selected"{% endif %}>{{ t }}</option>{% endfor %}</select><p class="description" id="timezone-description">{{ __("Choose either a city in the same timezone as you or a UTC (Coordinated Universal Time) time offset.") }}</p></td></tr>
+<tr><th scope="row">{{ __("Date Format") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("Date Format") }}</span></legend>
+{% for f in date_formats %}<label><input type='radio' name='date_format' value='{{ f.f }}'{% if f.f == s.date_format %} checked='checked'{% endif %} /> <span class="date-time-text format-i18n">{{ f.example }}</span><code>{{ f.f }}</code></label><br />{% endfor %}
+<label><input type="radio" name="date_format" id="date_format_custom_radio" value="\c\u\s\t\o\m" /> <span class="date-time-text date-time-custom-text">{{ __("Custom:") }}</span></label><label for="date_format_custom" class="screen-reader-text">{{ __("Custom date format:") }}</label><input type="text" name="date_format_custom" id="date_format_custom" value="{{ s.date_format }}" class="small-text" />
+</fieldset></td></tr>
+<tr><th scope="row">{{ __("Time Format") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("Time Format") }}</span></legend>
+{% for f in time_formats %}<label><input type='radio' name='time_format' value='{{ f.f }}'{% if f.f == s.time_format %} checked='checked'{% endif %} /> <span class="date-time-text format-i18n">{{ f.example }}</span><code>{{ f.f }}</code></label><br />{% endfor %}
+<label><input type="radio" name="time_format" id="time_format_custom_radio" value="\c\u\s\t\o\m" /> <span class="date-time-text date-time-custom-text">{{ __("Custom:") }}</span></label><input type="text" name="time_format_custom" id="time_format_custom" value="{{ s.time_format }}" class="small-text" />
+</fieldset></td></tr>
+<tr><th scope="row"><label for="start_of_week">{{ __("Week Starts On") }}</label></th><td><select name="start_of_week" id="start_of_week">{% for d in weekdays %}<option value='{{ d.i }}'{% if d.i == s.start_of_week %} selected='selected'{% endif %}>{{ d.name }}</option>{% endfor %}</select></td></tr>
+</table>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Save Changes") }}" /></p>
+</form>
+</div>

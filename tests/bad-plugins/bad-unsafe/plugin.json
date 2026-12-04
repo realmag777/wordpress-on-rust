@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "bad-unsafe",
+  "name": "bad-unsafe",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "BAD PLUGIN FIXTURE: must be refused (security lint failed).",
+  "requires": [],
+  "roles": [
+    "hooks"
+  ],
+  "hooks": {
+    "actions": [],
+    "filters": [
+      "the_title"
+    ]
+  }
+}

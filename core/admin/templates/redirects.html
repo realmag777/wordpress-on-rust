@@ -1,0 +1,33 @@
+<div class="wrap">
+<h1>Redirects</h1>
+<div id="col-container" class="wp-clearfix">
+<div id="col-left"><div class="col-wrap"><div class="form-wrap">
+<h2>{{ __("Add redirect") }}</h2>
+<form method="post" action="redirects" class="validate">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" />
+<div class="form-field form-required"><label for="source">{{ __("Source path") }}</label><input name="source" id="source" type="text" placeholder="/old-page/" aria-required="true" /><p>{{ __("Path on this site, starting with /.") }}</p></div>
+<div class="form-field"><label for="target">{{ __("Target") }}</label><input name="target" id="target" type="text" placeholder="/new-page/" /><p>{{ __("Empty target with code 410 means \"gone\".") }}</p></div>
+<div class="form-field"><label for="code">{{ __("Code") }}</label><select name="code" id="code"><option value="301">301</option><option value="302">302</option><option value="307">307</option><option value="308">308</option><option value="410">410</option></select></div>
+<div class="form-field"><label for="note">{{ __("Note") }}</label><input name="note" id="note" type="text" /></div>
+<p class="submit"><input type="submit" class="button button-primary" value="{{ __("Add redirect") }}" /></p>
+</form>
+</div></div></div>
+<div id="col-right"><div class="col-wrap">
+<table class="wp-list-table widefat fixed striped">
+<thead><tr><th class="column-primary">{{ __("Source") }}</th><th>{{ __("Target") }}</th><th style="width:60px">{{ __("Code") }}</th><th style="width:60px">{{ __("Hits") }}</th><th style="width:90px"></th></tr></thead>
+<tbody>
+{% for r in rows %}<tr><td class="column-primary"><a href="{{ site }}{{ r.source }}" target="_blank">{{ r.source }}</a>{% if r.note %}<br><small>{{ r.note }}</small>{% endif %}</td><td>{{ r.target or "&mdash;" | safe }}</td><td>{{ r.code }}</td><td>{{ r.hits }}</td>
+<td><form method="post" action="redirects"><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value="{{ r.id }}" /><button class="button-link submitdelete" type="submit">{{ __("Delete") }}</button></form></td></tr>
+{% else %}<tr class="no-items"><td colspan="5">{{ __("No redirects yet.") }}</td></tr>{% endfor %}
+</tbody></table>
+<h2>{{ __("404 log") }}</h2>
+<table class="wp-list-table widefat fixed striped">
+<thead><tr><th class="column-primary">{{ __("Path") }}</th><th style="width:60px">{{ __("Hits") }}</th><th>{{ __("Last seen") }}</th><th>{{ __("Suggestions") }}</th></tr></thead>
+<tbody>
+{% for r in nf %}<tr><td class="column-primary"><code>{{ r.path }}</code>{% if r.referrer %}<br><small>{{ r.referrer }}</small>{% endif %}</td><td>{{ r.hits }}</td><td>{{ r.last_seen }}</td><td>{% for s in r.suggestions %}<code>{{ s }}</code>{% if not loop.last %}, {% endif %}{% else %}&mdash;{% endfor %}</td></tr>
+{% else %}<tr class="no-items"><td colspan="4">&mdash;</td></tr>{% endfor %}
+</tbody></table>
+{% if nf %}<form method="post" action="redirects"><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="action" value="clear404" /><p><button class="button" type="submit">{{ __("Clear 404 log") }}</button></p></form>{% endif %}
+</div></div>
+</div>
+</div>

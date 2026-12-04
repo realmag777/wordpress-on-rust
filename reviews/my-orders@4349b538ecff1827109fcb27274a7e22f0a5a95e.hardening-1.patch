@@ -1,0 +1,18 @@
+security hardening: GET /api/my-orders/{id} returns only the caller's own order (IDOR, CWE-639)
+diff --git a/src/lib.rs b/src/lib.rs
+index dee0798..98df7ec 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -20,8 +20,10 @@ fn get_order(host: &Host, req: Request) -> PResult<Json> {
+     let spec: QuerySpec = serde_json::from_value(json!({"type": "customer_order", "status": "any", "ids": [id], "limit": 1})).map_err(|e| e.to_string())?;
+     let r = host.query(&spec)?;
+     let it = r.items.first().ok_or("order not found")?;
+-
+-
++    // Only the customer who placed the order may read it (the same answer as for a missing order).
++    if req.user_id.is_none() || it["meta"]["owner_id"].as_i64() != req.user_id {
++        return Err("order not found".into());
++    }
+     Ok(order_view(it))
+ }
+ 

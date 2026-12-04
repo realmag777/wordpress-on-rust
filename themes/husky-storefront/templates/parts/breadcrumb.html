@@ -1,0 +1,7 @@
+{# WooCommerce breadcrumb in the Storefront bar (woocommerce_breadcrumb): the product archive is "Shop";
+   a template may pass its own trail as `crumbs` ([{name, url}]). #}
+{% set trail = crumbs if crumbs is defined else breadcrumb_items() %}
+{% set shop_home = shop_url("shop") if shop_url is defined else "" %}
+{% if trail | length > 1 %}
+<div class="storefront-breadcrumb"><div class="col-full"><nav class="woocommerce-breadcrumb" aria-label="breadcrumbs">{% for c in trail %}{% if not loop.first %}<span class="breadcrumb-separator"> / </span>{% endif %}{% set label = t("Shop", "shop") if (shop_home and (c.url == shop_home)) else c.name %}{% if c.url and not loop.last %}<a href="{{ c.url }}">{{ label }}</a>{% else %}{{ label }}{% endif %}{% endfor %}</nav></div></div>
+{% endif %}

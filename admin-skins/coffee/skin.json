@@ -1,0 +1,15 @@
+{
+  "id": "coffee",
+  "name": "Coffee",
+  "colors": [
+    "#382e27",
+    "#5c4c40",
+    "#916745",
+    "#9ea476"
+  ],
+  "icons": {
+    "base": "#f3f2f1",
+    "focus": "#fff",
+    "current": "#fff"
+  }
+}

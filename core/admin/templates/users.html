@@ -1,0 +1,58 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ __("Users") }}</h1>
+{% if can_create %}<a href="user-new" class="page-title-action">{{ __("Add User") }}</a>{% endif %}
+{% if search %}<span class="subtitle">{{ __("Search results for:") }} <strong>{{ search }}</strong></span>{% endif %}
+<hr class="wp-header-end">
+<h2 class='screen-reader-text'>{{ __("Filter users list") }}</h2><ul class='subsubsub'>
+{% for v in views %}<li class='{{ v.key }}'><a href="{{ v.href }}"{% if v.current %} class="current" aria-current="page"{% endif %}>{{ v.label }} <span class="count">({{ v.count }})</span></a>{% if not loop.last %} |{% endif %}</li>{% endfor %}
+</ul>
+<form method="get">
+<p class="search-box"><label class="screen-reader-text" for="user-search-input">{{ __("Search Users") }}:</label><input type="search" id="user-search-input" name="s" value="{{ search or '' }}" /><input type="submit" id="search-submit" class="button button-compact" value="{{ __("Search Users") }}" /></p>
+<input type="hidden" name="_wpnonce" value="{{ bulk_nonce }}" />
+<div class="tablenav top">
+	<div class="alignleft actions bulkactions"><label for="bulk-action-selector-top" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action" id="bulk-action-selector-top"><option value="-1">{{ __("Bulk actions") }}</option><option value="delete">{{ __("Delete") }}</option></select><input type="submit" name="bulk_action" id="doaction" class="button action button-compact" value="{{ __("Apply") }}" /></div>
+	<div class="alignleft actions"><label class="screen-reader-text" for="new_role">{{ __("Change role to&hellip;") }}</label><select name="new_role" id="new_role"><option value="">{{ __("Change role to&hellip;") }}</option>{% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select><input type="submit" name="changeit" id="changeit" class="button" value="{{ __("Change") }}" /></div>
+	<div class='tablenav-pages one-page'><span class="displaying-num">{{ items_label }}</span></div>
+	<br class="clear" />
+</div>
+<h2 class='screen-reader-text'>{{ __("Users list") }}</h2>
+<table class="wp-list-table widefat fixed striped table-view-list users">
+<thead><tr>
+<td id='cb' class='manage-column column-cb check-column'><input id="cb-select-all-1" type="checkbox" /><label for="cb-select-all-1"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td>
+<th scope="col" id='username' class='manage-column column-username column-primary {{ sort.login.class }}'><a href="{{ sort.login.href }}"><span>{{ __("Username") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='name' class='manage-column column-name {{ sort.name.class }}'><a href="{{ sort.name.href }}"><span>{{ __("Name") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='email' class='manage-column column-email {{ sort.email.class }}'><a href="{{ sort.email.href }}"><span>{{ __("Email") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='role' class='manage-column column-role'>{{ __("Role") }}</th>
+<th scope="col" id='posts' class='manage-column column-posts num'>{{ __("Posts") }}</th>
+</tr></thead>
+<tbody id="the-list" data-wp-lists='list:user'>
+{% for r in rows %}
+<tr id='user-{{ r.id }}'>
+<th scope='row' class='check-column'>{% if not r.self %}<input type="checkbox" name="users[]" id="user_{{ r.id }}" class="{{ r.role_id }}" value="{{ r.id }}" /><label for="user_{{ r.id }}"><span class="screen-reader-text">{{ __("Select") }} {{ r.login }}</span></label>{% endif %}</th>
+<td class='username column-username has-row-actions column-primary' data-colname="{{ __("Username") }}"><img alt='' src='/bs-assets/wprust/avatar.svg' class='avatar avatar-32 photo' height='32' width='32' loading='lazy' decoding='async'/> <strong><a href="{{ r.edit }}">{{ r.login }}</a></strong><br /><div class="row-actions"><span class='edit'><a href="{{ r.edit }}">{{ __("Edit") }}</a>{% if not r.self %} | </span><span class='delete'><a class='submitdelete' href='{{ r.delete }}' onclick="return confirm('{{ __("Delete") }}?');">{{ __("Delete") }}</a></span>{% else %}</span>{% endif %}</div><button type="button" class="toggle-row"><span class="screen-reader-text">{{ __("Show more details") }}</span></button></td>
+<td class='name column-name' data-colname="{{ __("Name") }}">{% if r.name %}{{ r.name }}{% else %}<span aria-hidden="true">&#8212;</span>{% endif %}</td>
+<td class='email column-email' data-colname="{{ __("Email") }}"><a href='mailto:{{ r.email }}'>{{ r.email }}</a></td>
+<td class='role column-role' data-colname="{{ __("Role") }}">{{ r.role }}</td>
+<td class='posts column-posts num' data-colname="{{ __("Posts") }}">{{ r.posts }}</td>
+</tr>
+{% endfor %}
+</tbody>
+<tfoot>
+<tr>
+<td class='manage-column column-cb check-column'><input id="cb-select-all-2" type="checkbox" /><label for="cb-select-all-2"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td>
+<th scope="col" class='manage-column column-username column-primary {{ sort.login.class }}'><a href="{{ sort.login.href }}"><span>{{ __("Username") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-name {{ sort.name.class }}'><a href="{{ sort.name.href }}"><span>{{ __("Name") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-email {{ sort.email.class }}'><a href="{{ sort.email.href }}"><span>{{ __("Email") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-role'>{{ __("Role") }}</th>
+<th scope="col" class='manage-column column-posts num'>{{ __("Posts") }}</th>
+</tr>
+</tfoot>
+</table>
+<div class="tablenav bottom">
+	<div class="alignleft actions bulkactions"><label for="bulk-action-selector-bottom" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action2" id="bulk-action-selector-bottom"><option value="-1">{{ __("Bulk actions") }}</option><option value="delete">{{ __("Delete") }}</option></select><input type="submit" name="bulk_action" id="doaction2" class="button action button-compact" value="{{ __("Apply") }}" /></div>
+	<div class="alignleft actions"><label class="screen-reader-text" for="new_role2">{{ __("Change role to&hellip;") }}</label><select name="new_role2" id="new_role2"><option value="">{{ __("Change role to&hellip;") }}</option>{% for r in roles %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select><input type="submit" name="changeit2" id="changeit2" class="button" value="{{ __("Change") }}" /></div>
+	<br class="clear" />
+</div>
+</form>
+<br class="clear" />
+</div>

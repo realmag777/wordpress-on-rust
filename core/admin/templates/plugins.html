@@ -1,0 +1,38 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ __("Plugins") }}</h1>
+<hr class="wp-header-end">
+<div class="notice notice-info inline"><p>{{ __("Plugins are compiled into the site by wprust build. Turning a plugin on or off changes system.json; the build (checks, tests, compile) applies it. New plugins come only through the install pipeline with a review.") }}</p></div>
+{% if build %}{% if build.running %}<div class="notice notice-info inline"><p><span class="spinner is-active" style="float:none;margin:0 6px 0 0"></span>{{ __("Build running since") }} {{ build.started }}&hellip; {{ __("This page refreshes by itself.") }}</p></div>
+{% elif build.ok %}<div class="notice notice-success inline"><p>{{ __("Last build") }} ({{ build.finished }}): {{ __("finished, the site restarted with it.") }}</p></div>
+{% else %}<div class="notice notice-error inline"><p>{{ __("Last build") }} ({{ build.finished }}): {{ __("failed. Nothing changed on the site.") }}</p><pre style="white-space:pre-wrap;max-height:16em;overflow:auto">{{ build.tail }}</pre></div>{% endif %}{% endif %}
+{% if pending_total > 0 and can_build and not (build and build.running) %}<form method="post" action="plugins?plugin_status={{ status }}" class="bs-build-now"><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="action" value="build" /><p>{{ __("Changes wait for a build:") }} {{ pending_total }}. <input type="submit" class="button button-primary" id="build-now" value="{{ __("Build and apply") }}" /></p></form>{% endif %}
+<h2 class='screen-reader-text'>{{ __("Filter plugins list") }}</h2>
+<ul class='subsubsub'>{% for v in views %}<li class='{{ v.key }}'><a href="plugins?plugin_status={{ v.key }}"{% if v.key == status %} class="current" aria-current="page"{% endif %}>{{ v.label }} <span class="count">({{ v.n }})</span></a>{% if not loop.last %} |{% endif %}</li>{% endfor %}</ul>
+<form class="search-form search-plugins" method="get"><input type="hidden" name="plugin_status" value="{{ status }}" /><p class="search-box"><label class="screen-reader-text" for="plugin-search-input">{{ __("Search installed plugins") }}</label><input type="search" id="plugin-search-input" class="wp-filter-search" name="s" value="{{ search }}" placeholder="{{ __("Search installed plugins...") }}" /> <input type="submit" id="search-submit" class="button" value="{{ __("Search installed plugins") }}" /></p></form>
+<form method="get" id="bulk-action-form">
+<input type="hidden" name="plugin_status" value="{{ status }}" />
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce_bulk }}" />
+{% macro bulk(which) %}<div class="tablenav {{ which }}"><div class="alignleft actions bulkactions"><label for="bulk-action-selector-{{ which }}" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="{{ 'action' if which == 'top' else 'action2' }}" id="bulk-action-selector-{{ which }}"><option value="-1">{{ __("Bulk actions") }}</option><option value="activate-selected">{{ __("Activate") }}</option><option value="deactivate-selected">{{ __("Deactivate") }}</option></select> <input type="submit" id="{{ 'doaction' if which == 'top' else 'doaction2' }}" class="button action" value="{{ __("Apply") }}" /></div><div class="tablenav-pages one-page"><span class="displaying-num">{{ items_label }}</span></div><br class="clear" /></div>{% endmacro %}
+{{ bulk("top") }}
+<table class="wp-list-table widefat plugins">
+<thead><tr><td id='cb' class='manage-column column-cb check-column'><input id="cb-select-all-1" type="checkbox" /><label for="cb-select-all-1"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td><th scope="col" id='name' class='manage-column column-name column-primary'>{{ __("Plugin") }}</th><th scope="col" id='description' class='manage-column column-description'>{{ __("Description") }}</th></tr></thead>
+<tbody id="the-list">
+{% for p in rows %}
+<tr class="{% if p.enabled %}active{% else %}inactive{% endif %}{% if p.pending %} update{% endif %}" data-slug="{{ p.id }}" data-plugin="{{ p.id }}">
+<th scope="row" class="check-column"><label class="label-covers-full-cell" for="checkbox_{{ p.id }}"><span class="screen-reader-text">{{ __("Select") }} {{ p.name }}</span></label><input type="checkbox" name="checked[]" value="{{ p.id }}" id="checkbox_{{ p.id }}" /></th>
+<td class="plugin-title column-primary"><strong>{{ p.name }}</strong>
+<div class="row-actions visible">{% if p.enabled %}<span class='deactivate'><a href="plugins?action=deactivate&amp;plugin={{ p.id }}&amp;plugin_status={{ status }}&amp;_wpnonce={{ nonce_bulk }}" id="deactivate-{{ p.id }}" aria-label="{{ __("Deactivate") }} {{ p.name }}">{{ __("Deactivate") }}</a></span>{% else %}<span class='activate'><a href="plugins?action=activate&amp;plugin={{ p.id }}&amp;plugin_status={{ status }}&amp;_wpnonce={{ nonce_bulk }}" id="activate-{{ p.id }}" class="edit" aria-label="{{ __("Activate") }} {{ p.name }}">{{ __("Activate") }}</a></span>{% endif %}{% if p.settings %} | <span class='settings'><a href="{{ p.settings }}">{{ __("Settings") }}</a></span>{% endif %}</div>
+<button type="button" class="toggle-row"><span class="screen-reader-text">{{ __("Show more details") }}</span></button></td>
+<td class="column-description desc"><div class="plugin-description"><p>{{ p.description }}</p></div>
+<div class="{% if p.enabled %}active{% else %}inactive{% endif %} second plugin-version-author-uri">{{ __("Version") }} {{ p.version }} | id <code>{{ p.id }}</code>{% if p.order is not none %} | {{ __("order") }} {{ p.order }}{% endif %}{% if p.reviewed %} | {{ __("In build.lock") }}{% endif %} | <a href="plugins?details={{ p.id }}" aria-label="{{ __("More information about") }} {{ p.name }}">{{ __("View details") }}</a></div></td>
+</tr>
+{% if p.pending %}<tr class="plugin-update-tr {% if p.enabled %}active{% else %}inactive{% endif %}" data-slug="{{ p.id }}"><td colspan="3" class="plugin-update colspanchange"><div class="update-message notice inline notice-warning notice-alt"><p>{{ p.pending }}</p></div></td></tr>{% endif %}
+{% else %}
+<tr class="no-items"><td class="colspanchange" colspan="3">{{ __("No plugins found.") }}</td></tr>
+{% endfor %}
+</tbody>
+<tfoot><tr><td class='manage-column column-cb check-column'><input id="cb-select-all-2" type="checkbox" /><label for="cb-select-all-2"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td><th scope="col" class='manage-column column-name column-primary'>{{ __("Plugin") }}</th><th scope="col" class='manage-column column-description'>{{ __("Description") }}</th></tr></tfoot>
+</table>
+{{ bulk("bottom") }}
+</form>
+</div>

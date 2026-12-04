@@ -1,0 +1,55 @@
+{# Reviews of a product (WooCommerce single-product-reviews.php). Data: comments(post, type="review"). #}
+{% set rv = comments(post, type="review") %}
+{% if rv and post.meta.reviews_allowed != false and option("shop_products.enable_reviews") != false %}
+<section id="reviews" class="woocommerce-Reviews">
+  <div id="comments">
+    <h2 class="woocommerce-Reviews-title">{% if rv.count == 1 %}{{ t("1 review for", "shop") }} <span>{{ post.title }}</span>{% elif rv.count > 1 %}{{ rv.count }} {{ t("reviews for", "shop") }} <span>{{ post.title }}</span>{% else %}{{ t("Reviews", "shop") }}{% endif %}</h2>
+    {% if rv["items"] %}
+    <ol class="commentlist">
+      {% for c in rv["items"] %}
+      <li id="comment-{{ c.id }}" class="review depth-{{ c.depth }}">
+        <div class="comment_container">
+          <div class="comment-text">
+            {% if c.meta.rating %}<div class="star-rating stars-{{ c.meta.rating * 2 }}" role="img" aria-label="{{ t('Rated', 'shop') }} {{ c.meta.rating }} {{ t('out of 5', 'shop') }}"><span>{{ t("Rated", "shop") }} <strong class="rating">{{ c.meta.rating }}</strong> {{ t("out of 5", "shop") }}</span></div>{% endif %}
+            {% if c.pending %}<p class="meta"><em class="woocommerce-review__awaiting-approval">{{ t("Your review is awaiting approval", "shop") }}</em></p>{% else %}
+            <p class="meta"><strong class="woocommerce-review__author">{{ c.author }}</strong>{% if c.meta.verified %} <em class="woocommerce-review__verified verified">({{ t("verified owner", "shop") }})</em>{% endif %} <span class="woocommerce-review__dash">&ndash;</span> <time class="woocommerce-review__published-date" datetime="{{ c.date }}">{{ c.date_text }}</time></p>{% endif %}
+            <div class="description">{{ c.content | safe }}</div>
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="woocommerce-noreviews">{{ t("There are no reviews yet.", "shop") }}</p>
+    {% endif %}
+  </div>
+  {% if rv.open %}
+  <div id="review_form_wrapper"><div id="review_form">
+    <div id="respond" class="comment-respond">
+      <span id="reply-title" class="comment-reply-title">{% if rv.count %}{{ t("Add a review", "shop") }}{% else %}{{ t("Be the first to review", "shop") }} &ldquo;{{ post.title }}&rdquo;{% endif %}</span>
+      {% if rv.form.must_log_in %}
+      <p class="must-log-in">{{ t("You must be", "shop") }} <a href="{{ rv.form.login_url }}">{{ t("logged in", "shop") }}</a> {{ t("to post a review.", "shop") }}</p>
+      {% else %}
+      <form action="{{ rv.form.action }}" method="post" id="commentform" class="comment-form">
+        {% if not rv.form.user %}<p class="comment-notes"><span id="email-notes">{{ t("Your email address will not be published.", "shop") }}</span> {{ t("Required fields are marked", "shop") }} <span class="required">*</span></p>{% endif %}
+        <div class="comment-form-rating"><label id="comment-form-rating-label">{{ t("Your rating", "shop") }}{% if option("shop_products.review_rating_required") != false %}&nbsp;<span class="required">*</span>{% endif %}</label>
+          <p class="stars-input" role="radiogroup" aria-labelledby="comment-form-rating-label">{% for i in [5, 4, 3, 2, 1] %}<input type="radio" id="rating-{{ i }}" name="rating" value="{{ i }}"{% if i == 5 and option("shop_products.review_rating_required") != false %} required{% endif %} /><label for="rating-{{ i }}" title="{{ i }} {{ t('of 5 stars', 'shop') }}"><span class="screen-reader-text">{{ i }} {{ t("of 5 stars", "shop") }}</span></label>{% endfor %}</p>
+        </div>
+        <p class="comment-form-comment"><label for="comment">{{ t("Your review", "shop") }}&nbsp;<span class="required">*</span></label><textarea id="comment" name="comment" cols="45" rows="8" maxlength="65525" required></textarea></p>
+        {% if not rv.form.user %}
+        <p class="comment-form-author"><label for="author">{{ t("Name", "shop") }}&nbsp;<span class="required">*</span></label><input id="author" name="author" type="text" maxlength="245" autocomplete="name" required /></p>
+        <p class="comment-form-email"><label for="email">{{ t("Email", "shop") }}&nbsp;<span class="required">*</span></label><input id="email" name="email" type="email" maxlength="100" autocomplete="email" required /></p>
+        {% endif %}
+        <p class="comment-form-hp" aria-hidden="true"><label for="bs_hp">Leave this field empty</label><input id="bs_hp" name="bs_hp" type="text" tabindex="-1" autocomplete="off" /></p>
+        <p class="form-submit"><input name="submit" type="submit" id="submit" class="submit button" value="{{ t('Submit', 'shop') }}" />
+          <input type="hidden" name="comment_post_ID" value="{{ rv.form.post_id }}" id="comment_post_ID" />
+          <input type="hidden" name="comment_parent" id="comment_parent" value="0" />
+          <input type="hidden" name="bs_token" value="{{ rv.form.token }}" />
+          {% if rv.form.lang %}<input type="hidden" name="lang" value="{{ rv.form.lang }}" />{% endif %}</p>
+      </form>
+      {% endif %}
+    </div>
+  </div></div>
+  {% endif %}
+</section>
+{% endif %}

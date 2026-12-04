@@ -1,0 +1,21 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ __("Themes") }} <span class="title-count theme-count">{{ themes | length }}</span></h1>
+<hr class="wp-header-end">
+<div class="theme-browser rendered">
+<div class="themes wp-clearfix">
+{% for t in themes %}
+<div class="theme{% if t.active %} active{% endif %}" tabindex="0" aria-describedby="{{ t.id }}-action {{ t.id }}-name" data-slug="{{ t.id }}">
+<div class="theme-screenshot blank"></div>
+<div class="theme-id-container">
+{% if t.active %}<h2 class="theme-name" id="{{ t.id }}-name"><span>{{ __("Active:") }}</span> {{ t.name }}</h2>{% else %}<h2 class="theme-name" id="{{ t.id }}-name">{{ t.name }}</h2>{% endif %}
+<div class="theme-actions">
+{% if t.active %}<a class="button button-primary customize load-customize hide-if-no-customize" href="nav-menus">{{ __("Menus") }}</a>
+{% else %}<form method="post" action="themes" style="display:inline"><input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="action" value="activate" /><input type="hidden" name="theme" value="{{ t.id }}" /><button type="submit" class="button activate" aria-label="{{ __("Activate") }} {{ t.name }}">{{ __("Activate") }}</button></form>{% endif %}
+</div>
+</div>
+<div class="theme-author" style="padding:0 15px 12px;color:#646970;font-size:12px">{{ __("Version:") }} {{ t.version }}{% if t.parent %} &middot; {{ __("Child of") }} {{ t.parent }}{% endif %}{% if t.has_rust_part %} &middot; Rust{% endif %}<br>{{ t.description }}</div>
+</div>
+{% endfor %}
+</div>
+</div>
+</div>

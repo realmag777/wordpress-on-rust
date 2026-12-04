@@ -1,0 +1,9 @@
+{
+  "id": "sqlite",
+  "name": "SQLite",
+  "version": "0.1.0",
+  "dialect": "sqlite",
+  "crate": "wprust-provider-sqlite",
+  "dsn_example": "sqlite://data/site.db",
+  "description": "Single-file provider for small sites, development and tests. Decimals are stored as exact text and compared through CAST."
+}

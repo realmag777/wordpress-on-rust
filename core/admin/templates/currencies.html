@@ -1,0 +1,38 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">Currencies</h1>
+<hr class="wp-header-end">
+<p>{{ __("Base currency") }}: <strong>{{ base }}</strong>. Prices are stored in the base currency; other currencies are converted with the rates below at the <code>currency_conversion</code> stage of the price pipeline.</p>
+<form method="post" action="currencies">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" />
+<table class="wp-list-table widefat fixed striped">
+<thead><tr>
+<th style="width:4em">{{ __("Base") }}</th><th style="width:5em">{{ __("Code") }}</th><th>{{ __("Rate") }}</th><th>Rate +%</th><th style="width:5em">{{ __("Symbol") }}</th><th>{{ __("Position") }}</th><th style="width:5em">{{ __("Decimals") }}</th><th>{{ __("Rounding") }}</th><th>Step</th><th>{{ __("Auto update") }}</th><th>GEO</th><th>{{ __("Example") }}</th>
+</tr></thead>
+<tbody>
+{% for r in rows %}<tr>
+<td><input type="radio" name="base" value="{{ r.code }}"{% if r.is_base %} checked{% endif %} /></td>
+<td><strong>{{ r.code }}</strong></td>
+<td><input type="text" name="rate[{{ r.code }}]" value="{{ r.s.rate }}" class="small-text" style="width:7em"{% if r.is_base %} readonly{% endif %} />{% if r.s.updated %}<br /><span class="description">{{ r.s.updated }}</span>{% elif not r.is_base %}<br /><span class="description" style="color:#d63638">{{ __("Rate not set: this currency is not offered to visitors yet.") }}</span>{% endif %}</td>
+<td><input type="text" name="rate_plus[{{ r.code }}]" value="{{ r.s.rate_plus or ((r.s.rate_plus_percent ~ '%') if r.s.rate_plus_percent else '') }}" placeholder="0.15 / 2%" class="small-text" /></td>
+<td><input type="text" name="symbol[{{ r.code }}]" value="{{ r.s.symbol }}" class="small-text" /></td>
+<td><select name="position[{{ r.code }}]">{% for p in ["left", "right", "left_space", "right_space"] %}<option value="{{ p }}"{% if p == r.s.position %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></td>
+<td><input type="number" min="0" max="8" name="decimals[{{ r.code }}]" value="{{ r.s.decimals }}" class="small-text" /></td>
+<td><select name="rounding[{{ r.code }}]">{% for p in ["half_up", "half_even", "up", "down"] %}<option value="{{ p }}"{% if p == r.s.rounding %} selected{% endif %}>{{ p }}</option>{% endfor %}</select></td>
+<td><input type="text" name="round_step[{{ r.code }}]" value="{{ r.s.round_step or '' }}" class="small-text" placeholder="0.05" /></td>
+<td><input type="checkbox" name="auto_update[{{ r.code }}]" value="1"{% if r.s.auto_update %} checked{% endif %} /></td>
+<td><input type="text" name="geo[{{ r.code }}]" value="{{ r.s.geo | join(',') }}" class="small-text" style="width:7em" placeholder="US,CA" /></td>
+<td>{{ r.example }}</td>
+</tr>{% endfor %}
+</tbody>
+</table>
+<p class="submit"><input type="submit" class="button button-primary" value="{{ __("Save Changes") }}" /></p>
+</form>
+<form method="post" action="currencies" style="display:inline-block;margin-right:20px">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="action" value="add" />
+<label for="new_code">{{ __("Add currency") }}:</label> <input type="text" id="new_code" name="new_code" maxlength="3" class="small-text" placeholder="USD" /> <input type="submit" class="button" value="{{ __("Add") }}" />
+</form>
+<form method="post" action="currencies" style="display:inline-block">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="action" value="refresh" />
+<input type="submit" class="button" value="Update rates from ECB now" />
+</form>
+</div>

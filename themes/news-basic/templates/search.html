@@ -1,0 +1,19 @@
+{% extends "layout.html" %}
+{% block content %}
+{{ breadcrumbs() }}
+<header class="page-header">
+  <h1 class="page-title">{{ t("Search results for") }} “{{ search }}”</h1>
+  <p class="found">{{ found }} {{ t("results") }}</p>
+</header>
+<form class="search-form big" role="search" method="get" action="{{ url() }}">
+  <label class="screen-reader-text" for="s2">{{ t("Search for:") }}</label>
+  <input type="search" id="s2" name="s" value="{{ search }}">
+  <button type="submit">{{ t("Search") }}</button>
+</form>
+{% if posts %}
+<div class="cards">{% for post in posts %}{% include "parts/card.html" %}{% endfor %}</div>
+{% include "parts/pagination.html" %}
+{% else %}
+<p class="no-results">{{ t("Sorry, but nothing matched your search terms. Please try again with some different keywords.") }}</p>
+{% endif %}
+{% endblock %}

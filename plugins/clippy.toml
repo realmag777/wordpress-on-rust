@@ -1,0 +1,34 @@
+# Security law 7 (constitution 18.2): plugins reach files, the network,
+# processes, the environment and databases only through the core (Host API).
+# `wprust build` runs clippy with -D disallowed_methods / disallowed_types.
+disallowed-methods = [
+  { path = "std::fs::read", reason = "use the core media/storage API (Host::media_upload)" },
+  { path = "std::fs::read_to_string", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::write", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::copy", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::rename", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::remove_file", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::remove_dir_all", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::create_dir_all", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::read_dir", reason = "use the core API, plugins do not touch files" },
+  { path = "std::fs::metadata", reason = "use the core API, plugins do not touch files" },
+  { path = "std::process::Command::new", reason = "plugins may not start processes" },
+  { path = "std::process::exit", reason = "plugins may not stop the core" },
+  { path = "std::process::abort", reason = "plugins may not stop the core" },
+  { path = "std::net::TcpStream::connect", reason = "use Host::http (allowlisted HTTP through the core)" },
+  { path = "std::net::TcpListener::bind", reason = "plugins may not open sockets" },
+  { path = "std::net::UdpSocket::bind", reason = "plugins may not open sockets" },
+  { path = "std::env::var", reason = "secrets come from declared secret settings, not the environment" },
+  { path = "std::env::vars", reason = "secrets come from declared secret settings, not the environment" },
+  { path = "std::env::set_var", reason = "plugins may not change the environment" },
+]
+disallowed-types = [
+  { path = "std::fs::File", reason = "use the core media/storage API" },
+  { path = "std::fs::OpenOptions", reason = "use the core media/storage API" },
+  { path = "std::net::TcpStream", reason = "use Host::http" },
+  { path = "std::net::TcpListener", reason = "plugins may not open sockets" },
+  { path = "std::net::UdpSocket", reason = "plugins may not open sockets" },
+  { path = "std::process::Command", reason = "plugins may not start processes" },
+  { path = "std::process::Child", reason = "plugins may not start processes" },
+  { path = "std::os::unix::net::UnixStream", reason = "plugins may not open sockets" },
+]

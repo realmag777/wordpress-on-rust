@@ -1,0 +1,38 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "my-orders",
+  "name": "My Orders",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "TEST PLUGIN (third-party author, deliberately vulnerable): customers place quick orders and read them over REST. Used to demonstrate stage 2 of the review (IDOR, price from the client) and updates.",
+  "crate": "wprust-plugin-my-orders",
+  "requires": ["telegram-shop"],
+  "roles": ["content_type", "meta_fields", "rest_endpoint"],
+  "permissions": {"http": [], "data": ["orders", "customers"], "mail": false},
+  "content_types": [
+    {"id": "customer_order", "label": "Customer orders", "singular": "Customer order", "public": false, "supports": ["title"], "taxonomies": [], "menu_icon": "dashicons-list-view"}
+  ],
+  "meta_fields": [
+    {"object": "customer_order", "key": "owner_id", "type": "int", "indexed": true, "label": "Customer user"},
+    {"object": "customer_order", "key": "product_id", "type": "int", "label": "Product"},
+    {"object": "customer_order", "key": "qty", "type": "int", "label": "Quantity"},
+    {"object": "customer_order", "key": "total", "type": "money", "label": "Total"}
+  ],
+  "rest": [
+    {
+      "id": "get", "method": "GET", "path": "/api/my-orders/{id}", "capability": "read", "rate_limit": 60,
+      "description": "One order of the current customer.",
+      "input": {"type": "object", "properties": {}},
+      "output": {"type": "object", "additionalProperties": false, "properties": {
+        "id": {"type": "integer"}, "title": {"type": "string"}, "product_id": {"type": "integer"}, "qty": {"type": "integer"},
+        "total": {"type": "string"}, "currency": {"type": "string"}, "owner_id": {"type": "integer"}}}
+    },
+    {
+      "id": "create", "method": "POST", "path": "/api/my-orders", "capability": "read", "rate_limit": 20,
+      "description": "Places a quick order for one product.",
+      "input": {"type": "object", "additionalProperties": false, "required": ["product_id", "qty"], "properties": {
+        "product_id": {"type": "integer", "minimum": 1}, "qty": {"type": "integer", "minimum": 1, "maximum": 100}, "price": {"type": "string", "maxLength": 20}}},
+      "output": {"type": "object", "additionalProperties": false, "properties": {"id": {"type": "integer"}, "total": {"type": "string"}}}
+    }
+  ]
+}

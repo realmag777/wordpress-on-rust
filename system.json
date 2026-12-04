@@ -1,0 +1,313 @@
+{
+  "$schema": "schemas/system.schema.json",
+  "wprust": {
+    "version": "0.1.0",
+    "toolchain": "1.97.1"
+  },
+  "constitution": "CONSTITUTION.md",
+  "skills_dir": "skills/",
+  "knowledge_dir": "knowledge/",
+  "site": {
+    "url": "http://127.0.0.1:8260",
+    "languages": [
+      "en"
+    ],
+    "default_language": "en",
+    "locales": {}
+  },
+  "server": {
+    "listen": "0.0.0.0:8260"
+  },
+  "roles": "roles.json",
+  "currencies": {
+    "base": "EUR",
+    "list": [
+      "EUR",
+      "UAH"
+    ]
+  },
+  "data": {
+    "default_provider": "mariadb",
+    "providers": {
+      "mariadb": {
+        "dsn_env": "DB_DSN"
+      }
+    },
+    "routing": {}
+  },
+  "theme": "husky-storefront",
+  "admin_skin": "modern",
+  "plugins": [
+    {
+      "id": "shop",
+      "source": {
+        "type": "local"
+      },
+      "version": "0.1.0",
+      "enabled": true,
+      "order": 10
+    },
+    {
+      "id": "telegram-shop",
+      "source": {
+        "type": "local"
+      },
+      "version": "0.1.0",
+      "enabled": true,
+      "order": 20
+    },
+    {
+      "id": "page-cache",
+      "source": {
+        "type": "local"
+      },
+      "version": "0.1.0",
+      "enabled": true,
+      "order": 90
+    },
+    {
+      "id": "my-orders",
+      "source": {
+        "type": "local"
+      },
+      "version": "0.2.0",
+      "enabled": true,
+      "order": 100,
+      "review": {
+        "file": "reviews/my-orders@40cca23d51c9f7441e333f81bf19de55dd2c00d1.md",
+        "sha256": "799fe37654a7aef5dea0de59507f962ccfbe5e5952a4c243e56d0171b5d8edbf"
+      }
+    },
+    {
+      "id": "currency-switcher",
+      "source": {
+        "type": "local"
+      },
+      "version": "0.1.0",
+      "enabled": true,
+      "order": 30
+    },
+    {
+      "id": "product-filter",
+      "source": {
+        "type": "local"
+      },
+      "version": "0.1.0",
+      "enabled": true,
+      "order": 40
+    },
+    {
+      "id": "bulk-editor",
+      "source": {
+        "type": "local"
+      },
+      "version": "0.1.0",
+      "enabled": true,
+      "order": 50
+    }
+  ],
+  "media": {
+    "max_upload_mb": 20,
+    "allowed_types": [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/avif",
+      "image/gif",
+      "application/pdf"
+    ],
+    "image_sizes": {
+      "large": [
+        1024,
+        1024,
+        false
+      ],
+      "medium": [
+        300,
+        300,
+        false
+      ],
+      "thumbnail": [
+        150,
+        150,
+        true
+      ],
+      "woocommerce_gallery_thumbnail": [
+        100,
+        100,
+        true
+      ],
+      "woocommerce_single": [
+        416,
+        0,
+        false
+      ],
+      "woocommerce_thumbnail": [
+        324,
+        540,
+        true
+      ]
+    },
+    "convert_to": "webp"
+  },
+  "cron": {
+    "timezone": "Europe/Madrid"
+  },
+  "cleanup": {
+    "transients_max_idle_days": 7,
+    "cleaner_schedule": "0 3 */3 * *",
+    "logs_keep_days": 30,
+    "revisions_keep": 5
+  },
+  "updates": {
+    "auto": true,
+    "channel": "stable",
+    "source": "https://updates.wprust.example"
+  },
+  "mcp": {
+    "endpoint": "/mcp",
+    "public_channels": {
+      "catalog": {
+        "open": true,
+        "tools": [
+          "catalog.search",
+          "catalog.filter",
+          "catalog.product"
+        ]
+      }
+    },
+    "executor_profiles": {
+      "content-writer": {
+        "tools": [
+          "content.*",
+          "taxonomy.*",
+          "media.upload",
+          "media.list"
+        ],
+        "max_ttl_hours": 72
+      },
+      "security-maintainer": {
+        "tools": [
+          "system.status",
+          "plugins.list",
+          "plugins.build",
+          "logs.read",
+          "security.journal",
+          "knowledge.get"
+        ],
+        "max_ttl_hours": 48
+      },
+      "support-bot": {
+        "tools": [
+          "orders.read",
+          "catalog.*"
+        ],
+        "max_ttl_hours": 720
+      }
+    }
+  },
+  "mail": {
+    "transport": "log"
+  },
+  "security": {
+    "http_allowlist": [
+      "api.telegram.org",
+      "www.ecb.europa.eu",
+      "bank.gov.ua",
+      "api.privatbank.ua"
+    ],
+    "login_max_attempts": 5,
+    "login_window_minutes": 15,
+    "login_lockout_minutes": 15,
+    "routes_per_minute": 120,
+    "mcp_per_minute": 300,
+    "max_body_kb": 1024,
+    "request_timeout_secs": 30,
+    "log_keep_days": 90,
+    "admin_csp": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
+    "approved_exposures": [],
+    "hsts": false,
+    "install_policy": "reviewed",
+    "auto_patch": true,
+    "vuln_check_schedule": "0 4 * * *",
+    "recheck_schedule": "",
+    "safe_mode": [],
+    "on_violation": "log"
+  },
+  "snapshots": {
+    "dir": "snapshots/",
+    "keep": 10,
+    "keep_days": 30
+  },
+  "seo": {
+    "url": {
+      "trailing_slash": true,
+      "lowercase": true
+    },
+    "robots": {
+      "disallow": [],
+      "allow": [],
+      "extra": []
+    },
+    "indexable_filters": [],
+    "neutral_params": [
+      "utm_source",
+      "utm_medium",
+      "utm_campaign",
+      "utm_term",
+      "utm_content",
+      "gclid",
+      "fbclid"
+    ],
+    "organization": {
+      "name": "WP Rust",
+      "logo": "",
+      "url": "http://127.0.0.1:8260",
+      "same_as": []
+    },
+    "title_templates": {
+      "archive": "{title} – {site}",
+      "home": "{site} – {tagline}",
+      "news": "{title} – {site}",
+      "page": "{title} – {site}",
+      "post": "{title} – {site}",
+      "search": "Search Results for “{title}” – {site}"
+    },
+    "noindex_paths": [
+      "/cart/",
+      "/checkout/",
+      "/account/"
+    ]
+  },
+  "instance": {
+    "roles": [
+      "front",
+      "admin",
+      "api",
+      "mcp"
+    ]
+  },
+  "admin_path": "orbita-b700",
+  "management": {
+    "bind": "127.0.0.1:9100"
+  },
+  "remote": {
+    "url": "http://127.0.0.1:19100",
+    "key_env": "REMOTE_MANAGEMENT_KEY",
+    "name": "bs.pluginus.net"
+  },
+  "taxonomies": [
+    {
+      "id": "locations",
+      "label": "Locations",
+      "singular": "Location",
+      "hierarchical": true,
+      "object_types": [
+        "product"
+      ],
+      "rewrite_slug": "locations",
+      "public": true,
+      "show_admin_column": false
+    }
+  ]
+}

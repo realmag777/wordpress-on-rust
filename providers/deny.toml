@@ -1,0 +1,23 @@
+# cargo-deny rules for data providers: licenses, sources and known
+# vulnerabilities. Providers may use their database drivers.
+[licenses]
+allow = ["MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-3-Clause", "BSD-2-Clause", "Unicode-3.0", "Unicode-DFS-2016", "ISC", "Zlib", "GPL-2.0-or-later", "MPL-2.0", "CDLA-Permissive-2.0", "0BSD"]
+confidence-threshold = 0.8
+private = { ignore = true }
+
+[advisories]
+yanked = "warn"
+# Owner decision: sqlx-mysql uses rsa only to ENCRYPT the
+# password with the MySQL server public key (caching_sha2_password over a non-TLS link).
+# The Marvin attack needs an RSA DECRYPTION oracle, which the client never runs. No fixed
+# version exists; revisit when RustCrypto/RSA#626 is closed.
+# chrono (RUSTSEC-2026-0543) is marked unmaintained, all versions: not a vulnerability, and sqlx
+# depends on it for date types. Revisit when sqlx moves to another date crate.
+ignore = [
+  { id = "RUSTSEC-2023-0071", reason = "client-side RSA encryption only; no decryption oracle" },
+  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained notice, no vulnerability; required by sqlx" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"

@@ -1,0 +1,13 @@
+{# Simple product form (WooCommerce single-product/add-to-cart/simple.php). #}
+{% if price_html(post) and add_to_cart_state(post).purchasable %}
+{% set st = add_to_cart_state(post) %}
+{% if st.stock_html %}<p class="stock {{ st.stock_class }}">{{ st.stock_html }}</p>{% endif %}
+{% if st.in_stock %}
+<form class="cart" action="{{ shop_url('cart_add') }}" method="post">
+  {% if post.meta.sold_individually %}<input type="hidden" name="quantity" value="1">
+  {% else %}<div class="quantity"><label class="screen-reader-text" for="quantity_{{ post.id }}">{{ post.title }} {{ t("quantity", "shop") }}</label><input type="number" id="quantity_{{ post.id }}" class="input-text qty text" name="quantity" value="1" min="1" max="{{ st.max_qty }}" step="1" inputmode="numeric" autocomplete="off"></div>{% endif %}
+  <input type="hidden" name="product_id" value="{{ post.id }}">
+  <button type="submit" name="add-to-cart" value="{{ post.id }}" class="single_add_to_cart_button button alt">{{ t("Add to cart", "shop") }}</button>
+</form>
+{% endif %}
+{% else %}{{ add_to_cart(post) }}{% endif %}

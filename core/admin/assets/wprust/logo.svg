@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="WP Rust">
+  <!-- WP Rust mark: a W in a rust-orange rounded square. -->
+  <defs>
+    <linearGradient id="wr-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0793f"/>
+      <stop offset="1" stop-color="#b8361a"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="92" height="92" rx="22" fill="url(#wr-bg)"/>
+  <path d="M20 30 L35 72 L50 40 L65 72 L80 30" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

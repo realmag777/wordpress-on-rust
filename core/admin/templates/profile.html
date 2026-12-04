@@ -1,0 +1,48 @@
+<div class="wrap" id="profile-page">
+<h1 class="wp-heading-inline">{{ __("Profile") if own else __("Edit User") ~ " " ~ u.login }}</h1>
+<hr class="wp-header-end">
+<form id="your-profile" action="{{ action_url }}" method="post" novalidate="novalidate">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<input type="hidden" name="user_id" id="user_id" value="{{ u.id }}" />
+<h2>{{ __("Personal Options") }}</h2>
+<table class="form-table" role="presentation">
+<tr class="user-language-wrap"><th scope="row"><label for="locale">{{ __("Language") }}<span class="dashicons dashicons-translation" aria-hidden="true"></span></label></th><td>
+<select name="locale" id="locale">{% for l in locales %}<option value="{{ l.id }}"{% if l.id == u.locale %} selected{% endif %}>{{ l.name }}</option>{% endfor %}</select>
+</td></tr>
+</table>
+<h2>{{ __("Name") }}</h2>
+<table class="form-table" role="presentation">
+<tr class="user-user-login-wrap"><th><label for="user_login">{{ __("Username") }}</label></th><td><input type="text" name="user_login" id="user_login" value="{{ u.login }}" disabled="disabled" class="regular-text" /> <span class="description">{{ __("Usernames cannot be changed.") }}</span></td></tr>
+{% if can_promote %}<tr class="user-role-wrap"><th><label for="role">{{ __("Role") }}</label></th><td><select name="role" id="role">{% for r in roles %}<option value="{{ r.id }}"{% if r.id == u.role %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select></td></tr>{% endif %}
+<tr class="user-first-name-wrap"><th><label for="first_name">{{ __("First Name") }}</label></th><td><input type="text" name="first_name" id="first_name" value="{{ first_name }}" class="regular-text" /></td></tr>
+<tr class="user-last-name-wrap"><th><label for="last_name">{{ __("Last Name") }}</label></th><td><input type="text" name="last_name" id="last_name" value="{{ last_name }}" class="regular-text" /></td></tr>
+<tr class="user-nickname-wrap"><th><label for="nickname">{{ __("Nickname") }} <span class="description">{{ __("(required)") }}</span></label></th><td><input type="text" name="nickname" id="nickname" value="{{ nickname }}" class="regular-text" /></td></tr>
+<tr class="user-display-name-wrap"><th><label for="display_name">{{ __("Display name publicly as") }}</label></th><td><select name="display_name" id="display_name">{% for o in display_options %}<option{% if o == u.display_name %} selected='selected'{% endif %}>{{ o }}</option>{% endfor %}</select></td></tr>
+</table>
+<h2>{{ __("Contact Info") }}</h2>
+<table class="form-table" role="presentation">
+<tr class="user-email-wrap"><th><label for="email">{{ __("Email") }} <span class="description">{{ __("(required)") }}</span></label></th><td><input type="email" name="email" id="email" aria-describedby="email-description" value="{{ u.email }}" class="regular-text ltr" /></td></tr>
+<tr class="user-url-wrap"><th><label for="url">{{ __("Website") }}</label></th><td><input type="url" name="url" id="url" value="{{ u.url }}" class="regular-text code" /></td></tr>
+</table>
+<h2>{{ __("About Yourself") if own else __("About the user") }}</h2>
+<table class="form-table" role="presentation">
+<tr class="user-description-wrap"><th><label for="description">{{ __("Biographical Info") }}</label></th><td><textarea name="description" id="description" rows="5" cols="30">{{ description }}</textarea><p class="description">{{ __("Share a little biographical information to fill out your profile. This may be shown publicly.") }}</p></td></tr>
+<tr class="user-profile-picture"><th>{{ __("Profile Picture") }}</th><td><img alt='' src='/bs-assets/wprust/avatar.svg' class='avatar avatar-96 photo' height='96' width='96' /></td></tr>
+</table>
+<h2>{{ __("Account Management") }}</h2>
+<table class="form-table" role="presentation">
+<tr id="password" class="user-pass1-wrap"><th><label for="pass1">{{ __("New Password") }}</label></th><td>
+<input type="hidden" value=" " />
+<button type="button" class="button wp-generate-pw hide-if-no-js" aria-expanded="false">{{ __("Set New Password") }}</button>
+<div class="wp-pwd hide-if-js"><div class="password-input-wrapper"><input type="password" name="pass1" id="pass1" class="regular-text ltr" value="" autocomplete="new-password" spellcheck="false" data-pw="{{ suggested }}" aria-describedby="pass-strength-result" /><div style="display:none" id="pass-strength-result" aria-live="polite"></div></div>
+<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-toggle="0" aria-label="{{ __("Hide password") }}"><span class="dashicons dashicons-hidden" aria-hidden="true"></span> <span class="text">{{ __("Hide") }}</span></button>
+<button type="button" class="button wp-cancel-pw hide-if-no-js" data-toggle="0" aria-label="{{ __("Cancel password change") }}"><span class="dashicons dashicons-no" aria-hidden="true"></span> <span class="text">{{ __("Cancel") }}</span></button></div>
+</td></tr>
+<tr class="user-pass2-wrap hide-if-js"><th scope="row"><label for="pass2">{{ __("Repeat New Password") }}</label></th><td><input type="password" name="pass2" id="pass2" class="regular-text" value="" autocomplete="new-password" spellcheck="false" aria-describedby="pass2-desc" /><p class="description" id="pass2-desc">{{ __("Type your new password again.") }}</p></td></tr>
+<tr class="pw-weak"><th>{{ __("Confirm Password") }}</th><td><label><input type="checkbox" name="pw_weak" class="pw-checkbox" /> <span id="pw-weak-text-label">{{ __("Confirm use of weak password") }}</span></label></td></tr>
+{% if not own %}<tr class="user-generate-reset-link-wrap hide-if-no-js"><th>{{ __("Password Reset") }}</th><td><div class="generate-reset-link"><button type="button" class="button button-secondary" id="generate-reset-link">{{ __("Send Reset Link") }}</button></div><p class="description">{{ __("Send %s a link to reset their password. This will not change their password, nor will it force a change.") | replace("%s", u.display_name or u.login) }}</p></td></tr>{% endif %}
+<tr class="user-sessions-wrap hide-if-no-js"><th>{{ __("Sessions") }}</th><td aria-live="assertive"><div class="destroy-sessions"><button type="submit" name="destroy_sessions" value="1" class="button" id="destroy-sessions">{{ __("Log Out Everywhere Else") if own else __("Log Out Everywhere") }}</button></div><p class="description">{{ __("Did you lose your phone or leave your account logged in at a public computer? You can log out everywhere else, and stay logged in here.") if own else __("Log this user out of every place they are logged in.") }}</p></td></tr>
+</table>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Update Profile") if own else __("Update User") }}" /></p>
+</form>
+</div>

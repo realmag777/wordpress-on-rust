@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ site.locale }}">
+<head>
+{{ head() }}
+<style>:root { --accent: {{ option("theme_news-basic.accent_color") or "#b3261e" }}; }</style>
+</head>
+<body class="{{ body_class() }}">
+<a class="skip-link" href="#content">{{ t("Skip to content") }}</a>
+{% include "header.html" %}
+<div class="site-body container">
+  <main id="content" class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+  {% block sidebar %}{% include "sidebar.html" %}{% endblock %}
+</div>
+{% include "footer.html" %}
+{{ footer_scripts() }}
+</body>
+</html>

@@ -1,0 +1,5 @@
+<div id="secondary" class="widget-area" role="complementary">
+  {% for w in widgets("sidebar") %}
+  {% if w.html %}<div id="{{ w.id }}" class="widget {{ w.class }}">{% if w.title %}<span class="gamma widget-title">{{ w.title }}</span>{% endif %}{{ w.html }}</div>{% endif %}
+  {% endfor %}
+</div>

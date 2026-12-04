@@ -1,0 +1,16 @@
+{# Storefront 404.php: search, featured and popular products, product categories. #}
+{% extends "layout.html" %}
+{% block body_extra %} page-template-template-fullwidth-php{% endblock %}
+{% block content %}
+<div class="error-404 not-found">
+  <div class="page-content">
+    <header class="page-header"><h1 class="page-title">{{ t("Oops! That page can&rsquo;t be found.") | safe }}</h1></header>
+    <p>{{ t("Nothing was found at this location. Try searching, or check out the links below.") }}</p>
+    <section aria-label="{{ t('Search') }}"><form role="search" method="get" class="woocommerce-product-search" action="{{ url() }}"><label class="screen-reader-text" for="s404">{{ t("Search for:") }}</label><input type="search" id="s404" class="search-field" placeholder="{{ t('Search products&hellip;') | safe }}" name="s"><button type="submit" value="Search">{{ t("Search") }}</button><input type="hidden" name="post_type" value="product"></form></section>
+    {% set featured = query(type="product", limit=4, meta=[{"key": "featured", "value": true}]) %}
+    {% if featured.total > 0 %}<section aria-label="{{ t('Featured Products') }}"><h2>{{ t("Featured Products") }}</h2><div class="woocommerce columns-4"><ul class="products columns-4">{% for product in featured %}{% include "shop/loop.html" %}{% endfor %}</ul></div></section>{% endif %}
+    <nav class="col2-set" aria-label="{{ t('Product Categories') }}"><div class="col-1"><h2>{{ t("Product Categories") }}</h2><ul class="product-categories">{% for c in terms("product_cat", hide_empty=true, parent=0) %}<li class="cat-item"><a href="{{ c.url }}">{{ c.name }}</a> <span class="count">({{ c.count }})</span></li>{% endfor %}</ul></div></nav>
+  </div>
+</div>
+{% endblock %}
+{% block sidebar %}{% endblock %}

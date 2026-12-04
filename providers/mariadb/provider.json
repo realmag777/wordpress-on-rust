@@ -1,0 +1,9 @@
+{
+  "id": "mariadb",
+  "name": "MariaDB / MySQL",
+  "version": "0.1.0",
+  "dialect": "mariadb",
+  "crate": "wprust-provider-mariadb",
+  "dsn_example": "mysql://user:password@127.0.0.1:3306/wprust",
+  "description": "Default production provider. Pure Rust driver (sqlx), no TLS: run the database on the same host or a private network."
+}

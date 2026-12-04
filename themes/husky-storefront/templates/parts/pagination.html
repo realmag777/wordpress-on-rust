@@ -1,0 +1,8 @@
+{% set p = pagination() %}
+{% if p and p.total > 1 %}
+<nav id="post-navigation" class="navigation pagination" aria-label="{{ t('Posts navigation') }}"><div class="nav-links">
+  {% if p.prev_url %}<a class="prev page-numbers" href="{{ p.prev_url }}" rel="prev">{{ t("Previous") }}</a>{% endif %}
+  {% for l in p.links %}{% if l.current %}<span aria-current="page" class="page-numbers current">{{ l.n }}</span>{% else %}<a class="page-numbers" href="{{ l.url }}">{{ l.n }}</a>{% endif %}{% endfor %}
+  {% if p.next_url %}<a class="next page-numbers" href="{{ p.next_url }}" rel="next">{{ t("Next") }}</a>{% endif %}
+</div></nav>
+{% endif %}

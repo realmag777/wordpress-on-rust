@@ -1,0 +1,12 @@
+# Providers are data drivers: they may use their SQL driver (sqlx), but not
+# processes, raw sockets, the file system or the environment directly.
+disallowed-methods = [
+  { path = "std::process::Command::new", reason = "providers may not start processes" },
+  { path = "std::fs::remove_dir_all", reason = "providers may not delete files" },
+  { path = "std::fs::remove_file", reason = "providers may not delete files" },
+  { path = "std::env::var", reason = "the DSN comes from the core" },
+  { path = "std::net::TcpStream::connect", reason = "connections are made by the driver" },
+]
+disallowed-types = [
+  { path = "std::process::Command", reason = "providers may not start processes" },
+]

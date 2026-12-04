@@ -1,0 +1,57 @@
+{# One product: WooCommerce single-product.php + content-single-product.php in Storefront
+   (gallery, summary, tabs Description / Additional information / Reviews, related products). #}
+{% extends "layout.html" %}
+{% block body_extra %} woocommerce woocommerce-page{% endblock %}
+{% block notices %}{{ shop_notices() }}{% endblock %}
+{# Home / category / product, as WooCommerce (the first category of the product). #}
+{% block breadcrumb %}{% set cat = post.terms.product_cat[0] if post.terms.product_cat else none %}{% set crumbs = [{"name": t("Home"), "url": url()}] + ([{"name": cat.name, "url": cat.url}] if cat else []) + [{"name": post.title, "url": ""}] %}{% include "parts/breadcrumb.html" %}{% endblock %}
+{% block content %}
+{% set ptype = post.meta.product_type or "simple" %}
+{% set gallery = product_gallery(post) %}
+<div id="product-{{ post.id }}" class="product type-product post-{{ post.id }} status-publish {{ 'outofstock' if post.meta.stock_status == 'outofstock' else 'instock' }}{% for c in post.terms.product_cat or [] %} product_cat-{{ c.slug }}{% endfor %}{% if post.thumbnail %} has-post-thumbnail{% endif %}{% if post.meta.on_sale %} sale{% endif %} product-type-{{ ptype }}">
+  <div class="woocommerce-product-gallery woocommerce-product-gallery--{{ 'with-images' if post.thumbnail else 'without-images' }} woocommerce-product-gallery--columns-4 images">
+    {% if post.meta.on_sale %}<span class="onsale">{{ t("sale") }}</span>{% endif %}
+    <div class="woocommerce-product-gallery__wrapper">
+      {% if post.thumbnail %}<div class="woocommerce-product-gallery__image"><a href="{{ post.thumbnail.url }}">{{ thumbnail(post, "woocommerce_single", priority=true, class="wp-post-image") }}</a></div>{% endif %}
+    </div>
+    {% if gallery %}<ol class="flex-control-nav flex-control-thumbs">
+      {% if post.thumbnail %}<li><a href="{{ post.thumbnail.url }}" class="husky-gallery-thumb"><img src="{{ post.thumbnail.sizes.woocommerce_gallery_thumbnail.url if post.thumbnail.sizes and post.thumbnail.sizes.woocommerce_gallery_thumbnail else post.thumbnail.url }}" alt="{{ post.thumbnail.alt }}" width="100" height="100" class="flex-active"></a></li>{% endif %}
+      {% for img in gallery %}<li><a href="{{ img.url }}" class="husky-gallery-thumb"><img src="{{ img.sizes.woocommerce_gallery_thumbnail.url if img.sizes and img.sizes.woocommerce_gallery_thumbnail else img.url }}" alt="{{ img.alt }}" loading="lazy" width="100" height="100"></a></li>{% endfor %}
+    </ol>{% endif %}
+  </div>
+  <div class="summary entry-summary">
+    <h1 class="product_title entry-title">{{ post.title }}</h1>
+    {% set rating = rating_html(post) %}
+    {% if rating %}<div class="woocommerce-product-rating">{{ rating }}{% if post.meta.review_count %} <a href="#reviews" class="woocommerce-review-link" rel="nofollow">(<span class="count">{{ post.meta.review_count }}</span> {{ t("customer review" if post.meta.review_count == 1 else "customer reviews", "shop") }})</a>{% endif %}</div>{% endif %}
+    <p class="price">{{ price_html(post) }}</p>
+    {% if post.excerpt %}<div class="woocommerce-product-details__short-description">{{ post.excerpt }}</div>{% endif %}
+    {% if ptype == "variable" %}{% include "shop/add-to-cart-variable.html" %}{% elif ptype == "grouped" %}{% include "shop/add-to-cart-grouped.html" %}{% elif ptype == "simple" %}{% include "shop/add-to-cart-simple.html" %}{% else %}{{ add_to_cart(post) }}{% endif %}
+    <div class="product_meta">
+      {% if post.meta.sku %}<span class="sku_wrapper">{{ t("SKU:", "shop") }} <span class="sku">{{ post.meta.sku }}</span></span>{% endif %}
+      {% if post.terms.product_cat %}<span class="posted_in">{{ t("Category:" if post.terms.product_cat | length == 1 else "Categories:", "shop") }} {% for c in post.terms.product_cat %}<a href="{{ c.url }}" rel="tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+      {% if post.terms.product_tag %}<span class="tagged_as">{{ t("Tag:" if post.terms.product_tag | length == 1 else "Tags:", "shop") }} {% for c in post.terms.product_tag %}<a href="{{ c.url }}" rel="tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+      {% if post.terms.product_brand %}<span class="posted_in brands">{{ t("Brand:", "shop") }} {% for c in post.terms.product_brand %}<a href="{{ c.url }}" rel="tag">{{ c.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    </div>
+  </div>
+  {% set attrs = product_attributes(post) %}
+  {% set rv = comments(post, type="review") %}
+  {% set reviews_on = rv and post.meta.reviews_allowed != false and option("shop_products.enable_reviews") != false %}
+  <div class="woocommerce-tabs wc-tabs-wrapper">
+    <ul class="tabs wc-tabs" role="tablist">
+      {% if post.content %}<li role="presentation" class="description_tab active" id="tab-title-description"><a href="#tab-description" role="tab" aria-controls="tab-description" aria-selected="true">{{ t("Description", "shop") }}</a></li>{% endif %}
+      {% if attrs %}<li role="presentation" class="additional_information_tab{% if not post.content %} active{% endif %}" id="tab-title-additional_information"><a href="#tab-additional_information" role="tab" aria-controls="tab-additional_information">{{ t("Additional information", "shop") }}</a></li>{% endif %}
+      {% if reviews_on %}<li role="presentation" class="reviews_tab{% if not post.content and not attrs %} active{% endif %}" id="tab-title-reviews"><a href="#tab-reviews" role="tab" aria-controls="tab-reviews">{{ t("Reviews", "shop") }} ({{ rv.count or 0 }})</a></li>{% endif %}
+    </ul>
+    {% if post.content %}<div class="woocommerce-Tabs-panel woocommerce-Tabs-panel--description panel entry-content wc-tab" id="tab-description" role="tabpanel" aria-labelledby="tab-title-description"><h2>{{ t("Description", "shop") }}</h2>{{ post.content }}</div>{% endif %}
+    {% if attrs %}<div class="woocommerce-Tabs-panel woocommerce-Tabs-panel--additional_information panel entry-content wc-tab" id="tab-additional_information" role="tabpanel" aria-labelledby="tab-title-additional_information"{% if post.content %} hidden{% endif %}><h2>{{ t("Additional information", "shop") }}</h2>
+      <table class="woocommerce-product-attributes shop_attributes" aria-label="{{ t('Product Details', 'shop') }}">
+      {% for a in attrs %}<tr class="woocommerce-product-attributes-item woocommerce-product-attributes-item--{{ a.key or loop.index }}"><th class="woocommerce-product-attributes-item__label" scope="row">{{ t(a.label, "shop") }}</th><td class="woocommerce-product-attributes-item__value">{% if a.terms %}<p>{% for v in a.terms %}<a href="{{ v.url }}" rel="tag">{{ v.name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% else %}{{ a["values"] | join(", ") }}{% endif %}</td></tr>{% endfor %}
+      </table></div>{% endif %}
+    {% if reviews_on %}<div class="woocommerce-Tabs-panel woocommerce-Tabs-panel--reviews panel entry-content wc-tab" id="tab-reviews" role="tabpanel" aria-labelledby="tab-title-reviews"{% if post.content or attrs %} hidden{% endif %}>{% include "shop/reviews.html" %}</div>{% endif %}
+  </div>
+  {% set ups = upsell_products(post) %}
+  {% if ups %}<section class="up-sells upsells products"><h2>{{ t("You may also like&hellip;", "shop") | safe }}</h2><ul class="products columns-3">{% for product in ups %}{% include "shop/loop.html" %}{% endfor %}</ul></section>{% endif %}
+  {% set rel = related_products(post, limit=3) %}
+  {% if rel %}<section class="related products"><h2>{{ t("Related products", "shop") }}</h2><ul class="products columns-3">{% for product in rel %}{% include "shop/loop.html" %}{% endfor %}</ul></section>{% endif %}
+</div>
+{% endblock %}

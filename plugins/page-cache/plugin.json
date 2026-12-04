@@ -1,0 +1,100 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "page-cache",
+  "name": "Page Cache",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "Full-page cache for anonymous visitors: finished HTML is kept in the core object cache and served at the route stage. Pages go away by themselves when content, terms or settings change (tag \"content\").",
+  "crate": "wprust-plugin-page-cache",
+  "requires": [],
+  "roles": [
+    "pipeline_stage",
+    "settings_page",
+    "mcp_tools"
+  ],
+  "permissions": {
+    "http": [],
+    "data": [
+      "content"
+    ],
+    "mail": false
+  },
+  "stages": [
+    {
+      "pipeline": "request",
+      "stage": "route"
+    },
+    {
+      "pipeline": "request",
+      "stage": "render"
+    }
+  ],
+  "settings": [
+    {
+      "group": "page_cache",
+      "key": "enabled",
+      "type": "bool",
+      "default": true,
+      "label": "Cache pages for visitors who are not logged in",
+      "control": "checkbox"
+    },
+    {
+      "group": "page_cache",
+      "key": "ttl",
+      "type": "int",
+      "default": 600,
+      "label": "Lifetime of a cached page, seconds (max 86400)",
+      "control": "number"
+    },
+    {
+      "group": "page_cache",
+      "key": "exclude",
+      "type": "string",
+      "default": "",
+      "label": "Paths never cached",
+      "description": "One path prefix per line, e.g. /cart/",
+      "control": "textarea"
+    }
+  ],
+  "settings_page": {
+    "id": "page-cache",
+    "title": "Page Cache",
+    "menu_title": "Page Cache",
+    "parent": "options-general",
+    "capability": "manage_options",
+    "sections": [
+      {
+        "id": "main",
+        "title": "Page cache",
+        "fields": [
+          "page_cache.enabled",
+          "page_cache.ttl",
+          "page_cache.exclude"
+        ]
+      }
+    ]
+  },
+  "mcp_tools": [
+    {
+      "name": "page_cache.flush",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Removes every cached page (normally not needed: pages expire on any content change).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "flushed": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  ]
+}

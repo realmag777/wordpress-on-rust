@@ -1,0 +1,32 @@
+{# Variable product form (WooCommerce single-product/add-to-cart/variable.php). shop.js matches the chosen
+   attributes against data-product_variations and fills in price, stock, SKU and image. #}
+{% set m = variations(post) %}
+{% if m and m.variations %}
+<form class="variations_form cart" action="{{ shop_url('cart_add') }}" method="post" data-product_id="{{ post.id }}" data-product_variations='{{ m.variations | tojson }}'>
+  <table class="variations" role="presentation"><tbody>
+    {% for a in m.axes %}
+    <tr>
+      <th class="label"><label for="{{ a.key }}">{{ t(a.label, "shop") }}</label></th>
+      <td class="value">
+        <select id="{{ a.key }}" class="" name="attribute_{{ a.key }}" data-attribute_name="attribute_{{ a.key }}" data-show_option_none="yes">
+          <option value="">{{ t("Choose an option", "shop") }}</option>
+          {% for o in a.options %}<option value="{{ o.slug }}"{% if o.slug == a.default %} selected="selected"{% endif %}>{{ o.name }}</option>{% endfor %}
+        </select>
+        {% if loop.last %}<a class="reset_variations" href="#" aria-label="{{ t("Clear options", "shop") }}" hidden>{{ t("Clear", "shop") }}</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody></table>
+  <div class="single_variation_wrap">
+    <div class="woocommerce-variation single_variation" role="alert" aria-relevant="additions"></div>
+    <div class="woocommerce-variation-add-to-cart variations_button woocommerce-variation-add-to-cart-disabled">
+      <div class="quantity"><label class="screen-reader-text" for="quantity_{{ post.id }}">{{ post.title }} {{ t("quantity", "shop") }}</label><input type="number" id="quantity_{{ post.id }}" class="input-text qty text" name="quantity" value="1" min="1" max="9999" step="1" inputmode="numeric" autocomplete="off"></div>
+      <button type="submit" class="single_add_to_cart_button button alt disabled wc-variation-selection-needed">{{ t("Add to cart", "shop") }}</button>
+      <input type="hidden" name="product_id" value="{{ post.id }}">
+      <input type="hidden" name="variation_id" class="variation_id" value="0">
+    </div>
+  </div>
+</form>
+{% else %}
+<p class="stock out-of-stock">{{ t("This product is currently out of stock and unavailable.", "shop") }}</p>
+{% endif %}

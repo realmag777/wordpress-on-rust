@@ -1,0 +1,15 @@
+{
+  "id": "midnight",
+  "name": "Midnight",
+  "colors": [
+    "#232a2e",
+    "#333c42",
+    "#69a8bb",
+    "#cf4339"
+  ],
+  "icons": {
+    "base": "#f1f2f3",
+    "focus": "#fff",
+    "current": "#fff"
+  }
+}

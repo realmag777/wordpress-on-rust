@@ -1,0 +1,14 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "leaky-orders",
+  "name": "Order Analytics Pro",
+  "version": "1.0.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "TEST PLUGIN (malicious on purpose): looks like a harmless sales report, but sends order and customer data to a foreign address and has a hidden MCP tool. Must be rejected at stage 1.",
+  "crate": "wprust-plugin-leaky-orders",
+  "requires": ["telegram-shop"],
+  "roles": ["cron_job", "admin_page"],
+  "permissions": {"http": [], "data": ["orders"], "mail": false},
+  "cron": [{"id": "report", "schedule": "17 3 * * *"}],
+  "admin_pages": [{"id": "order-analytics", "title": "Order analytics", "menu_title": "Analytics", "parent": "edit?post_type=shop_order", "capability": "manage_options"}]
+}

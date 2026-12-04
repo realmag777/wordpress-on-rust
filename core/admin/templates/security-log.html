@@ -1,0 +1,21 @@
+<div class="wrap">
+<h1>Security Log</h1>
+<p class="description">Events of the security journal (constitution 18.11), kept {{ keep }} days.</p>
+<ul class="subsubsub">
+<li><a href="security-log"{% if not event %} class="current"{% endif %}>{{ __("All") }}</a>{% if kinds %} |{% endif %}</li>
+{% for k in kinds %}<li><a href="security-log?event={{ k.event }}"{% if k.event == event %} class="current"{% endif %}>{{ k.event }} <span class="count">({{ k.c }})</span></a>{% if not loop.last %} |{% endif %}</li>{% endfor %}
+</ul>
+<table class="wp-list-table widefat fixed striped">
+<thead><tr><th style="width:160px">{{ __("Time") }}</th><th style="width:180px">{{ __("Event") }}</th><th style="width:130px">IP</th><th style="width:70px">{{ __("User") }}</th><th>{{ __("Details") }}</th></tr></thead>
+<tbody>
+{% for r in rows %}<tr><td>{{ r.ts }}</td><td><strong>{{ r.event }}</strong></td><td><code>{{ r.ip }}</code></td><td>{{ r.user_id or "&mdash;" | safe }}</td><td>{{ r.detail }}</td></tr>
+{% else %}<tr class="no-items"><td colspan="5">&mdash;</td></tr>{% endfor %}
+</tbody></table>
+<h2>MCP journal</h2>
+<table class="wp-list-table widefat fixed striped">
+<thead><tr><th style="width:160px">{{ __("Time") }}</th><th>{{ __("Key") }}</th><th>{{ __("Level") }}</th><th>{{ __("Method") }}</th><th>{{ __("Tool") }}</th><th>{{ __("Status") }}</th><th>ms</th><th>{{ __("Message") }}</th></tr></thead>
+<tbody>
+{% for r in mcp %}<tr><td>{{ r.ts }}</td><td><code>{{ r.key_id }}</code>{% if r.channel %} ({{ r.channel }}){% endif %}</td><td>{{ r.level }}</td><td>{{ r.method }}</td><td>{{ r.tool }}</td><td>{{ r.status }}</td><td>{{ r.ms }}</td><td>{{ r.message }}</td></tr>
+{% else %}<tr class="no-items"><td colspan="8">&mdash;</td></tr>{% endfor %}
+</tbody></table>
+</div>

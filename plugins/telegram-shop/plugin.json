@@ -1,0 +1,376 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "telegram-shop",
+  "name": "Telegram Shop",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "A shop inside a Telegram bot: products and orders are site content, the bot talks to Telegram through the Bot API via the core HTTP client. Port of a Node.js Telegram shop engine (not included), first draft.",
+  "crate": "wprust-plugin-telegram-shop",
+  "text_domain": "telegram-shop",
+  "requires": [
+    "shop"
+  ],
+  "roles": [
+    "meta_fields",
+    "settings_page",
+    "routes",
+    "cron_job",
+    "mcp_tools",
+    "admin_page",
+    "telegram_bot",
+    "tables",
+    "hooks"
+  ],
+  "permissions": {
+    "http": [
+      "api.telegram.org"
+    ],
+    "data": [
+      "content",
+      "orders",
+      "customers"
+    ],
+    "mail": true
+  },
+  "meta_fields": [
+    {
+      "object": "shop_order",
+      "key": "order_items",
+      "type": "json",
+      "label": "Items"
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_name",
+      "type": "string",
+      "label": "Customer name"
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_phone",
+      "type": "string",
+      "label": "Customer phone"
+    },
+    {
+      "object": "shop_order",
+      "key": "shipping_address",
+      "type": "string",
+      "label": "Shipping address"
+    },
+    {
+      "object": "shop_order",
+      "key": "customer_comments",
+      "type": "string",
+      "label": "Customer comments"
+    },
+    {
+      "object": "shop_order",
+      "key": "telegram_chat_id",
+      "type": "int",
+      "indexed": true,
+      "label": "Telegram chat"
+    }
+  ],
+  "settings": [
+    {
+      "group": "telegram_shop",
+      "key": "bot_token",
+      "type": "string",
+      "label": "Bot token",
+      "description": "From @BotFather. Stored as a secret: only this plugin can read it.",
+      "control": "password",
+      "secret": true
+    },
+    {
+      "group": "telegram_shop",
+      "key": "webhook_secret",
+      "type": "string",
+      "label": "Webhook secret",
+      "description": "Random string; Telegram sends it in X-Telegram-Bot-Api-Secret-Token. Empty = webhook disabled, polling is used.",
+      "control": "password",
+      "secret": true
+    },
+    {
+      "group": "telegram_shop",
+      "key": "api_base",
+      "type": "string",
+      "default": "https://api.telegram.org",
+      "label": "Bot API base URL",
+      "control": "url"
+    },
+    {
+      "group": "telegram_shop",
+      "key": "use_polling",
+      "type": "bool",
+      "default": true,
+      "label": "Poll Telegram for updates",
+      "description": "For sites without a public HTTPS address (getUpdates every 5 seconds).",
+      "control": "checkbox"
+    },
+    {
+      "group": "telegram_shop",
+      "key": "default_language",
+      "type": "string",
+      "default": "ru",
+      "label": "Bot language",
+      "control": "select",
+      "choices": {
+        "uk": "Українська",
+        "en": "English",
+        "ru": "Русский"
+      }
+    },
+    {
+      "group": "telegram_shop",
+      "key": "admin_chat_id",
+      "type": "int",
+      "default": 0,
+      "label": "Owner chat id",
+      "description": "New orders are sent to this Telegram chat.",
+      "control": "number"
+    },
+    {
+      "group": "telegram_shop",
+      "key": "per_page",
+      "type": "int",
+      "default": 2,
+      "label": "Products per screen",
+      "control": "number"
+    },
+    {
+      "group": "telegram_shop",
+      "key": "notify_email",
+      "type": "bool",
+      "default": true,
+      "label": "Email the site admin about new orders",
+      "control": "checkbox"
+    }
+  ],
+  "settings_page": {
+    "id": "telegram-shop",
+    "title": "Telegram Shop",
+    "menu_title": "Telegram Shop",
+    "parent": "options-general",
+    "capability": "manage_options",
+    "sections": [
+      {
+        "id": "bot",
+        "title": "Bot",
+        "fields": [
+          "telegram_shop.bot_token",
+          "telegram_shop.webhook_secret",
+          "telegram_shop.api_base",
+          "telegram_shop.use_polling",
+          "telegram_shop.default_language",
+          "telegram_shop.admin_chat_id",
+          "telegram_shop.per_page",
+          "telegram_shop.notify_email"
+        ]
+      }
+    ]
+  },
+  "routes": [
+    {
+      "id": "webhook",
+      "method": "POST",
+      "path": "/telegram-shop/webhook",
+      "capability": "public",
+      "headers": [
+        "x-telegram-bot-api-secret-token"
+      ],
+      "rate_limit": 600,
+      "input": {
+        "type": "object",
+        "required": [
+          "update_id"
+        ],
+        "properties": {
+          "update_id": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "callback_query": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  ],
+  "cron": [
+    {
+      "id": "poll",
+      "schedule": "*/5 * * * * *",
+      "retries": 0
+    }
+  ],
+  "admin_pages": [
+    {
+      "id": "telegram-shop-status",
+      "title": "Telegram Shop status",
+      "menu_title": "Bot status",
+      "parent": "plugin?page=shop-orders",
+      "capability": "manage_options",
+      "input": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "enum": [
+              "",
+              "check",
+              "set_webhook",
+              "delete_webhook"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "mcp_tools": [
+    {
+      "name": "orders.read",
+      "scope": "executor",
+      "capability": "edit_others_posts",
+      "readonly": true,
+      "description": "Orders of the shop for a support agent: one order by id, or the latest orders (at most 20), optionally by status.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "processing",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "orders": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "date": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "string"
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "customer_name": {
+                  "type": "string"
+                },
+                "customer_phone": {
+                  "type": "string"
+                },
+                "shipping_address": {
+                  "type": "string"
+                },
+                "customer_comments": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "product_id": {
+                        "type": "integer"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "qty": {
+                        "type": "integer"
+                      },
+                      "price": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "chats",
+      "columns": [
+        {
+          "name": "chat_id",
+          "type": "bigint"
+        },
+        {
+          "name": "state",
+          "type": "json"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ],
+      "primary_key": [
+        "chat_id"
+      ],
+      "indexes": [
+        {
+          "name": "updated",
+          "columns": [
+            "updated_at"
+          ]
+        }
+      ]
+    }
+  ],
+  "retention": {
+    "chats": "365d"
+  },
+  "hooks": {
+    "actions": [
+      "shop_order_status_changed"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block content %}
+{{ breadcrumbs() }}
+<header class="page-header">
+  <h1 class="page-title">{% if archive %}{{ archive.title }}{% elif search %}{{ t("Search results for") }} “{{ search }}”{% else %}{{ t("Latest posts") }}{% endif %}</h1>
+  {% if term and term.description %}<div class="term-description">{{ term.description }}</div>{% endif %}
+</header>
+{% if posts %}
+<div class="cards">{% for post in posts %}{% include "parts/card.html" %}{% endfor %}</div>
+{% include "parts/pagination.html" %}
+{% else %}
+<p class="no-results">{{ t("Nothing found.") }}</p>
+{% endif %}
+{% endblock %}

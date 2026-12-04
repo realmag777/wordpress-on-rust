@@ -1,0 +1,84 @@
+<div class="wrap">
+<h1 class="wp-heading-inline">{% if post_title %}{{ __("Comments on &#8220;%s&#8221;") | replace("%s", post_title) | safe }}{% else %}{{ __("Comments") }}{% endif %}</h1>
+{% if search %}<span class="subtitle">{{ __("Search results for:") }} <strong>{{ search }}</strong></span>{% endif %}
+<hr class="wp-header-end">
+<h2 class='screen-reader-text'>{{ __("Filter comments list") }}</h2><ul class='subsubsub'>
+{% for v in views %}<li class='{{ v.key }}'><a href="{{ v.href }}"{% if v.current %} class="current" aria-current="page"{% endif %}>{{ v.label }} <span class="count">(<span class="{{ v.count_class }}">{{ v.count }}</span>)</span></a>{% if not loop.last %} |{% endif %}</li>{% endfor %}
+</ul>
+<form id="comments-form" method="get">
+<p class="search-box"><label class="screen-reader-text" for="comment-search-input">{{ __("Search Comments") }}:</label><input type="search" id="comment-search-input" name="s" value="{{ search or '' }}" /><input type="submit" id="search-submit" class="button button-compact" value="{{ __("Search Comments") }}" /></p>
+<input type="hidden" name="comment_status" value="{{ view }}" />
+{% if post_id %}<input type="hidden" name="p" value="{{ post_id }}" />{% endif %}
+<input type="hidden" name="pagegen_timestamp" value="{{ now }}" />
+<input type="hidden" name="_total" value="{{ total }}" />
+<input type="hidden" name="_per_page" value="{{ per_page }}" />
+<input type="hidden" name="_page" value="{{ paged }}" />
+<input type="hidden" id="_ajax_fetch_list_nonce" name="_ajax_fetch_list_nonce" value="{{ fetch_nonce }}" /><input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ bulk_nonce }}" />
+<div class="tablenav top">
+{% if can_moderate %}<div class="alignleft actions bulkactions"><label for="bulk-action-selector-top" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action" id="bulk-action-selector-top"><option value="-1">{{ __("Bulk actions") }}</option>{% for b in bulk %}<option value="{{ b.key }}">{{ b.label }}</option>{% endfor %}</select><input type="submit" name="bulk_action" id="doaction" class="button action button-compact" value="{{ __("Apply") }}" /></div>{% endif %}
+<div class="alignleft actions"><label class="screen-reader-text" for="filter-by-comment-type">{{ __("Filter by comment type") }}</label><select id="filter-by-comment-type" name="comment_type"><option value=''>{{ __("All comment types") }}</option><option value='comment'{% if comment_type == "comment" %} selected='selected'{% endif %}>{{ __("Comments") }}</option><option value='review'{% if comment_type == "review" %} selected='selected'{% endif %}>{{ __("Reviews") }}</option></select><input type="submit" name="filter_action" id="post-query-submit" class="button button-compact" value="{{ __("Filter") }}" />{% if can_moderate and (view == "spam" or view == "trash") and total > 0 %}<input type="submit" name="delete_all" id="delete_all" class="button apply" value="{{ empty_label }}" />{% endif %}</div>
+<div class='tablenav-pages{% if pages <= 1 %} one-page{% endif %}'><span class="displaying-num">{{ items_label }}</span>
+<span class='pagination-links'>{% if paged > 1 %}<a class="first-page button" href="edit-comments?comment_status={{ view }}&amp;paged=1"><span aria-hidden="true">&laquo;</span></a> <a class="prev-page button" href="edit-comments?comment_status={{ view }}&amp;paged={{ paged - 1 }}"><span aria-hidden="true">&lsaquo;</span></a>{% else %}<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&laquo;</span> <span class="tablenav-pages-navspan button disabled" aria-hidden="true">&lsaquo;</span>{% endif %}
+<span class="paging-input"><label for="current-page-selector" class="screen-reader-text">{{ __("Current Page") }}</label><input class='current-page' id='current-page-selector' type='text' name='paged' value='{{ paged }}' size='1' aria-describedby='table-paging' /><span class='tablenav-paging-text'> {{ __("of") }} <span class='total-pages'>{{ pages }}</span></span></span>
+{% if paged < pages %}<a class="next-page button" href="edit-comments?comment_status={{ view }}&amp;paged={{ paged + 1 }}"><span aria-hidden="true">&rsaquo;</span></a> <a class="last-page button" href="edit-comments?comment_status={{ view }}&amp;paged={{ pages }}"><span aria-hidden="true">&raquo;</span></a>{% else %}<span class="tablenav-pages-navspan button disabled" aria-hidden="true">&rsaquo;</span> <span class="tablenav-pages-navspan button disabled" aria-hidden="true">&raquo;</span>{% endif %}</span></div>
+<br class="clear" />
+</div>
+<h2 class='screen-reader-text'>{{ __("Comments list") }}</h2>
+<table class="wp-list-table widefat fixed striped table-view-list comments">
+<thead><tr>
+<td id='cb' class='manage-column column-cb check-column'><input id="cb-select-all-1" type="checkbox" /><label for="cb-select-all-1"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td>
+<th scope="col" id='author' class='manage-column column-author {{ sort_author.class }}' abbr="Author"><a href="{{ sort_author.href }}"><span>{{ __("Author") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='comment' class='manage-column column-comment column-primary'>{{ __("Comment") }}</th>
+<th scope="col" id='response' class='manage-column column-response {{ sort_post.class }}' abbr="In Response To"><a href="{{ sort_post.href }}"><span>{{ __("In response to") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" id='date' class='manage-column column-date {{ sort_date.class }}'><a href="{{ sort_date.href }}"><span>{{ __("Submitted on") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+</tr></thead>
+<tbody id="the-comment-list" data-wp-lists="list:comment">
+{% for r in rows %}{% include "comment-row.html" %}{% else %}<tr class="no-items"><td class="colspanchange" colspan="5">{{ __("No comments found.") }}</td></tr>{% endfor %}
+</tbody>
+<tbody id="the-extra-comment-list" data-wp-lists="list:comment" style="display: none;"><tr class="no-items"><td class="colspanchange" colspan="5">{{ __("No comments found.") }}</td></tr></tbody>
+<tfoot><tr>
+<td class='manage-column column-cb check-column'><input id="cb-select-all-2" type="checkbox" /><label for="cb-select-all-2"><span class="screen-reader-text">{{ __("Select All") }}</span></label></td>
+<th scope="col" class='manage-column column-author {{ sort_author.class }}' abbr="Author"><a href="{{ sort_author.href }}"><span>{{ __("Author") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-comment column-primary'>{{ __("Comment") }}</th>
+<th scope="col" class='manage-column column-response {{ sort_post.class }}' abbr="In Response To"><a href="{{ sort_post.href }}"><span>{{ __("In response to") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+<th scope="col" class='manage-column column-date {{ sort_date.class }}'><a href="{{ sort_date.href }}"><span>{{ __("Submitted on") }}</span><span class="sorting-indicators"><span class="sorting-indicator asc" aria-hidden="true"></span><span class="sorting-indicator desc" aria-hidden="true"></span></span></a></th>
+</tr></tfoot>
+</table>
+<div class="tablenav bottom">
+{% if can_moderate %}<div class="alignleft actions bulkactions"><label for="bulk-action-selector-bottom" class="screen-reader-text">{{ __("Select bulk action") }}</label><select name="action2" id="bulk-action-selector-bottom"><option value="-1">{{ __("Bulk actions") }}</option>{% for b in bulk %}<option value="{{ b.key }}">{{ b.label }}</option>{% endfor %}</select><input type="submit" name="bulk_action" id="doaction2" class="button action button-compact" value="{{ __("Apply") }}" /></div>{% endif %}
+<div class="alignleft actions">{% if can_moderate and (view == "spam" or view == "trash") and total > 0 %}<input type="submit" name="delete_all2" id="delete_all2" class="button apply" value="{{ empty_label }}" />{% endif %}</div>
+<div class='tablenav-pages{% if pages <= 1 %} one-page{% endif %}'><span class="displaying-num">{{ items_label }}</span></div>
+<br class="clear" />
+</div>
+</form>
+</div>
+<div id="ajax-response"></div>
+<form method="get">
+<table style="display:none;"><tbody id="com-reply"><tr id="replyrow" class="inline-edit-row" style="display:none;"><td colspan="5" class="colspanchange">
+<fieldset class="comment-reply">
+<legend><span class="hidden" id="editlegend">{{ __("Edit Comment") }}</span><span class="hidden" id="replyhead">{{ __("Reply to Comment") }}</span><span class="hidden" id="addhead">{{ __("Add Comment") }}</span></legend>
+<div id="replycontainer"><label for="replycontent" class="screen-reader-text">{{ __("Comment") }}</label>
+<div id="wp-replycontent-wrap" class="wp-core-ui wp-editor-wrap html-active"><div id="wp-replycontent-editor-container" class="wp-editor-container"><div id="qt_replycontent_toolbar" class="quicktags-toolbar hide-if-no-js"></div><textarea class="wp-editor-area" rows="20" cols="40" name="replycontent" id="replycontent"></textarea></div></div>
+</div>
+<div id="edithead" style="display:none;">
+<div class="inside"><label for="author-name">{{ __("Name") }}</label><input type="text" name="newcomment_author" size="50" value="" id="author-name" /></div>
+<div class="inside"><label for="author-email">{{ __("Email") }}</label><input type="text" name="newcomment_author_email" size="50" class="code" value="" id="author-email" /></div>
+<div class="inside"><label for="author-url">{{ __("URL") }}</label><input type="text" id="author-url" name="newcomment_author_url" class="code" size="103" value="" /></div>
+</div>
+<div id="replysubmit" class="submit">
+<p class="reply-submit-buttons"><button type="button" class="save button button-primary"><span id="addbtn" style="display: none;">{{ __("Add Comment") }}</span><span id="savebtn" style="display: none;">{{ __("Update Comment") }}</span><span id="replybtn" style="display: none;">{{ __("Submit Reply") }}</span></button> <button type="button" class="cancel button">{{ __("Cancel") }}</button> <span class="waiting spinner"></span></p>
+<div class="notice notice-error notice-alt inline hidden"><p class="error"></p></div>
+</div>
+<input type="hidden" name="action" id="action" value="" />
+<input type="hidden" name="comment_ID" id="comment_ID" value="" />
+<input type="hidden" name="comment_post_ID" id="comment_post_ID" value="" />
+<input type="hidden" name="status" id="status" value="" />
+<input type="hidden" name="position" id="position" value="-1" />
+<input type="hidden" name="checkbox" id="checkbox" value="1" />
+<input type="hidden" name="mode" id="mode" value="detail" />
+<input type="hidden" id="_ajax_nonce-replyto-comment" name="_ajax_nonce-replyto-comment" value="{{ reply_nonce }}" />
+</fieldset>
+</td></tr></tbody></table>
+</form>
+<div class="hidden" id="trash-undo-holder"><div class="trash-undo-inside">{{ __("Comment by") }} <strong></strong> {{ __("moved to the Trash.") }} <span class="undo untrash"><a href="#">{{ __("Undo") }}</a></span></div></div>
+<div class="hidden" id="spam-undo-holder"><div class="spam-undo-inside">{{ __("Comment by") }} <strong></strong> {{ __("marked as spam.") }} <span class="undo unspam"><a href="#">{{ __("Undo") }}</a></span></div></div>

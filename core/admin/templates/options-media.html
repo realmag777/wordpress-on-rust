@@ -1,0 +1,29 @@
+<div class="wrap">
+<h1>{{ __("Media Settings") }}</h1>
+<form action="options-media" method="post">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<h2 class="title">{{ __("Image sizes") }}</h2>
+<p>{{ __("The sizes listed below determine the maximum dimensions in pixels to use when adding an image to the Media Library.") }}</p>
+<table class="form-table" role="presentation">
+<tr><th scope="row">{{ __("Thumbnail size") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("Thumbnail size") }}</span></legend>
+<label for="thumbnail_size_w">{{ __("Width") }}</label> <input name="thumbnail_size_w" type="number" step="1" min="0" id="thumbnail_size_w" value="{{ sizes.thumbnail[0] }}" class="small-text" /><br />
+<label for="thumbnail_size_h">{{ __("Height") }}</label> <input name="thumbnail_size_h" type="number" step="1" min="0" id="thumbnail_size_h" value="{{ sizes.thumbnail[1] }}" class="small-text" />
+</fieldset>
+<input name="thumbnail_crop" type="checkbox" id="thumbnail_crop" value="1"{% if sizes.thumbnail[2] %} checked='checked'{% endif %} /> <label for="thumbnail_crop">{{ __("Crop thumbnail to exact dimensions (normally thumbnails are proportional)") }}</label></td></tr>
+<tr><th scope="row">{{ __("Medium size") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("Medium size") }}</span></legend>
+<label for="medium_size_w">{{ __("Max Width") }}</label> <input name="medium_size_w" type="number" step="1" min="0" id="medium_size_w" value="{{ sizes.medium[0] }}" class="small-text" /><br />
+<label for="medium_size_h">{{ __("Max Height") }}</label> <input name="medium_size_h" type="number" step="1" min="0" id="medium_size_h" value="{{ sizes.medium[1] }}" class="small-text" />
+</fieldset></td></tr>
+<tr><th scope="row">{{ __("Large size") }}</th><td><fieldset><legend class="screen-reader-text"><span>{{ __("Large size") }}</span></legend>
+<label for="large_size_w">{{ __("Max Width") }}</label> <input name="large_size_w" type="number" step="1" min="0" id="large_size_w" value="{{ sizes.large[0] }}" class="small-text" /><br />
+<label for="large_size_h">{{ __("Max Height") }}</label> <input name="large_size_h" type="number" step="1" min="0" id="large_size_h" value="{{ sizes.large[1] }}" class="small-text" />
+</fieldset></td></tr>
+</table>
+<h2 class="title">{{ __("Uploading Files") }}</h2>
+<table class="form-table" role="presentation">
+<tr><td class="td-full"><label for="uploads_use_yearmonth_folders"><input name="uploads_use_yearmonth_folders" type="checkbox" id="uploads_use_yearmonth_folders" value="1"{% if s.uploads_use_yearmonth_folders %} checked="checked"{% endif %} /> {{ __("Organize my uploads into month- and year-based folders") }}</label></td></tr>
+</table>
+<p class="description">media — system.json</p>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{{ __("Save Changes") }}" /></p>
+</form>
+</div>

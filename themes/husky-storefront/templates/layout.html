@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ site.locale }}">
+<head>
+{{ head() }}
+</head>
+{# Storefront body classes; shop templates add the WooCommerce ones in the body_extra block. #}
+<body class="{{ body_class() }} theme-storefront storefront-align-wide right-sidebar woocommerce-active{% block body_extra %}{% endblock %} currency-{{ site.currency | lower }}">
+<a class="skip-link screen-reader-text" href="#content">{{ t("Skip to content") }}</a>
+<div id="page" class="hfeed site">
+{% include "header.html" %}
+{% block breadcrumb %}{% include "parts/breadcrumb.html" %}{% endblock %}
+<div id="content" class="site-content" tabindex="-1">
+  <div class="col-full has-margin-top has-margin-bottom" style="margin-top: 15px;">
+    {% set banner = option("theme_husky-storefront.banner_url") %}
+    {% if banner %}<a class="husky-banner" href="{{ banner }}" title="WP Rust: WordPress on Rust" target="_blank" rel="noopener" style="margin: 0 auto;"><img width="500" height="83" src="{{ asset('img/wprust-compatibility.png') }}" alt="Powered by WP Rust: WordPress on Rust, built for AI agents" style="margin: 0 0 20px 0;"></a>{% endif %}
+    <div class="woocommerce">{% block notices %}{% endblock %}</div>
+    <div id="primary" class="content-area">
+      <main id="main" class="site-main" role="main">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    {% block sidebar %}{% include "sidebar.html" %}{% endblock %}
+  </div>
+</div>
+{% include "footer.html" %}
+</div>
+{{ footer_scripts() }}
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "bad-no-capability",
+  "name": "bad-no-capability",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "BAD PLUGIN FIXTURE: must be refused (capability).",
+  "requires": [],
+  "roles": [
+    "routes"
+  ],
+  "routes": [
+    {
+      "id": "dump",
+      "method": "GET",
+      "path": "/dump"
+    }
+  ]
+}

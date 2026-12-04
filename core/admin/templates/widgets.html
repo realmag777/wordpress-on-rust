@@ -1,0 +1,103 @@
+{% macro control(w, add) -%}
+<div id="widget-{{ w.n }}_{{ w.wid }}" class="widget">
+<div class="widget-top">
+<div class="widget-title-action">
+<button type="button" class="widget-action hide-if-no-js" aria-expanded="false"><span class="screen-reader-text edit">{{ __("Edit widget: %s") | replace("%s", w.name) }}</span><span class="screen-reader-text add">{{ __("Add widget: %s") | replace("%s", w.name) }}</span><span class="toggle-indicator" aria-hidden="true"></span></button>
+</div>
+<div class="widget-title"><h3>{{ w.name }}<span class="in-widget-title"></span></h3></div>
+</div>
+<div class="widget-inside">
+<form method="post">
+<div class="widget-content">{{ w.form | safe }}</div>
+<input type="hidden" name="widget-id" class="widget-id" value="{{ w.wid }}" />
+<input type="hidden" name="id_base" class="id_base" value="{{ w.id_base }}" />
+<input type="hidden" name="widget-width" class="widget-width" value="250" />
+<input type="hidden" name="widget-height" class="widget-height" value="200" />
+<input type="hidden" name="widget_number" class="widget_number" value="{{ w.number }}" />
+<input type="hidden" name="multi_number" class="multi_number" value="{{ w.multi_number if add else '' }}" />
+<input type="hidden" name="add_new" class="add_new" value="{{ 'multi' if add else '' }}" />
+<div class="widget-control-actions">
+<div class="alignleft"><button type="button" class="button-link button-link-delete widget-control-remove">{{ __("Delete") }}</button> <span class="widget-control-close-wrapper">| <button type="button" class="button-link widget-control-close">{{ __("Done") }}</button></span></div>
+<div class="alignright"><input type="submit" name="savewidget" id="widget-{{ w.wid }}-savewidget" class="button button-primary widget-control-save right" value="{{ __("Save") }}" /><span class="spinner"></span></div>
+</div>
+</form>
+</div>
+<div class="widget-description">{{ w.description }}</div>
+</div>
+{%- endmacro %}
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ __("Widgets") }}</h1>
+{% if menus_link %}<a href="nav-menus" class="page-title-action">{{ __("Manage with Menus") }}</a>{% endif %}
+<hr class="wp-header-end">
+{% if not areas %}
+<div id="message" class="error"><p>{{ __("Your theme has no widget areas.") }}</p></div>
+{% else %}
+<div class="widget-liquid-left">
+<div id="widgets-left">
+<div id="available-widgets" class="widgets-holder-wrap">
+<div class="sidebar-name">
+<button type="button" class="handlediv hide-if-no-js" aria-expanded="true"><span class="screen-reader-text">{{ __("Available Widgets") }}</span><span class="toggle-indicator" aria-hidden="true"></span></button>
+<h2>{{ __("Available Widgets") }} <span id="removing-widget">{{ __("Deactivate") }} <span></span></span></h2>
+</div>
+<div class="widget-holder">
+<div class="sidebar-description"><p class="description">{{ __("To activate a widget drag it to a sidebar or click on it. To deactivate a widget and delete its settings, drag it back.") }}</p></div>
+<div id="widget-list">
+{% for w in available %}{{ control(w, true) }}
+{% endfor %}
+</div>
+<br class="clear" />
+</div>
+<br class="clear" />
+</div>
+<div class="widgets-holder-wrap inactive-sidebar">
+<div class="widget-holder inactive">
+<div id="wp_inactive_widgets" class="widgets-sortables">
+<div class="sidebar-name" data-add-to="{{ __("Add to: %s") | replace("%s", __("Inactive Widgets")) }}">
+<button type="button" class="handlediv hide-if-no-js" aria-expanded="true"><span class="screen-reader-text">{{ __("Inactive Widgets") }}</span><span class="toggle-indicator" aria-hidden="true"></span></button>
+<h2>{{ __("Inactive Widgets") }} <span class="spinner"></span></h2>
+</div>
+<div class="sidebar-description"><p class="description">{{ __("Drag widgets here to remove them from the sidebar but keep their settings.") }}</p></div>
+{% for w in inactive %}{{ control(w, false) }}
+{% endfor %}
+</div>
+<div class="remove-inactive-widgets">
+<form method="post">
+<p><input type="submit" name="removeinactivewidgets" id="inactive-widgets-control-remove" class="button delete" value="{{ __("Clear Inactive Widgets") }}"{% if not inactive %} disabled=""{% endif %} /><span class="spinner"></span></p>
+<input type="hidden" id="_wpnonce_remove_inactive_widgets" name="_wpnonce_remove_inactive_widgets" value="{{ remove_nonce }}" />
+</form>
+</div>
+</div>
+<p class="description">{{ __("This will clear all items from the inactive widgets list. You will not be able to restore any customizations.") }}</p>
+</div>
+</div>
+</div>
+<div class="widget-liquid-right">
+<div id="widgets-right" class="wp-clearfix{% if areas | length == 1 %} single-sidebar{% endif %}">
+<div class="sidebars-column-1">
+{% for a in areas %}{% if split and loop.index0 == split %}</div><div class="sidebars-column-2">{% endif %}
+<div class="widgets-holder-wrap{% if not loop.first %} closed{% endif %}">
+<div id="{{ a.id }}" class="widgets-sortables">
+<div class="sidebar-name" data-add-to="{{ __("Add to: %s") | replace("%s", a.name) }}">
+<button type="button" class="handlediv hide-if-no-js" aria-expanded="{{ 'true' if loop.first else 'false' }}"><span class="screen-reader-text">{{ a.name }}</span><span class="toggle-indicator" aria-hidden="true"></span></button>
+<h2>{{ a.name }} <span class="spinner"></span></h2>
+</div>
+{% if a.description %}<div class="sidebar-description"><p class="description">{{ a.description }}</p></div>{% endif %}
+{% for w in a.widgets %}{{ control(w, false) }}
+{% endfor %}
+</div>
+</div>
+{% endfor %}
+</div>
+</div>
+</div>
+<form method="post"><input type="hidden" id="_wpnonce_widgets" name="_wpnonce_widgets" value="{{ save_nonce }}" /></form>
+<br class="clear" />
+{% endif %}
+</div>
+<div class="widgets-chooser">
+<ul class="widgets-chooser-sidebars"></ul>
+<div class="widgets-chooser-actions">
+<button class="button widgets-chooser-cancel">{{ __("Cancel") }}</button>
+<button class="button button-primary widgets-chooser-add">{{ __("Add Widget") }}</button>
+</div>
+</div>

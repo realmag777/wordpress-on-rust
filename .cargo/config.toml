@@ -1,0 +1,10 @@
+# Keep dev builds light on the owner's machine: a full parallel build (8 rustc + linking
+# 390 MB debug binaries) exhausted RAM and froze the host on 2026-10-27.
+[build]
+jobs = 3
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

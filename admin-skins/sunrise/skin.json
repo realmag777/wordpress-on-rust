@@ -1,0 +1,15 @@
+{
+  "id": "sunrise",
+  "name": "Sunrise",
+  "colors": [
+    "#6f2724",
+    "#8a312d",
+    "#ad631e",
+    "#ccaf0b"
+  ],
+  "icons": {
+    "base": "#f3f1f1",
+    "focus": "#fff",
+    "current": "#fff"
+  }
+}

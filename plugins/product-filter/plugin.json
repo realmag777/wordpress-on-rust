@@ -1,0 +1,689 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "product-filter",
+  "name": "Product filter",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "Filters for the shop: attributes, categories, brands (checkboxes, radio, select, color swatches, labels), price and weight ranges, in stock, on sale, featured, text; counts, selected chips, updates without reload, real GET URLs. Forms are built in Products > Filters or through MCP. A simplified HUSKY on the core query engine.",
+  "crate": "wprust-plugin-product-filter",
+  "text_domain": "product-filter",
+  "requires": [
+    "shop"
+  ],
+  "roles": [
+    "hooks",
+    "tables",
+    "meta_fields",
+    "settings_page",
+    "admin_page",
+    "shortcode",
+    "template_functions",
+    "mcp_tools"
+  ],
+  "permissions": {
+    "data": [
+      "content"
+    ]
+  },
+  "hooks": {
+    "actions": [],
+    "filters": [
+      "query_spec"
+    ]
+  },
+  "meta_fields": [
+    {
+      "object": "term",
+      "key": "pf_color",
+      "type": "string",
+      "label": "Filter color (#rrggbb)"
+    },
+    {
+      "object": "term",
+      "key": "pf_image",
+      "type": "int",
+      "label": "Filter image (media id)"
+    },
+    {
+      "object": "term",
+      "key": "pf_image_url",
+      "type": "string",
+      "label": "Filter image URL (a path on this site, e.g. a theme asset)"
+    },
+    {
+      "object": "term",
+      "key": "pf_order",
+      "type": "int",
+      "label": "Filter order (orderby custom)"
+    }
+  ],
+  "tables": [
+    {
+      "name": "forms",
+      "columns": [
+        {
+          "name": "id",
+          "type": "id"
+        },
+        {
+          "name": "name",
+          "type": {
+            "varchar": 64
+          }
+        },
+        {
+          "name": "content_type",
+          "type": {
+            "varchar": 32
+          }
+        },
+        {
+          "name": "items",
+          "type": "json"
+        },
+        {
+          "name": "updated_at",
+          "type": "datetime"
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "group": "product_filter",
+      "key": "autosubmit",
+      "type": "bool",
+      "default": true,
+      "label": "Apply on every change (off: a Filter button)",
+      "control": "checkbox"
+    },
+    {
+      "group": "product_filter",
+      "key": "no_reload",
+      "type": "bool",
+      "default": true,
+      "label": "Update the results without reloading the page",
+      "control": "checkbox"
+    },
+    {
+      "group": "product_filter",
+      "key": "show_count",
+      "type": "bool",
+      "default": true,
+      "label": "Show counts",
+      "control": "checkbox"
+    },
+    {
+      "group": "product_filter",
+      "key": "hide_empty",
+      "type": "bool",
+      "default": true,
+      "label": "Hide values with no products",
+      "control": "checkbox"
+    },
+    {
+      "group": "product_filter",
+      "key": "max_terms_shown",
+      "type": "int",
+      "default": 10,
+      "label": "Show more after (0 = all)",
+      "control": "number"
+    },
+    {
+      "group": "product_filter",
+      "key": "results_selector",
+      "type": "string",
+      "default": "#content, #primary, main",
+      "label": "Results container (CSS selectors, for updates without reload)"
+    },
+    {
+      "group": "product_filter",
+      "key": "filter_button_text",
+      "type": "string",
+      "default": "Filter",
+      "label": "Filter button text"
+    },
+    {
+      "group": "product_filter",
+      "key": "reset_button_text",
+      "type": "string",
+      "default": "Reset",
+      "label": "Reset button text"
+    }
+  ],
+  "settings_page": {
+    "id": "product-filter",
+    "title": "Product filter",
+    "menu_title": "Filter settings",
+    "parent": "edit?post_type=product",
+    "capability": "manage_options",
+    "sections": [
+      {
+        "id": "filter",
+        "title": "Filter",
+        "fields": [
+          "product_filter.autosubmit",
+          "product_filter.no_reload",
+          "product_filter.show_count",
+          "product_filter.hide_empty",
+          "product_filter.max_terms_shown",
+          "product_filter.results_selector",
+          "product_filter.filter_button_text",
+          "product_filter.reset_button_text"
+        ]
+      }
+    ]
+  },
+  "shortcodes": [
+    {
+      "name": "product_filter",
+      "description": "A product filter form: [product_filter id=\"1\"] (build it in Products > Filters). Shown on archives of its content type.",
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "autosubmit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": "form"
+    }
+  ],
+  "template_functions": [
+    "product_filter"
+  ],
+  "mcp_tools": [
+    {
+      "name": "catalog.filter_schema",
+      "scope": "public",
+      "capability": "public",
+      "readonly": true,
+      "description": "The filters a visitor sees on the shop (form 1 by default): URL params, labels, values with product counts, price range. Use them with catalog.filter (attributes {pa_x: [values]}, category, brand, min_price, max_price, in_stock, on_sale).",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "form": {
+            "type": "integer"
+          },
+          "filters": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "param": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "logic": {
+                  "type": "string"
+                },
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "values": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "currency": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "product_filter.forms_list",
+      "scope": "executor",
+      "capability": "edit_posts",
+      "readonly": true,
+      "description": "Filter forms with their items and shortcodes.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "forms": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "content_type": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "maxItems": 30,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]{0,40}$"
+                      },
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "tax",
+                          "price",
+                          "meta",
+                          "stock",
+                          "sale",
+                          "featured",
+                          "search",
+                          "author"
+                        ]
+                      },
+                      "view": {
+                        "type": "string",
+                        "enum": [
+                          "checkbox",
+                          "radio",
+                          "select",
+                          "color",
+                          "label",
+                          "image",
+                          "hierarchy",
+                          "terms_slider",
+                          "range",
+                          "slider",
+                          "toggle",
+                          "text"
+                        ]
+                      },
+                      "label": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "logic": {
+                        "type": "string",
+                        "enum": [
+                          "or",
+                          "and",
+                          "not_in"
+                        ]
+                      },
+                      "max_shown": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 500
+                      },
+                      "toggle": {
+                        "type": "string",
+                        "enum": [
+                          "opened",
+                          "closed"
+                        ],
+                        "description": "Collapse button on the title, initial state"
+                      },
+                      "tooltip": {
+                        "type": "string",
+                        "maxLength": 300
+                      },
+                      "placeholder": {
+                        "type": "string",
+                        "maxLength": 100
+                      },
+                      "prefix": {
+                        "type": "string",
+                        "maxLength": 10
+                      },
+                      "postfix": {
+                        "type": "string",
+                        "maxLength": 10
+                      },
+                      "hierarchy": {
+                        "type": "boolean",
+                        "description": "checkbox: a tree of the hierarchical taxonomy"
+                      },
+                      "show_desc": {
+                        "type": "boolean",
+                        "description": "checkbox: term descriptions"
+                      },
+                      "inputs": {
+                        "type": "boolean",
+                        "description": "slider: number fields above the slider"
+                      },
+                      "count": {
+                        "type": "boolean",
+                        "description": "toggle: number of products it leaves"
+                      },
+                      "step": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      "levels": {
+                        "type": "array",
+                        "maxItems": 5,
+                        "items": {
+                          "type": "string",
+                          "maxLength": 60
+                        },
+                        "description": "hierarchy: names of the drop-down levels"
+                      },
+                      "orderby": {
+                        "type": "string",
+                        "enum": [
+                          "name",
+                          "id",
+                          "count",
+                          "slug",
+                          "custom"
+                        ],
+                        "description": "tax: order of the values (custom = term field pf_order)"
+                      },
+                      "hide_empty": {
+                        "type": "boolean",
+                        "description": "tax: hide values without products (default: the form setting)"
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "source"
+                    ]
+                  }
+                },
+                "shortcode": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "product_filter.form_save",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Create or change a filter form: {id?, name, content_type (product), items: [{key (taxonomy id like pa_color, or price, weight, stock_status...), source: tax|price|meta|stock|sale|featured|search, view: checkbox|radio|select|color|label|range|toggle|text, label?, logic?: or|and|not_in}]}.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "content_type": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]{0,40}$"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "tax",
+                    "price",
+                    "meta",
+                    "stock",
+                    "sale",
+                    "featured",
+                    "search",
+                    "author"
+                  ]
+                },
+                "view": {
+                  "type": "string",
+                  "enum": [
+                    "checkbox",
+                    "radio",
+                    "select",
+                    "color",
+                    "label",
+                    "image",
+                    "hierarchy",
+                    "terms_slider",
+                    "range",
+                    "slider",
+                    "toggle",
+                    "text"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "logic": {
+                  "type": "string",
+                  "enum": [
+                    "or",
+                    "and",
+                    "not_in"
+                  ]
+                },
+                "max_shown": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 500
+                },
+                "toggle": {
+                  "type": "string",
+                  "enum": [
+                    "opened",
+                    "closed"
+                  ],
+                  "description": "Collapse button on the title, initial state"
+                },
+                "tooltip": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "placeholder": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "prefix": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "postfix": {
+                  "type": "string",
+                  "maxLength": 10
+                },
+                "hierarchy": {
+                  "type": "boolean",
+                  "description": "checkbox: a tree of the hierarchical taxonomy"
+                },
+                "show_desc": {
+                  "type": "boolean",
+                  "description": "checkbox: term descriptions"
+                },
+                "inputs": {
+                  "type": "boolean",
+                  "description": "slider: number fields above the slider"
+                },
+                "count": {
+                  "type": "boolean",
+                  "description": "toggle: number of products it leaves"
+                },
+                "step": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "levels": {
+                  "type": "array",
+                  "maxItems": 5,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 60
+                  },
+                  "description": "hierarchy: names of the drop-down levels"
+                },
+                "orderby": {
+                  "type": "string",
+                  "enum": [
+                    "name",
+                    "id",
+                    "count",
+                    "slug",
+                    "custom"
+                  ],
+                  "description": "tax: order of the values (custom = term field pf_order)"
+                },
+                "hide_empty": {
+                  "type": "boolean",
+                  "description": "tax: hide values without products (default: the form setting)"
+                }
+              },
+              "required": [
+                "key",
+                "source"
+              ]
+            }
+          }
+        },
+        "required": [
+          "name",
+          "items"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "shortcode": {
+            "type": "string"
+          },
+          "warnings": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "product_filter.form_delete",
+      "scope": "admin",
+      "capability": "manage_options",
+      "readonly": false,
+      "description": "Delete a filter form by id.",
+      "input": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  ],
+  "admin_pages": [
+    {
+      "id": "product-filters",
+      "title": "Filters",
+      "menu_title": "Filters",
+      "parent": "edit?post_type=product",
+      "capability": "manage_options",
+      "input": {
+        "type": "object"
+      }
+    }
+  ],
+  "assets": {
+    "styles": [
+      {
+        "handle": "product-filter",
+        "src": "filter.css"
+      }
+    ],
+    "scripts": [
+      {
+        "handle": "product-filter",
+        "src": "filter.js"
+      }
+    ]
+  }
+}

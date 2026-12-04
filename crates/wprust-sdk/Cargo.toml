@@ -1,0 +1,13 @@
+[package]
+name = "wprust-sdk"
+description = "Plugin SDK of WP Rust: safe wrappers over the core/plugin C ABI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+wprust-types = { path = "../wprust-types" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

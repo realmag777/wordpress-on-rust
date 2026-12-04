@@ -1,0 +1,23 @@
+{# Grouped product form (WooCommerce single-product/add-to-cart/grouped.php): a quantity per child. #}
+{% set kids = grouped_children(post) %}
+{% if kids %}
+<form class="cart grouped_form" action="{{ shop_url('cart_add') }}" method="post">
+  <table cellspacing="0" class="woocommerce-grouped-product-list group_table"><tbody>
+    {% for c in kids %}
+    <tr id="product-{{ c.id }}" class="woocommerce-grouped-product-list-item product type-product product-type-{{ c.type }}{% if not c.in_stock %} outofstock{% endif %}">
+      <td class="woocommerce-grouped-product-list-item__quantity">
+        {% if c.purchasable and c.in_stock %}
+          {% if c.sold_individually %}<input type="checkbox" name="quantity[{{ c.id }}]" value="1" class="wc-grouped-product-add-to-cart-checkbox" id="quantity-{{ c.id }}"><label for="quantity-{{ c.id }}" class="screen-reader-text">{{ t("Buy one of this item", "shop") }}</label>
+          {% else %}<div class="quantity"><label class="screen-reader-text" for="quantity-{{ c.id }}">{{ c.title }} {{ t("quantity", "shop") }}</label><input type="number" id="quantity-{{ c.id }}" class="input-text qty text" name="quantity[{{ c.id }}]" value="" min="0" max="9999" step="1" placeholder="0" inputmode="numeric"></div>{% endif %}
+        {% elif not c.in_stock %}<span class="stock out-of-stock">{{ t("Out of stock", "shop") }}</span>
+        {% else %}<a href="{{ c.url }}" class="button">{{ t("View", "shop") }}</a>{% endif %}
+      </td>
+      <td class="woocommerce-grouped-product-list-item__label"><label for="quantity-{{ c.id }}"><a href="{{ c.url }}">{{ c.title }}</a></label></td>
+      <td class="woocommerce-grouped-product-list-item__price">{{ c.price_html | safe }}</td>
+    </tr>
+    {% endfor %}
+  </tbody></table>
+  <input type="hidden" name="product_id" value="{{ post.id }}">
+  <button type="submit" class="single_add_to_cart_button button alt">{{ t("Add to cart", "shop") }}</button>
+</form>
+{% endif %}

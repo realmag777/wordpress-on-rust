@@ -1,0 +1,57 @@
+<div class="wrap nosubsub">
+<h1 class="wp-heading-inline">{{ __("Content Types") if kind == "types" else __("Taxonomies") }}</h1>
+{% if not form.is_new %}<a href="{{ 'content-types' if kind == 'types' else 'taxonomies' }}" class="page-title-action">{{ __("Add New") }}</a>{% endif %}
+<hr class="wp-header-end">
+<p class="description">{% if kind == "types" %}{{ __("Content types group your content: posts, pages, products, events, portfolio items. Types created here are stored in system.json; types of plugins and the theme are shown for reference.") }}{% else %}{{ __("Taxonomies classify content: categories, tags, brands, locations. Taxonomies created here are stored in system.json; others come from the core, plugins and the theme.") }}{% endif %}</p>
+<div id="col-container" class="wp-clearfix">
+<div id="col-left"><div class="col-wrap"><div class="form-wrap">
+<h2>{% if form.is_new %}{{ __("Add New Content Type") if kind == "types" else __("Add New Taxonomy") }}{% else %}{{ __("Edit") }} &#8220;{{ form.label }}&#8221;{% endif %}</h2>
+<form method="post" action="{{ 'content-types' if kind == 'types' else 'taxonomies' }}" class="validate">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" />
+<input type="hidden" name="action" value="save" />
+<input type="hidden" name="is_new" value="{{ '1' if form.is_new else '0' }}" />
+<div class="form-field form-required"><label for="bs-id">{{ __("Key") }}</label>
+{% if form.is_new %}<input name="id" id="bs-id" type="text" value="{{ form.id or '' }}" maxlength="32" pattern="[a-z][a-z0-9_]{1,31}" required aria-required="true" />{% else %}<input type="hidden" name="id" value="{{ form.id }}" /><input id="bs-id" type="text" value="{{ form.id }}" disabled />{% endif %}
+<p>{{ __("Lowercase latin letters, digits and _, for example: product, event, brand, location. It cannot be changed later.") }}</p></div>
+<div class="form-field form-required"><label for="bs-label">{{ __("Plural label") }}</label><input name="label" id="bs-label" type="text" value="{{ form.label or '' }}" maxlength="100" required aria-required="true" /><p>{{ __("Shown in the menu, for example: Products, Brands.") }}</p></div>
+<div class="form-field"><label for="bs-singular">{{ __("Singular label") }}</label><input name="singular" id="bs-singular" type="text" value="{{ form.singular or '' }}" maxlength="100" /><p>{{ __("For example: Product, Brand.") }}</p></div>
+<div class="form-field"><label for="bs-slug">{{ __("URL slug") }}</label><input name="rewrite_slug" id="bs-slug" type="text" value="{{ form.rewrite_slug or '' }}" maxlength="64" /><p>{{ __("The part of the address: /products/item-name/. Empty: made from the key.") }}</p></div>
+<div class="form-field"><label><input type="checkbox" name="hierarchical" value="1"{% if form.hierarchical %} checked{% endif %} /> {% if kind == "types" %}{{ __("Hierarchical (items can have parents, like pages)") }}{% else %}{{ __("Hierarchical (terms can have parents, like categories)") }}{% endif %}</label></div>
+<div class="form-field"><label><input type="checkbox" name="public" value="1"{% if form.public %} checked{% endif %} /> {{ __("Public (shown on the site and in sitemaps)") }}</label></div>
+{% if kind == "types" %}
+<div class="form-field"><label><input type="checkbox" name="has_archive" value="1"{% if form.has_archive %} checked{% endif %} /> {{ __("Archive page (a list of all items at the URL slug)") }}</label></div>
+<fieldset class="form-field"><legend><strong>{{ __("Supports") }}</strong></legend>{% for sp in supports_all %}<label style="display:inline-block;min-width:45%"><input type="checkbox" name="supports[]" value="{{ sp.key }}"{% if sp.key in form.supports %} checked{% endif %} /> {{ sp.label }}</label>{% endfor %}</fieldset>
+<fieldset class="form-field"><legend><strong>{{ __("Taxonomies") }}</strong></legend>{% for tx in taxonomies_all %}<label style="display:inline-block;min-width:45%"><input type="checkbox" name="taxonomies[]" value="{{ tx.id }}"{% if tx.id in form.taxonomies %} checked{% endif %} /> {{ tx.label }} <code>{{ tx.id }}</code></label>{% endfor %}</fieldset>
+<div class="form-field"><label for="bs-icon">{{ __("Menu icon") }}</label><select name="menu_icon" id="bs-icon">{% for ic in icons %}<option value="{{ ic }}"{% if ic == form.menu_icon %} selected{% endif %}>{{ ic[10:] }}</option>{% endfor %}</select> <span id="bs-icon-preview" class="dashicons {{ form.menu_icon or 'dashicons-admin-post' }}"></span></div>
+<div class="form-field"><label for="bs-pos">{{ __("Menu position") }}</label><input name="menu_position" id="bs-pos" type="number" min="1" max="100" value="{{ form.menu_position or 25 }}" style="width:6em" /><p>{{ __("5 = after Posts, 20 = after Pages, 60 = before Appearance.") }}</p></div>
+{% else %}
+<div class="form-field"><label><input type="checkbox" name="show_admin_column" value="1"{% if form.show_admin_column %} checked{% endif %} /> {{ __("Show a column in the lists of content") }}</label></div>
+<fieldset class="form-field form-required"><legend><strong>{{ __("Content types") }}</strong></legend>{% for ty in types_all %}<label style="display:inline-block;min-width:45%"><input type="checkbox" name="object_types[]" value="{{ ty.id }}"{% if ty.id in form.object_types %} checked{% endif %} /> {{ ty.label }} <code>{{ ty.id }}</code></label>{% endfor %}</fieldset>
+{% endif %}
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="{% if form.is_new %}{{ __('Add New Content Type') if kind == 'types' else __('Add New Taxonomy') }}{% else %}{{ __('Update') }}{% endif %}" /></p>
+</form>
+{% if not form.is_new %}
+<form method="post" action="{{ 'content-types' if kind == 'types' else 'taxonomies' }}" onsubmit="return confirm('{{ __('Delete') }} {{ form.id }}?');">
+<input type="hidden" name="_wpnonce" value="{{ nonce }}" /><input type="hidden" name="action" value="delete" /><input type="hidden" name="id" value="{{ form.id }}" />
+{% if kind == "taxonomies" %}<p><label><input type="checkbox" name="delete_terms" value="1" /> {{ __("Also delete all its terms") }}</label></p>{% endif %}
+<p><input type="submit" class="button button-link-delete" value="{{ __('Delete') }}" /></p>
+</form>
+{% endif %}
+</div></div></div>
+<div id="col-right"><div class="col-wrap">
+<table class="wp-list-table widefat fixed striped table-view-list">
+<thead><tr><th scope="col" class="manage-column column-primary">{{ __("Name") }}</th><th scope="col" class="manage-column">{{ __("Key") }}</th><th scope="col" class="manage-column">{% if kind == "types" %}{{ __("Taxonomies") }}{% else %}{{ __("Content types") }}{% endif %}</th><th scope="col" class="manage-column">{{ __("Registered by") }}</th>{% if kind == "taxonomies" %}<th scope="col" class="manage-column num">{{ __("Terms") }}</th>{% endif %}</tr></thead>
+<tbody id="the-list">
+{% for r in rows %}<tr>
+<td class="column-primary has-row-actions">{% if kind == "types" %}<span class="dashicons {{ r.menu_icon }}" aria-hidden="true"></span> {% endif %}<strong>{% if r.editable %}<a class="row-title" href="?edit={{ r.id }}">{{ r.label }}</a>{% else %}{{ r.label }}{% endif %}</strong>{% if r.pending %} &mdash; <span class="post-state">{{ __("applying…") }}</span>{% endif %}
+<div class="row-actions">{% if r.editable %}<span class="edit"><a href="?edit={{ r.id }}">{{ __("Edit") }}</a> | </span>{% endif %}<span class="view">{% if kind == "types" %}<a href="{{ 'edit' if r.id == 'post' else 'edit?post_type=' ~ r.id }}">{{ __("Open") }}</a>{% else %}<a href="edit-tags?taxonomy={{ r.id }}">{{ __("Terms") }}</a>{% endif %}</span></div></td>
+<td><code>{{ r.id }}</code><br /><small>/{{ r.rewrite_slug }}/</small></td>
+<td>{% if kind == "types" %}{{ r.taxonomies | join(", ") or "—" }}{% else %}{{ r.object_types | join(", ") }}{% endif %}</td>
+<td>{{ r.owner }}</td>
+{% if kind == "taxonomies" %}<td class="num">{{ r.terms }}</td>{% endif %}
+</tr>{% endfor %}
+</tbody></table>
+</div></div>
+</div>
+</div>
+<script>document.addEventListener('change', function (e) { if (e.target.id === 'bs-icon') { document.getElementById('bs-icon-preview').className = 'dashicons ' + e.target.value; } });</script>

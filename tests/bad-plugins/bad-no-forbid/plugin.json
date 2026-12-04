@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schemas/plugin.schema.json",
+  "id": "bad-no-forbid",
+  "name": "bad-no-forbid",
+  "version": "0.1.0",
+  "wprust": ">=0.1.0 <0.2.0",
+  "description": "BAD PLUGIN FIXTURE: must be refused (must start with #![forbid(unsafe_code)]).",
+  "requires": [],
+  "roles": [
+    "hooks"
+  ],
+  "hooks": {
+    "actions": [],
+    "filters": [
+      "the_title"
+    ]
+  }
+}

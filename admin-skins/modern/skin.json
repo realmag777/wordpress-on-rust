@@ -1,0 +1,14 @@
+{
+  "id": "modern",
+  "name": "Default",
+  "colors": [
+    "#1e1e1e",
+    "#3858e9",
+    "#7b90ff"
+  ],
+  "icons": {
+    "base": "#f3f1f1",
+    "focus": "#fff",
+    "current": "#fff"
+  }
+}

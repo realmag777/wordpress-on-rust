@@ -1,0 +1,27 @@
+<div class="wrap">
+<h1 id="add-new-user">{{ __("Add User") }}</h1>
+<div id="ajax-response"></div>
+<p>{{ __("Create a brand new user and add them to this site.") }}</p>
+<form method="post" name="createuser" id="createuser" class="validate" novalidate="novalidate" action="user-new">
+<input name="action" type="hidden" value="createuser" />
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<table class="form-table" role="presentation">
+	<tr class="form-field form-required"><th scope="row"><label for="user_login">{{ __("Username") }} <span class="description">{{ __("(required)") }}</span></label></th><td><input name="user_login" type="text" id="user_login" value="{{ form.user_login or '' }}" aria-required="true" autocapitalize="none" autocorrect="off" autocomplete="off" maxlength="60" /></td></tr>
+	<tr class="form-field form-required"><th scope="row"><label for="email">{{ __("Email") }} <span class="description">{{ __("(required)") }}</span></label></th><td><input name="email" type="email" id="email" value="{{ form.email or '' }}" /></td></tr>
+	<tr class="form-field"><th scope="row"><label for="first_name">{{ __("First Name") }} </label></th><td><input name="first_name" type="text" id="first_name" value="{{ form.first_name or '' }}" /></td></tr>
+	<tr class="form-field"><th scope="row"><label for="last_name">{{ __("Last Name") }} </label></th><td><input name="last_name" type="text" id="last_name" value="{{ form.last_name or '' }}" /></td></tr>
+	<tr class="form-field"><th scope="row"><label for="url">{{ __("Website") }}</label></th><td><input name="url" type="url" id="url" class="code" value="{{ form.url or '' }}" /></td></tr>
+	<tr class="form-field form-required user-pass1-wrap"><th scope="row"><label for="pass1">{{ __("Password") }} <span class="description hide-if-js">{{ __("(required)") }}</span></label></th><td>
+		<input type="hidden" value=" " />
+		<button type="button" class="button wp-generate-pw hide-if-no-js">{{ __("Generate password") }}</button>
+		<div class="wp-pwd"><div class="password-input-wrapper"><input type="password" name="pass1" id="pass1" class="regular-text ltr" autocomplete="new-password" spellcheck="false" data-reveal="1" data-pw="{{ suggested }}" aria-describedby="pass-strength-result" /><div style="display:none" id="pass-strength-result" aria-live="polite"></div></div>
+		<button type="button" class="button wp-hide-pw user-new-password-toggle hide-if-no-js" data-toggle="0" aria-label="{{ __("Hide password") }}"><span class="dashicons dashicons-hidden" aria-hidden="true"></span> <span class="text">{{ __("Hide") }}</span></button></div>
+	</td></tr>
+	<tr class="form-field form-required user-pass2-wrap hide-if-js"><th scope="row"><label for="pass2">{{ __("Repeat Password") }} <span class="description">{{ __("(required)") }}</span></label></th><td><input type="password" name="pass2" id="pass2" autocomplete="new-password" spellcheck="false" aria-describedby="pass2-desc" /><p class="description" id="pass2-desc">{{ __("Type the password again.") }}</p></td></tr>
+	<tr class="pw-weak"><th>{{ __("Confirm Password") }}</th><td><label><input type="checkbox" name="pw_weak" class="pw-checkbox" /> {{ __("Confirm use of weak password") }}</label></td></tr>
+	<tr class="form-field"><th scope="row"><label for="role">{{ __("Role") }}</label></th><td><select name="role" id="role">{% for r in roles %}<option{% if r.id == default_role %} selected='selected'{% endif %} value='{{ r.id }}'>{{ r.name }}</option>{% endfor %}</select></td></tr>
+</table>
+<table class="form-table" role="presentation"><tr><th scope="row">{{ __("Send User Notification") }}</th><td><input type="checkbox" name="send_user_notification" id="send_user_notification" value="1" checked="checked" /> <label for="send_user_notification">{{ __("Send the new user an email about their account") }}</label></td></tr></table>
+<p class="submit"><input type="submit" name="createuser" id="createusersub" class="button button-primary" value="{{ __("Add User") }}" /></p>
+</form>
+</div>

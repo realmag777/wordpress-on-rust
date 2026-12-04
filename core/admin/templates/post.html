@@ -1,0 +1,315 @@
+{% macro box_head(id, title) %}<div class="postbox-header"><h2 class="hndle" id="{{ id }}-title">{{ title }}</h2>
+<div class="handle-actions hide-if-no-js"><button type="button" class="handle-order-higher" aria-disabled="false" aria-describedby="{{ id }}-handle-order-higher-description"><span class="screen-reader-text">{{ __("Move up") }}</span><span class="order-higher-indicator" aria-hidden="true"></span></button><span class="hidden" id="{{ id }}-handle-order-higher-description">{{ __("Move up") }}</span><button type="button" class="handle-order-lower" aria-disabled="false" aria-describedby="{{ id }}-handle-order-lower-description"><span class="screen-reader-text">{{ __("Move down") }}</span><span class="order-lower-indicator" aria-hidden="true"></span></button><span class="hidden" id="{{ id }}-handle-order-lower-description">{{ __("Move down") }}</span><button type="button" class="handlediv" aria-expanded="true"><span class="screen-reader-text">{{ __("Toggle panel:") }} {{ title }}</span><span class="toggle-indicator" aria-hidden="true"></span></button></div></div>{% endmacro %}
+<div class="wrap">
+<h1 class="wp-heading-inline">{{ heading }}</h1>
+{% if not is_new %} <a href="{{ new_href }}" class="page-title-action">{{ __("Add New") }}</a>{% endif %}
+<hr class="wp-header-end">
+<form name="post" action="post" method="post" id="post">
+<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce }}" />
+<input type="hidden" id="user-id" name="user_ID" value="{{ user.id }}" />
+<input type="hidden" id="hiddenaction" name="action" value="editpost" />
+<input type="hidden" id="originalaction" name="originalaction" value="editpost" />
+<input type="hidden" id="post_author" name="post_author" value="{{ post.author_id }}" />
+<input type="hidden" id="post_type" name="post_type" value="{{ post.type }}" />
+<input type="hidden" id="original_post_status" name="original_post_status" value="{{ post.status }}" />
+<input type='hidden' id='post_ID' name='post_ID' value='{{ post.id }}' />
+<div id="poststuff">
+<div id="post-body" class="metabox-holder columns-2">
+<div id="post-body-content">
+<div id="titlediv">
+<div id="titlewrap">
+	<label class="screen-reader-text" id="title-prompt-text" for="title">{{ __("Add title") }}</label>
+	<input type="text" name="post_title" size="30" value="{{ post.title }}" id="title" spellcheck="true" autocomplete="off" />
+</div>
+<div class="inside">
+	<div id="edit-slug-box" class="hide-if-no-js">
+	{% if post.status != "auto-draft" %}<strong>{{ __("Permalink:") }}</strong>
+	<span id="sample-permalink"><a href="{{ post.url }}">{{ sample_permalink | replace(post.slug ~ "/", "") }}<span id="editable-post-name">{{ post.slug }}</span>/</a></span>
+	&lrm;<span id="edit-slug-buttons"><button type="button" class="edit-slug button button-small hide-if-no-js" aria-label="{{ __("Edit permalink") }}">{{ __("Edit") }}</button></span>
+	<span id="editable-post-name-full">{{ post.slug }}</span>{% endif %}
+	</div>
+</div>
+<input type="hidden" id="samplepermalinknonce" name="samplepermalinknonce" value="{{ nonce }}" />
+<input type="hidden" name="post_name" id="post_name" value="{{ post.slug }}" />
+</div><!-- /titlediv -->
+{% if ct.supports_editor %}
+<div id="postdivrich" class="postarea wp-editor-expand">
+<div id="wp-content-wrap" class="wp-core-ui wp-editor-wrap tmce-active has-dfw">
+<div id="wp-content-editor-tools" class="wp-editor-tools hide-if-no-js"><div id="wp-content-media-buttons" class="wp-media-buttons"><button type="button" id="insert-media-button" class="button insert-media add_media" data-editor="content" aria-haspopup="dialog" aria-controls="wp-media-modal"><span class="wp-media-buttons-icon" aria-hidden="true"></span> {{ __("Add Media") }}</button></div>
+<div class="wp-editor-tabs"><button type="button" id="content-tmce" aria-pressed="true" class="wp-switch-editor switch-tmce" data-wp-editor-id="content">{{ __("Visual") }}</button>
+<button type="button" id="content-html" class="wp-switch-editor switch-html" data-wp-editor-id="content">{{ _x("Code", "Name for the Code editor tab (formerly Text)") }}</button>
+</div>
+</div>
+<div id="wp-content-editor-container" class="wp-editor-container"><div id="ed_toolbar" class="quicktags-toolbar hide-if-no-js"></div><textarea class="wp-editor-area" style="height: 300px" autocomplete="off" cols="40" name="content" id="content">{{ post.content }}</textarea></div>
+</div>
+<table id="post-status-info" role="presentation"><tbody><tr>
+	<td id="wp-word-count" class="hide-if-no-js">{{ __("Word count:") }} <span class="word-count">0</span></td>
+	<td class="autosave-info"><span class="autosave-message">&nbsp;</span>{% if not is_new %}<span id="last-edit">{{ __("Last edited on") }} {{ post.modified }}</span>{% endif %}</td>
+	<td id="content-resize-handle" class="hide-if-no-js"><br /></td>
+</tr></tbody></table>
+</div>
+{% endif %}
+</div><!-- /post-body-content -->
+
+<div id="postbox-container-1" class="postbox-container">
+<div id="side-sortables" class="meta-box-sortables">
+<div id="submitdiv" class="postbox" role="region" aria-label="{{ __("Publish") }}">
+{{ box_head("submitdiv", __("Publish")) }}<div class="inside">
+<div class="submitbox" id="submitpost">
+<div id="minor-publishing">
+	<div style="display:none;"><p class="submit"><input type="submit" name="save" id="save" class="button" value="{{ __("Save") }}" /></p></div>
+	<div id="minor-publishing-actions">
+		<div id="save-action">{% if not published %}<input type="submit" name="save" id="save-post" value="{{ __("Save Draft") }}" class="button" /><span class="spinner"></span>{% endif %}</div>
+		<div id="preview-action"><a class="preview button" href="{{ preview_url if not published else post.url }}" target="wp-preview-{{ post.id }}" id="post-preview">{{ __("Preview Changes") if published else __("Preview") }}<span class="screen-reader-text"> {{ __("(opens in a new tab)") }}</span></a><input type="hidden" name="wp-preview" id="wp-preview" value="" /></div>
+		<div class="clear"></div>
+	</div>
+	<div id="misc-publishing-actions">
+		<div class="misc-pub-section misc-pub-post-status">{{ __("Status:") }} <span id="post-status-display">{{ status_label }}</span>
+		<a href="#post_status" class="edit-post-status hide-if-no-js" role="button"><span aria-hidden="true">{{ __("Edit") }}</span> <span class="screen-reader-text">{{ __("Edit status") }}</span></a>
+		<div id="post-status-select" class="hide-if-js">
+			<input type="hidden" name="hidden_post_status" id="hidden_post_status" value="{{ 'draft' if post.status == 'auto-draft' else post.status }}" />
+			<label for="post_status" class="screen-reader-text">{{ __("Set status") }}</label>
+			<select name="post_status" id="post_status">
+			{% if published %}<option{% if post.status == "publish" %} selected='selected'{% endif %} value='publish'>{{ __("Published") }}</option>{% endif %}
+			<option{% if post.status == "pending" %} selected='selected'{% endif %} value='pending'>{{ __("Pending Review") }}</option>
+			<option{% if post.status == "draft" or post.status == "auto-draft" %} selected='selected'{% endif %} value='draft'>{{ __("Draft") }}</option>
+			</select>
+			<a href="#post_status" class="save-post-status hide-if-no-js button">{{ __("OK") }}</a>
+			<a href="#post_status" class="cancel-post-status hide-if-no-js button-cancel">{{ __("Cancel") }}</a>
+		</div></div>
+		<div class="misc-pub-section misc-pub-visibility" id="visibility">{{ __("Visibility:") }} <span id="post-visibility-display">{% if visibility == "private" %}{{ __("Private") }}{% elif visibility == "password" %}{{ __("Password protected") }}{% else %}{{ __("Public") }}{% endif %}</span>
+		<a href="#visibility" class="edit-visibility hide-if-no-js" role="button"><span aria-hidden="true">{{ __("Edit") }}</span> <span class="screen-reader-text">{{ __("Edit visibility") }}</span></a>
+		<div id="post-visibility-select" class="hide-if-js">
+			<input type="hidden" name="hidden_post_password" id="hidden-post-password" value="{{ post.password }}" />
+			<input type="hidden" name="hidden_post_visibility" id="hidden-post-visibility" value="{{ visibility }}" />
+			<input type="radio" name="visibility" id="visibility-radio-public" value="public"{% if visibility == "public" %} checked='checked'{% endif %} /> <label for="visibility-radio-public" class="selectit">{{ __("Public") }}</label><br />
+			<input type="radio" name="visibility" id="visibility-radio-password" value="password"{% if visibility == "password" %} checked='checked'{% endif %} /> <label for="visibility-radio-password" class="selectit">{{ __("Password protected") }}</label><br />
+			<span id="password-span"><label for="post_password">{{ __("Password:") }}</label> <input type="text" name="post_password" id="post_password" value="{{ post.password }}" maxlength="255" /><br /></span>
+			<input type="radio" name="visibility" id="visibility-radio-private" value="private"{% if visibility == "private" %} checked='checked'{% endif %} /> <label for="visibility-radio-private" class="selectit">{{ __("Private") }}</label><br />
+			<p><a href="#visibility" class="save-post-visibility hide-if-no-js button">{{ __("OK") }}</a> <a href="#visibility" class="cancel-post-visibility hide-if-no-js button-cancel">{{ __("Cancel") }}</a></p>
+		</div></div>
+		<div class="misc-pub-section curtime misc-pub-curtime">
+			<span id="timestamp">{% if published %}{{ __("Published on:") }} <b>{{ date.label }}</b>{% else %}{{ __("Publish") }} <b>{{ __("immediately") }}</b>{% endif %}</span>
+			<a href="#edit_timestamp" class="edit-timestamp hide-if-no-js" role="button"><span aria-hidden="true">{{ __("Edit") }}</span> <span class="screen-reader-text">{{ __("Edit date and time") }}</span></a>
+			<fieldset id="timestampdiv" class="hide-if-js"><legend class="screen-reader-text">{{ __("Date and time") }}</legend>
+			<div class="timestamp-wrap"><label><span class="screen-reader-text">{{ __("Month") }}</span><select class="form-required" id="mm" name="mm">{% for m in months %}<option value="{{ m.v }}" data-text="{{ m.t }}"{% if m.v == date.mm %} selected='selected'{% endif %}>{{ m.v }}-{{ m.t }}</option>{% endfor %}</select></label> <label><span class="screen-reader-text">{{ __("Day") }}</span><input type="text" id="jj" name="jj" value="{{ date.jj }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label>, <label><span class="screen-reader-text">{{ __("Year") }}</span><input type="text" id="aa" name="aa" value="{{ date.aa }}" size="4" maxlength="4" autocomplete="off" class="form-required" inputmode="numeric" /></label> @ <label><span class="screen-reader-text">{{ __("Hour") }}</span><input type="text" id="hh" name="hh" value="{{ date.hh }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label>:<label><span class="screen-reader-text">{{ __("Minute") }}</span><input type="text" id="mn" name="mn" value="{{ date.mn }}" size="2" maxlength="2" autocomplete="off" class="form-required" inputmode="numeric" /></label></div><input type="hidden" id="ss" name="ss" value="{{ date.ss }}" />
+			<input type="hidden" id="hidden_mm" name="hidden_mm" value="{{ date.mm }}" /><input type="hidden" id="cur_mm" name="cur_mm" value="{{ date.mm }}" />
+			<input type="hidden" id="hidden_jj" name="hidden_jj" value="{{ date.jj }}" /><input type="hidden" id="cur_jj" name="cur_jj" value="{{ date.jj }}" />
+			<input type="hidden" id="hidden_aa" name="hidden_aa" value="{{ date.aa }}" /><input type="hidden" id="cur_aa" name="cur_aa" value="{{ date.aa }}" />
+			<input type="hidden" id="hidden_hh" name="hidden_hh" value="{{ date.hh }}" /><input type="hidden" id="cur_hh" name="cur_hh" value="{{ date.hh }}" />
+			<input type="hidden" id="hidden_mn" name="hidden_mn" value="{{ date.mn }}" /><input type="hidden" id="cur_mn" name="cur_mn" value="{{ date.mn }}" />
+			<p><a href="#edit_timestamp" class="save-timestamp hide-if-no-js button">{{ __("OK") }}</a> <a href="#edit_timestamp" class="cancel-timestamp hide-if-no-js button-cancel">{{ __("Cancel") }}</a></p>
+			</fieldset>
+		</div>
+	</div>
+	<div class="clear"></div>
+</div>
+<div id="major-publishing-actions">
+	<div id="delete-action">{% if not is_new %}<a class="submitdelete deletion" href="{{ trash_url }}">{{ __("Move to Trash") }}</a>{% endif %}</div>
+	<div id="publishing-action"><span class="spinner"></span>
+	<input name="original_publish" type="hidden" id="original_publish" value="{{ publish_label }}" />
+	{% if published %}<input type="submit" name="save" id="publish" class="button button-primary button-large" value="{{ __("Update") }}" />{% else %}<input type="submit" name="publish" id="publish" class="button button-primary button-large" value="{{ publish_label if can_publish else __("Submit for Review") }}" />{% endif %}
+	</div>
+	<div class="clear"></div>
+</div>
+</div>
+</div>
+</div>
+
+{% for tb in tax_boxes %}{% if tb.hierarchical %}
+<div id="{{ tb.id }}div" class="postbox" role="region" aria-label="{{ tb.label }}">
+{{ box_head(tb.id ~ "div", tb.label) }}<div class="inside">
+<div id="taxonomy-{{ tb.id }}" class="categorydiv">
+	<ul id="{{ tb.id }}-tabs" class="category-tabs" role="tablist"><li class="tabs"><a href="#{{ tb.id }}-all" role="tab" aria-selected="true">{{ __("All") }} {{ tb.label }}</a></li></ul>
+	<div id="{{ tb.id }}-all" class="tabs-panel" role="tabpanel">
+		<input type='hidden' name='{{ "post_category[]" if tb.id == "category" else "tax_input[" ~ tb.id ~ "][]" }}' value='0' />
+		<ul id="{{ tb.id }}checklist" data-wp-lists="list:{{ tb.id }}" class="categorychecklist form-no-clear">{{ tb.checklist | safe }}</ul>
+	</div>
+	<div id="{{ tb.id }}-adder" class="wp-hidden-children">
+		<a id="{{ tb.id }}-add-toggle" href="#{{ tb.id }}-add" class="hide-if-no-js taxonomy-add-new">+ {{ __("Add") }} {{ tb.singular }}</a>
+		<p id="{{ tb.id }}-add" class="category-add wp-hidden-child">
+			<label class="screen-reader-text" for="new{{ tb.id }}">{{ __("Add") }} {{ tb.singular }}</label>
+			<input type="text" name="new{{ tb.id }}" id="new{{ tb.id }}" class="form-required form-input-tip" value="" placeholder="{{ __("New Category Name") if tb.id == "category" else tb.singular }}" aria-required="true" />
+			<label class="screen-reader-text" for="new{{ tb.id }}_parent">{{ __("Parent Category:") }}</label>
+			<select name='new{{ tb.id }}_parent' id='new{{ tb.id }}_parent' class='postform'><option value='-1'>&mdash; {{ __("Parent Category") }} &mdash;</option>{% for p in tb.parents %}<option value="{{ p.id }}">{{ p.name | safe }}</option>{% endfor %}</select>
+			<input type="button" id="{{ tb.id }}-add-submit" data-wp-lists="add:{{ tb.id }}checklist:{{ tb.id }}-add" class="button category-add-submit" value="{{ __("Add") }} {{ tb.singular }}" />
+			<input type="hidden" id="_ajax_nonce-add-{{ tb.id }}" name="_ajax_nonce-add-{{ tb.id }}" value="{{ tb.add_nonce }}" />
+			<span id="{{ tb.id }}-ajax-response"></span>
+		</p>
+	</div>
+</div>
+</div>
+</div>
+{% else %}
+<div id="tagsdiv-{{ tb.id }}" class="postbox" role="region" aria-label="{{ tb.label }}">
+{{ box_head("tagsdiv-" ~ tb.id, tb.label) }}<div class="inside">
+<div class="tagsdiv" id="{{ tb.id }}">
+	<div class="jaxtag">
+	<div class="nojs-tags hide-if-js">
+		<label for="tax-input-{{ tb.id }}">{{ __("Add or remove tags") }}</label>
+		<p><textarea name="tax_input[{{ tb.id }}]" rows="3" cols="20" class="the-tags" id="tax-input-{{ tb.id }}" aria-describedby="new-tag-{{ tb.id }}-desc">{{ tb.value }}</textarea></p>
+	</div>
+	<div class="ajaxtag hide-if-no-js">
+		<label class="screen-reader-text" for="new-tag-{{ tb.id }}">{{ __("Add New Tag") }}</label>
+		<input data-wp-taxonomy="{{ tb.id }}" type="text" id="new-tag-{{ tb.id }}" name="newtag[{{ tb.id }}]" class="newtag form-input-tip" size="16" autocomplete="off" aria-describedby="new-tag-{{ tb.id }}-desc" value="" />
+		<input type="button" class="button tagadd" value="{{ __("Add") }}" />
+	</div>
+	<p class="howto" id="new-tag-{{ tb.id }}-desc">{{ __("Separate tags with commas") }}</p>
+	</div>
+	<ul class="tagchecklist" role="list"></ul>
+</div>
+</div>
+</div>
+{% endif %}{% endfor %}
+
+{% if ct.supports_page_attributes %}
+<div id="pageparentdiv" class="postbox" role="region" aria-label="{{ __("Page Attributes") }}">
+{{ box_head("pageparentdiv", __("Page Attributes")) }}<div class="inside">
+{% if ct.hierarchical %}<p class="post-attributes-label-wrapper parent-id-label-wrapper"><label class="post-attributes-label" for="parent_id">{{ __("Parent") }}</label></p>
+<select name="parent_id" id="parent_id"><option value="">{{ __("(no parent)") }}</option>{% for p in parents %}<option value="{{ p.id }}"{% if p.id == post.parent_id %} selected="selected"{% endif %}>{{ p.title }}</option>{% endfor %}</select>{% endif %}
+<p class="post-attributes-label-wrapper menu-order-label-wrapper"><label class="post-attributes-label" for="menu_order">{{ __("Order") }}</label></p>
+<input name="menu_order" type="text" size="4" id="menu_order" value="{{ post.menu_order }}" />
+</div>
+</div>
+{% endif %}
+
+{% if ct.supports_thumbnail %}
+<div id="postimagediv" class="postbox" role="region" aria-label="{{ __("Featured image") }}">
+{{ box_head("postimagediv", __("Featured image")) }}<div class="inside">
+{% if thumb %}<p class="hide-if-no-js"><a href="#" id="set-post-thumbnail" aria-describedby="set-post-thumbnail-desc" class="thickbox"><img width="266" src="{{ thumb.sizes.medium.url if thumb.sizes.medium else thumb.url }}" class="attachment-266x266 size-266x266" alt="{{ thumb.alt }}" decoding="async" /></a></p>
+<p class="hide-if-no-js howto" id="set-post-thumbnail-desc">{{ __("Click the image to edit or update") }}</p>
+<p class="hide-if-no-js"><a href="#" id="remove-post-thumbnail">{{ __("Remove featured image") }}</a></p>
+{% else %}<p class="hide-if-no-js"><a href="#" id="set-post-thumbnail" class="thickbox">{{ __("Set featured image") }}</a></p>{% endif %}
+<input type="hidden" id="_thumbnail_id" name="_thumbnail_id" value="{{ thumb_id if thumb_id > 0 else -1 }}" />
+</div>
+</div>
+{% endif %}
+</div>
+</div>
+
+<div id="postbox-container-2" class="postbox-container">
+<div id="normal-sortables" class="meta-box-sortables">
+{% if ct.supports_excerpt %}
+<div id="postexcerpt" class="postbox" role="region" aria-label="{{ __("Excerpt") }}">
+{{ box_head("postexcerpt", __("Excerpt")) }}<div class="inside">
+<label class="screen-reader-text" for="excerpt">{{ __("Excerpt") }}</label><textarea rows="1" cols="40" name="excerpt" id="excerpt">{{ post.excerpt }}</textarea>
+<p>{{ __("Excerpts are optional hand-crafted summaries of your content that can be used in your theme.") }}</p>
+</div>
+</div>
+{% endif %}
+
+{% if fields %}
+<div id="bs-fields" class="postbox" role="region" aria-label="{{ ct.singular }} {{ __("Fields") }}">
+{{ box_head("bs-fields", ct.singular ~ " — " ~ __("Custom Fields")) }}<div class="inside bs-fields">
+{% for f in fields %}<div class="form-field">
+<label for="bs-f-{{ f.key }}">{{ f.label }} <span class="description">({{ f.type }})</span></label>
+{% if f.type == "bool" %}<input type="hidden" name="bs_meta_present[{{ f.key }}]" value="1" /><label><input type="checkbox" id="bs-f-{{ f.key }}" name="bs_meta[{{ f.key }}]" value="1"{% if f.checked %} checked{% endif %} /> {{ __("Yes") }}</label>
+{% elif f.type == "money" %}<div class="money"><input type="text" inputmode="decimal" id="bs-f-{{ f.key }}" name="bs_meta[{{ f.key }}]" value="{{ f.amount }}" placeholder="0.00" /><select name="bs_meta_currency[{{ f.key }}]">{% for cur in currencies %}<option{% if cur == f.currency %} selected{% endif %}>{{ cur }}</option>{% endfor %}</select></div>
+{% elif f.type == "int" %}<input type="number" step="1" id="bs-f-{{ f.key }}" name="bs_meta[{{ f.key }}]" value="{{ f.value }}" />
+{% elif f.type == "decimal" %}<input type="text" inputmode="decimal" id="bs-f-{{ f.key }}" name="bs_meta[{{ f.key }}]" value="{{ f.value }}" />
+{% elif f.type == "datetime" %}<input type="text" id="bs-f-{{ f.key }}" name="bs_meta[{{ f.key }}]" value="{{ f.value }}" placeholder="YYYY-MM-DD HH:MM:SS" />
+{% elif f.type == "json" %}<textarea rows="4" id="bs-f-{{ f.key }}" name="bs_meta[{{ f.key }}]" class="code">{{ f.value }}</textarea>
+{% else %}<input type="text" id="bs-f-{{ f.key }}" name="bs_meta[{{ f.key }}]" value="{{ f.value }}" />{% endif %}
+</div>{% endfor %}
+</div>
+</div>
+{% endif %}
+
+{% if supports_custom_fields %}
+<div id="postcustom" class="postbox" role="region" aria-label="{{ __("Custom Fields") }}">
+{{ box_head("postcustom", __("Custom Fields")) }}<div class="inside">
+<div id="postcustomstuff">
+<div id="ajax-response"></div>
+<table id="list-table"{% if not custom_fields %} style="display: none;"{% endif %}><thead><tr><th class="left">{{ __("Name") }}</th><th>{{ __("Value") }}</th></tr></thead>
+<tbody id="the-list" data-wp-lists="list:meta">{% for f in custom_fields %}{% include "custom-field-row.html" %}{% else %}<tr><td></td></tr>{% endfor %}</tbody></table>
+<p><strong>{{ __("Add Custom Field:") }}</strong></p>
+<table id="newmeta"><thead><tr><th class="left"><label for="metakeyinput">{{ __("Name") }}</label></th><th><label for="metavalue">{{ __("Value") }}</label></th></tr></thead>
+<tbody><tr><td id="newmetaleft" class="left"><input type="text" id="metakeyinput" name="metakeyinput" value="" aria-label="{{ __("New custom field name") }}" /></td>
+<td><textarea id="metavalue" name="metavalue" rows="2" cols="25" aria-label="{{ __("New custom field value") }}"></textarea></td></tr>
+<tr><td colspan="2"><div class="submit add-custom-field"><input type="submit" name="addmeta" id="newmeta-submit" class="button" value="{{ __("Add Custom Field") }}" data-wp-lists="add:the-list:newmeta" /><input type="hidden" id="_ajax_nonce-add-meta" name="_ajax_nonce-add-meta" value="{{ add_meta_nonce }}" /></div></td></tr></tbody></table>
+</div>
+<p>{{ __("Custom fields can be used to add extra metadata to a post that you can use in your theme.") }}</p>
+</div>
+</div>
+{% endif %}
+
+{% if supports_comments %}
+<div id="commentstatusdiv" class="postbox" role="region" aria-label="{{ __("Discussion") }}">
+{{ box_head("commentstatusdiv", __("Discussion")) }}<div class="inside">
+<input name="advanced_view" type="hidden" value="1" />
+<p class="meta-options"><label for="comment_status" class="selectit"><input name="comment_status" type="checkbox" id="comment_status" value="open"{% if comment_open %} checked="checked"{% endif %} /> {{ __("Allow comments") }}</label></p>
+</div>
+</div>
+{% if not is_new %}
+<div id="commentsdiv" class="postbox" role="region" aria-label="{{ __("Comments") }}">
+{{ box_head("commentsdiv", __("Comments")) }}<div class="inside">
+<input type="hidden" id="add_comment_nonce" name="add_comment_nonce" value="{{ reply_nonce }}" />
+<p class="hide-if-no-js" id="add-new-comment"><button type="button" class="button" onclick="window.commentReply && commentReply.addcomment({{ post.id }});">{{ __("Add Comment") }}</button></p>
+<table class="widefat fixed striped comments wp-list-table comments-box"{% if not comment_rows %} style="display:none;"{% endif %}><tbody id="the-comment-list" data-wp-lists="list:comment">{{ comment_rows | safe }}</tbody></table>
+{% if comment_total == 0 %}<p id="no-comments">{{ __("No comments yet.") }}</p>{% elif comment_total > 10 %}<p class="hide-if-no-js" id="show-comments"><a href="edit-comments?p={{ post.id }}">{{ __("Show more comments") }}</a></p>{% endif %}
+</div>
+</div>
+{% endif %}
+{% endif %}
+
+{% if not is_new %}
+<div id="slugdiv" class="postbox" role="region" aria-label="{{ __("Slug") }}">
+{{ box_head("slugdiv", __("Slug")) }}<div class="inside">
+<label class="screen-reader-text" for="post_name">{{ __("Slug") }}</label><input name="post_name" type="text" class="large-text" id="post_name" value="{{ post.slug }}" />
+</div>
+</div>
+{% endif %}
+
+{% if supports_author and authors %}
+<div id="authordiv" class="postbox" role="region" aria-label="{{ __("Author") }}">
+{{ box_head("authordiv", __("Author")) }}<div class="inside">
+<label class="screen-reader-text" for="post_author_override">{{ __("Author") }}</label>
+<select name='post_author_override' id='post_author_override'>{% for a in authors %}<option value='{{ a.id }}'{% if a.id == post.author_id %} selected='selected'{% endif %}>{{ a.name }}</option>{% endfor %}</select>
+</div>
+</div>
+{% endif %}
+
+<div id="bs-seo" class="postbox" role="region" aria-label="SEO">
+{{ box_head("bs-seo", "SEO") }}<div class="inside bs-seo" data-site="{{ seo.site }}">
+<input type="hidden" name="bs_seo_present" value="1" />
+<div class="snippet"><div class="u">{{ post.url }}</div><div class="t"></div><div class="d"></div></div>
+<label for="bs_seo_title">{{ __("SEO title") }} <span class="counter" id="bs_seo_title_count"></span></label>
+<input type="text" id="bs_seo_title" name="bs_seo_title" value="{{ seo.title }}" maxlength="120" placeholder="{{ post.title }}" />
+<label for="bs_seo_description">{{ __("Meta description") }} <span class="counter" id="bs_seo_description_count"></span></label>
+<textarea id="bs_seo_description" name="bs_seo_description" rows="3" maxlength="320">{{ seo.description }}</textarea>
+<label for="bs_seo_canonical">{{ __("Canonical URL") }}</label>
+<input type="text" id="bs_seo_canonical" name="bs_seo_canonical" value="{{ seo.canonical }}" placeholder="{{ post.url }}" />
+<p><label><input type="checkbox" name="bs_seo_noindex" value="1"{% if seo.noindex %} checked{% endif %} /> {{ __("Hide from search engines (noindex)") }}</label></p>
+</div>
+</div>
+</div>
+</div>
+</div><!-- /post-body -->
+<br class="clear" />
+</div><!-- /poststuff -->
+</form>
+{% if supports_comments and not is_new %}
+<form method="get">
+<table style="display:none;"><tbody id="com-reply"><tr id="replyrow" class="inline-edit-row" style="display:none;"><td colspan="2" class="colspanchange">
+<fieldset class="comment-reply">
+<legend><span class="hidden" id="editlegend">{{ __("Edit Comment") }}</span><span class="hidden" id="replyhead">{{ __("Reply to Comment") }}</span><span class="hidden" id="addhead">{{ __("Add Comment") }}</span></legend>
+<div id="replycontainer"><label for="replycontent" class="screen-reader-text">{{ __("Comment") }}</label><div id="wp-replycontent-wrap" class="wp-core-ui wp-editor-wrap html-active"><div id="wp-replycontent-editor-container" class="wp-editor-container"><textarea class="wp-editor-area" rows="8" cols="40" name="replycontent" id="replycontent"></textarea></div></div></div>
+<div id="edithead" style="display:none;">
+<div class="inside"><label for="author-name">{{ __("Name") }}</label><input type="text" name="newcomment_author" size="50" value="" id="author-name" /></div>
+<div class="inside"><label for="author-email">{{ __("Email") }}</label><input type="text" name="newcomment_author_email" size="50" class="code" value="" id="author-email" /></div>
+<div class="inside"><label for="author-url">{{ __("URL") }}</label><input type="text" id="author-url" name="newcomment_author_url" class="code" size="103" value="" /></div>
+</div>
+<div id="replysubmit" class="submit"><p class="reply-submit-buttons"><button type="button" class="save button button-primary"><span id="addbtn" style="display: none;">{{ __("Add Comment") }}</span><span id="savebtn" style="display: none;">{{ __("Update Comment") }}</span><span id="replybtn" style="display: none;">{{ __("Submit Reply") }}</span></button> <button type="button" class="cancel button">{{ __("Cancel") }}</button> <span class="waiting spinner"></span></p><div class="notice notice-error notice-alt inline hidden"><p class="error"></p></div></div>
+<input type="hidden" name="action" id="action" value="" />
+<input type="hidden" name="comment_ID" id="comment_ID" value="" />
+<input type="hidden" name="comment_post_ID" id="comment_post_ID" value="" />
+<input type="hidden" name="status" id="status" value="" />
+<input type="hidden" name="position" id="position" value="-1" />
+<input type="hidden" name="checkbox" id="checkbox" value="0" />
+<input type="hidden" name="mode" id="mode" value="single" />
+<input type="hidden" id="_ajax_nonce-replyto-comment" name="_ajax_nonce-replyto-comment" value="{{ reply_nonce }}" />
+</fieldset>
+</td></tr></tbody></table>
+</form>
+{% endif %}
+</div>

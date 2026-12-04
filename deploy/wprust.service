@@ -1,0 +1,39 @@
+# systemd unit for a WP Rust site.
+# Install: cp deploy/wprust.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now wprust
+# The supervisor (`wprust serve`) keeps one worker running and swaps workers without downtime
+# after `wprust build` (SO_REUSEPORT).
+
+[Unit]
+Description=WP Rust site
+After=network-online.target mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=wprust
+Group=wprust
+WorkingDirectory=/srv/wprust
+Environment=WPRUST_ROOT=/srv/wprust
+ExecStart=/srv/wprust/wprust serve
+Restart=on-failure
+RestartSec=3
+# Secrets (DB_DSN, SMTP password, management keys) come from /srv/wprust/.env (mode 600).
+
+# Hardening: the site may write only its own folders.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/wprust/uploads /srv/wprust/logs /srv/wprust/build /srv/wprust/snapshots /srv/wprust/knowledge /srv/wprust/system.json /srv/wprust/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

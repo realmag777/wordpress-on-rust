@@ -1,0 +1,6 @@
+<div class="wrap">
+<h1>Knowledge Library</h1>
+<ul class="subsubsub">{% for f in files | sort %}<li><a href="tools?page=knowledge&amp;file={{ f }}"{% if f == file %} class="current" aria-current="page"{% endif %}>{{ f }}</a>{% if not loop.last %} |{% endif %}</li>{% endfor %}</ul>
+<br class="clear">
+<pre style="background:#fff;border:1px solid #c3c4c7;padding:16px;white-space:pre-wrap;max-height:70vh;overflow:auto">{{ text }}</pre>
+</div>

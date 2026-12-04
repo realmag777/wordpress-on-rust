@@ -1,0 +1,835 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/realmag777/wordpress-on-rust/blob/main/schemas/system.schema.json",
+  "title": "WP Rust system.json",
+  "description": "The single source of truth about the composition of a WP Rust site (law 2).",
+  "type": "object",
+  "required": [
+    "wprust",
+    "constitution",
+    "skills_dir",
+    "site",
+    "currencies",
+    "data",
+    "theme",
+    "plugins",
+    "media",
+    "cron",
+    "cleanup",
+    "updates",
+    "mcp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "content_types": {
+      "description": "Content types created for this site in the admin or through MCP (owner: site).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
+          "label": {"type": "string", "minLength": 1, "maxLength": 100},
+          "singular": {"type": "string", "maxLength": 100},
+          "public": {"type": "boolean"},
+          "hierarchical": {"type": "boolean"},
+          "has_archive": {"type": "boolean"},
+          "rewrite_slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+          "archive_slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+          "supports": {"type": "array", "items": {"type": "string", "enum": ["title", "editor", "excerpt", "thumbnail", "author", "revisions", "comments", "custom-fields", "page-attributes"]}},
+          "taxonomies": {"type": "array", "items": {"type": "string"}},
+          "menu_icon": {"type": "string", "pattern": "^dashicons-[a-z0-9-]+$"},
+          "menu_position": {"type": "integer", "minimum": 1, "maximum": 100},
+          "show_in_menu": {"type": "boolean"},
+          "provider": {"type": "string"}
+        }
+      }
+    },
+    "taxonomies": {
+      "description": "Taxonomies created for this site in the admin or through MCP (owner: site).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "object_types"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
+          "label": {"type": "string", "minLength": 1, "maxLength": 100},
+          "singular": {"type": "string", "maxLength": 100},
+          "hierarchical": {"type": "boolean"},
+          "object_types": {"type": "array", "items": {"type": "string"}},
+          "rewrite_slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"},
+          "public": {"type": "boolean"},
+          "show_admin_column": {"type": "boolean"}
+        }
+      }
+    },
+    "wprust": {
+      "type": "object",
+      "required": [
+        "version",
+        "toolchain"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+"
+        },
+        "toolchain": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        }
+      }
+    },
+    "constitution": {
+      "type": "string",
+      "minLength": 1
+    },
+    "skills_dir": {
+      "type": "string",
+      "minLength": 1
+    },
+    "site": {
+      "type": "object",
+      "required": [
+        "url",
+        "languages",
+        "default_language"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(_[A-Z]{2})?$"
+          }
+        },
+        "default_language": {
+          "type": "string"
+        },
+        "locales": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "listen": {
+          "type": "string",
+          "pattern": "^[^:]+:\\d+$"
+        }
+      }
+    },
+    "roles": {
+      "type": "string",
+      "description": "Path of the user roles file (capabilities), relative to the site root."
+    },
+    "currencies": {
+      "type": "object",
+      "required": [
+        "base",
+        "list"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          }
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "default_provider",
+        "providers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "default_provider": {
+          "type": "string"
+        },
+        "providers": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "dsn_env"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "dsn_env": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              }
+            }
+          }
+        },
+        "routing": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "theme": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "admin_skin": {
+      "type": "string"
+    },
+    "plugins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "version",
+          "enabled",
+          "order"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "source": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "local"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "url",
+                  "rev"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "git"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "rev": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{40}$",
+                    "description": "exact commit hash (26.2)"
+                  },
+                  "track": {
+                    "type": "string",
+                    "description": "branch watched for new versions (26.13)"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "name"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "marketplace"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "version": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "integer"
+          },
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "sha256"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "media": {
+      "type": "object",
+      "required": [
+        "max_upload_mb",
+        "allowed_types",
+        "image_sizes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "max_upload_mb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allowed_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+/[a-z0-9.+-]+$"
+          }
+        },
+        "image_sizes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "minItems": 3,
+            "maxItems": 3
+          }
+        },
+        "convert_to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "webp",
+            "jpeg",
+            "png",
+            null
+          ]
+        }
+      }
+    },
+    "cron": {
+      "type": "object",
+      "required": [
+        "timezone"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "timezone": {
+          "type": "string"
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "required": [
+        "transients_max_idle_days",
+        "cleaner_schedule",
+        "logs_keep_days",
+        "revisions_keep"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "transients_max_idle_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cleaner_schedule": {
+          "type": "string"
+        },
+        "logs_keep_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "revisions_keep": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "mcp_journal_keep_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sessions_keep_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "updates": {
+      "type": "object",
+      "required": [
+        "auto",
+        "channel",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "auto": {
+          "type": "boolean"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "stable",
+            "beta",
+            "nightly"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "schedule": {
+          "type": "string"
+        }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "required": [
+        "endpoint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "public_channels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "open",
+              "tools"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "open": {
+                "type": "boolean"
+              },
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "executor_profiles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "tools",
+              "max_ttl_hours"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "max_ttl_hours": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "mail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "transport": {
+          "type": "string",
+          "description": "\"log\", \"smtp\" (system SMTP, see mail.smtp) or the id of a plugin with the role mail_transport (mailing services)"
+        },
+        "from": {
+          "type": "string"
+        },
+        "smtp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "host"
+          ],
+          "properties": {
+            "host": {
+              "type": "string",
+              "minLength": 1
+            },
+            "port": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535
+            },
+            "security": {
+              "enum": [
+                "starttls",
+                "tls",
+                "none"
+              ],
+              "description": "none is allowed only for a relay on 127.0.0.1"
+            },
+            "username": {
+              "type": "string"
+            },
+            "password_env": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$",
+              "description": "name of the env variable with the password; secrets are never stored in system.json"
+            },
+            "timeout_secs": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 300
+            }
+          }
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Section 18 of the constitution",
+      "properties": {
+        "http_allowlist": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^(\\*\\.)?[a-z0-9.-]+(:\\d+)?$"
+          }
+        },
+        "login_max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "login_window_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "login_lockout_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "routes_per_minute": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mcp_per_minute": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_body_kb": {
+          "type": "integer",
+          "minimum": 16
+        },
+        "request_timeout_secs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "log_keep_days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "admin_csp": {
+          "type": "string"
+        },
+        "hsts": {
+          "type": "boolean"
+        },
+        "approved_exposures": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Public outputs with sensitive fields approved by the owner: plugin:route_or_tool"
+        },
+        "install_policy": {
+          "enum": [
+            "reviewed",
+            "allow_unreviewed"
+          ]
+        },
+        "auto_patch": {
+          "type": "boolean"
+        },
+        "vuln_check_schedule": {
+          "type": "string"
+        },
+        "recheck_schedule": {
+          "type": "string"
+        },
+        "safe_mode": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "on_violation": {
+          "enum": [
+            "log",
+            "disable"
+          ]
+        }
+      }
+    },
+    "knowledge_dir": {
+      "type": "string"
+    },
+    "snapshots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dir": {
+          "type": "string"
+        },
+        "keep": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "keep_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "seo": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Technical SEO (constitution 24)",
+      "properties": {
+        "url": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "trailing_slash": {
+              "type": "boolean"
+            },
+            "lowercase": {
+              "type": "boolean"
+            }
+          }
+        },
+        "robots": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "disallow": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "allow": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "extra": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "indexable_filters": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "neutral_params": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "organization": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "logo": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "same_as": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "title_templates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "noindex_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "twitter_site": {
+          "type": "string"
+        }
+      }
+    },
+    "instance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "roles": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "front",
+              "admin",
+              "api",
+              "mcp"
+            ]
+          }
+        }
+      }
+    },
+    "admin_path": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,64}$"
+    },
+    "management": {
+      "type": "object",
+      "required": [
+        "bind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "bind": {
+          "type": "string"
+        }
+      }
+    },
+    "remote": {
+      "type": "object",
+      "required": [
+        "url",
+        "key_env"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https?://"
+        },
+        "key_env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "maintenance_agent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "endpoint_env"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "webhook",
+            "api"
+          ]
+        },
+        "endpoint_env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "key_env": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        }
+      }
+    }
+  }
+}
